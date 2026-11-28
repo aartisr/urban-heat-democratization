@@ -6,6 +6,8 @@ The front matter and internal contents links are then added as Word elements.
 from __future__ import annotations
 
 import re
+import argparse
+import json
 import subprocess
 import tempfile
 from pathlib import Path
@@ -87,20 +89,36 @@ def set_cell_margins(cell, top=80, start=120, bottom=80, end=120):
         tag.set(qn("w:type"), "dxa")
 
 
-def build():
+def build(output=OUTPUT, math_as_images=False):
     source = SOURCE.read_text(encoding="utf-8")
     source = re.sub(r"\A---\n.*?\n---\n", "", source, count=1, flags=re.S)
     source = re.sub(r"^## ", "# ", source, flags=re.M)
     with tempfile.TemporaryDirectory(prefix="urban-heat-final-word-") as tmp:
         markdown = Path(tmp) / "manuscript.md"
         markdown.write_text(source, encoding="utf-8")
+        if math_as_images:
+            from render_paper_math import replace_math_with_images
+
+            ast = json.loads(subprocess.check_output([
+                "pandoc", str(markdown), "--from=markdown+tex_math_dollars",
+                "--to=json",
+            ]))
+            count = replace_math_with_images(ast, Path(tmp) / "formula_images")
+            assert count == 46, f"Expected 46 formulas, found {count}"
+            manuscript_json = Path(tmp) / "manuscript.json"
+            manuscript_json.write_text(json.dumps(ast), encoding="utf-8")
+            pandoc_source = str(manuscript_json)
+            pandoc_format = "json"
+        else:
+            pandoc_source = str(markdown)
+            pandoc_format = "markdown+tex_math_dollars"
         subprocess.run([
-            "pandoc", str(markdown), "--from=markdown+tex_math_dollars",
+            "pandoc", pandoc_source, f"--from={pandoc_format}",
             "--to=docx", "--resource-path", str(SOURCE.parent),
-            "--output", str(OUTPUT),
+            "--output", str(output),
         ], check=True)
 
-    doc = Document(OUTPUT)
+    doc = Document(output)
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Inches(8.5), Inches(11)
     sec.top_margin = sec.bottom_margin = Inches(0.88)
@@ -212,9 +230,13 @@ def build():
     doc.core_properties.subject = SUBTITLE
     doc.core_properties.author = AUTHOR
     doc.core_properties.keywords = "urban heat; democratization; reproducible graph experiment"
-    doc.save(OUTPUT)
-    print(OUTPUT)
+    doc.save(output)
+    print(output)
 
 
 if __name__ == "__main__":
-    build()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--output", type=Path, default=OUTPUT)
+    parser.add_argument("--math-as-images", action="store_true")
+    args = parser.parse_args()
+    build(args.output, args.math_as_images)
