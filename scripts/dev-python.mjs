@@ -1,5 +1,7 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
+import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -18,14 +20,58 @@ if (!fs.existsSync(viteBinary)) {
 }
 
 const env = { ...process.env, UHD_RUNTIME_MODE: "local" };
-const api = spawn(venvPython, ["api.main:app", "--host", "127.0.0.1", "--port", "8000"], {
-  cwd: repoRoot,
-  env,
-  stdio: "inherit",
-});
+
+function canBind(port) {
+  return new Promise((resolve) => {
+    const probe = net.createServer();
+    probe.once("error", () => resolve(false));
+    probe.once("listening", () => probe.close(() => resolve(true)));
+    probe.listen(port, "127.0.0.1");
+  });
+}
+
+function isHealthyApi(port) {
+  return new Promise((resolve) => {
+    const request = http.get({ hostname: "127.0.0.1", port, path: "/api/health", timeout: 400 }, (response) => {
+      response.resume();
+      resolve(response.statusCode === 200);
+    });
+    request.once("error", () => resolve(false));
+    request.once("timeout", () => {
+      request.destroy();
+      resolve(false);
+    });
+  });
+}
+
+let api;
+let ownsApi = false;
+let externalApi = false;
+let apiPort = 8000;
+for (; apiPort < 8010; apiPort += 1) {
+  if (await canBind(apiPort)) {
+    api = spawn(venvPython, ["api.main:app", "--host", "127.0.0.1", "--port", String(apiPort)], {
+      cwd: repoRoot,
+      env,
+      stdio: "inherit",
+    });
+    ownsApi = true;
+    break;
+  }
+  if (await isHealthyApi(apiPort)) {
+    externalApi = true;
+    break;
+  }
+}
+
+if (!api && !externalApi) {
+  console.error("Unable to find an available local API port (8000-8009).");
+  process.exit(1);
+}
+
 const web = spawn(viteBinary, ["--host", "0.0.0.0", "--port", "3000", "--strictPort"], {
   cwd: path.join(repoRoot, "web"),
-  env,
+  env: { ...env, VITE_API_PROXY_TARGET: `http://127.0.0.1:${apiPort}` },
   stdio: "inherit",
 });
 
@@ -33,14 +79,14 @@ let shuttingDown = false;
 function shutdown(code = 0) {
   if (shuttingDown) return;
   shuttingDown = true;
-  api.kill("SIGTERM");
+  if (ownsApi) api.kill("SIGTERM");
   web.kill("SIGTERM");
   setTimeout(() => process.exit(code), 150);
 }
 
 process.on("SIGINT", () => shutdown(0));
 process.on("SIGTERM", () => shutdown(0));
-api.on("error", (error) => {
+if (ownsApi) api.on("error", (error) => {
   console.error(`Unable to start the canonical Python API: ${error.message}`);
   shutdown(1);
 });
@@ -48,7 +94,7 @@ web.on("error", (error) => {
   console.error(`Unable to start the Vite workspace: ${error.message}`);
   shutdown(1);
 });
-api.on("exit", (code) => {
+if (ownsApi) api.on("exit", (code) => {
   if (!shuttingDown) shutdown(code ?? 1);
 });
 web.on("exit", (code) => {
