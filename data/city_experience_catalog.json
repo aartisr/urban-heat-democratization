@@ -47,6 +47,18 @@
       "boundaryArtifactId": "boston-boundary-precise",
       "bottleneckArtifactId": "cheeger-bottleneck",
       "coolingArtifactId": "low-cooling-access"
+    },
+    {
+      "id": "chicago-research",
+      "cityId": "chicago",
+      "name": "Chicago component-wise research package",
+      "audience": "researchers, planners, advanced students",
+      "summary": "Chicago package using a five-scene Landsat summer composite and component-wise graph overlays. Thermal evidence is observed-derived; cooling access is an inferred low-temperature-sink linkage proxy.",
+      "artifactIds": ["chicago-study-guide", "chicago-boundary-city-portal", "chicago-graph-cells", "chicago-cheeger-bottleneck", "chicago-low-cooling-access", "chicago-thermal-metadata", "chicago-landsat-inventory", "chicago-overlay-metadata", "chicago-map-layers-manifest", "chicago-graph-spec", "chicago-package-manifest"],
+      "studyGuideArtifactId": "chicago-study-guide",
+      "boundaryArtifactId": "chicago-boundary-city-portal",
+      "bottleneckArtifactId": "chicago-cheeger-bottleneck",
+      "coolingArtifactId": "chicago-low-cooling-access"
     }
   ]
 }

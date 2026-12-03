@@ -39,6 +39,8 @@ export function CityOnboardingPipeline({ cityId }: { cityId: string }) {
 
   const contract = contractQuery.data;
   const finalState = contract.ready ? "is-ready" : contract.status === "blocked" ? "is-blocked" : "is-pending";
+  const completedChecks = contract.checks.filter((check) => check.status === "ready").length;
+  const progressPct = contract.ready ? 100 : Math.round((completedChecks / contract.checks.length) * 100);
 
   return (
     <section className="city-onboarding-pipeline" aria-labelledby="onboarding-pipeline-title">
@@ -50,10 +52,18 @@ export function CityOnboardingPipeline({ cityId }: { cityId: string }) {
         </div>
         <span className={`city-pipeline-status ${finalState}`}>{contract.readinessLabel}</span>
       </div>
+      <div className="city-pipeline-progress-summary" aria-live="polite">
+        <div className="city-pipeline-progress-summary-topline"><strong>{progressPct}% complete</strong><span>{completedChecks} of {contract.checks.length} gates verified</span></div>
+        <div className="city-pipeline-progress-track" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progressPct} aria-label={`${contract.cityName} onboarding progress`}>
+          <span style={{ width: `${progressPct}%` }} />
+        </div>
+        <p className="muted">The percentage reflects verified evidence, not data that has merely been named or staged.</p>
+      </div>
       <div className="quick-links" style={{ marginTop: 16 }}>
         <Link to="/cities/$cityId" params={{ cityId }} search={{ view: "explore" }} className="button-link">
           Open {contract.cityName} boundary map
         </Link>
+        {!contract.ready ? <Link to="/cities/$cityId" params={{ cityId }} hash="city-data-registration" className="button-link secondary">Continue data registration</Link> : null}
         <span className="muted">Boundary orientation is available; thermal and spectral layers remain gated.</span>
       </div>
 

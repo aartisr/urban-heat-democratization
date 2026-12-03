@@ -34,6 +34,7 @@ import {
   resetCustomScenarios,
   resolveSafeRepoPath,
   saveUploadedBoundary,
+  saveCityDataUpload,
   setDataRegistration,
   upsertCity,
 } from "./server/cityData.ts";
@@ -226,6 +227,22 @@ export function createApp() {
 
   app.post("/api/v1/cities/:cityId/data-registration", (req, res) => {
     res.json(setDataRegistration(req.params.cityId, (req.body ?? {}) as Record<string, unknown>));
+  });
+
+  app.post("/api/v1/cities/:cityId/data-registration/upload", (req, res) => {
+    const body = (req.body ?? {}) as Record<string, unknown>;
+    const role = body.role;
+    const fileName = typeof body.fileName === "string" ? body.fileName : "";
+    const content = typeof body.content === "string" ? body.content : "";
+    if (!["thermalInputs", "artifactBundle", "bottleneckOverlay", "coolingOverlay"].includes(String(role))) {
+      res.status(422).json({ detail: "Unknown city data upload role." });
+      return;
+    }
+    try {
+      res.status(201).json(saveCityDataUpload(req.params.cityId, role as "thermalInputs" | "artifactBundle" | "bottleneckOverlay" | "coolingOverlay", fileName, content));
+    } catch (error) {
+      res.status(422).json({ detail: error instanceof Error ? error.message : "Uploaded city data could not be validated." });
+    }
   });
 
   app.put("/api/v1/cities/:cityId/data-registration", (req, res) => {

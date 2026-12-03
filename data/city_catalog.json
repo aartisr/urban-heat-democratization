@@ -42,11 +42,12 @@
       "canopyCoverage": "17%",
       "planningCostMultiplier": 0.98,
       "defaultCrs": "EPSG:26916",
-      "boundaryCandidates": [],
+      "boundaryCandidates": ["data/cities/chicago/boundary/municipal_boundary.geojson"],
       "expectedBounds": [-88.0, 41.6, -87.45, 42.1],
       "aliases": [],
-      "description": "Upload a boundary GeoJSON to onboard Chicago.",
-      "requiresUploadedBoundary": true
+      "description": "Chicago has a five-scene Landsat composite and component-wise graph overlays with explicit cooling-linkage limitations.",
+      "requiresUploadedBoundary": false,
+      "bundled": true
     },
     {
       "id": "los-angeles",

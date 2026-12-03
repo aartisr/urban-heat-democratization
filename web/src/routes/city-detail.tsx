@@ -4,7 +4,7 @@ import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router"
 
 import "../styles/city-detail.css";
 
-import { artifactDownloadUrl, getCity, getCityDataRegistration, getCityExperience, getCityLiveThermal, getCityMap, getCityReadiness, getCitySpectral, getCityTrustAudit, getRobustnessLab, listRuns, listScenarios, queueRun, registerCityData } from "../lib/api";
+import { artifactDownloadUrl, getCity, getCityDataRegistration, getCityExperience, getCityLiveThermal, getCityMap, getCityReadiness, getCitySpectral, getCityTrustAudit, getRobustnessLab, listRuns, listScenarios, queueRun, registerCityData, uploadCityData } from "../lib/api";
 import { CityAtlasShell } from "../components/city-atlas-shell";
 import { CityDetailSectionGrid } from "../components/city-detail-section-grid";
 import { CityEvidenceLedger } from "../components/city-evidence-ledger";
@@ -15,7 +15,15 @@ import { CityScienceSpotlight } from "../components/city-science-spotlight";
 import { buildCityDetailViewConfig, buildRegistrationStatusCards } from "../lib/city-detail-config";
 import { captureAnalyticsEvent } from "../lib/analytics";
 import { normalizeCityKey } from "../lib/study-city";
+import type { CityDataUploadRole } from "../lib/types";
 import { isCityBundled } from "../lib/city-readiness";
+
+const DATA_UPLOAD_FIELDS: Array<{ role: CityDataUploadRole; label: string; pathKey: "thermalInputsPath" | "artifactBundlePath" | "bottleneckOverlayPath" | "coolingOverlayPath"; registeredKey: "thermalInputsRegistered" | "artifactBundleRegistered" | "bottleneckOverlayRegistered" | "coolingOverlayRegistered"; accept: string; description: string }> = [
+  { role: "thermalInputs", label: "Thermal and land-cover inputs", pathKey: "thermalInputsPath", registeredKey: "thermalInputsRegistered", accept: ".json,.csv,application/json,text/csv", description: "Validated JSON or CSV metadata/input inventory." },
+  { role: "artifactBundle", label: "Local artifact bundle", pathKey: "artifactBundlePath", registeredKey: "artifactBundleRegistered", accept: ".json,application/json", description: "Package manifest or artifact bundle metadata." },
+  { role: "bottleneckOverlay", label: "Bottleneck overlay", pathKey: "bottleneckOverlayPath", registeredKey: "bottleneckOverlayRegistered", accept: ".geojson,.json,application/geo+json,application/json", description: "GeoJSON Feature or FeatureCollection." },
+  { role: "coolingOverlay", label: "Cooling-access overlay", pathKey: "coolingOverlayPath", registeredKey: "coolingOverlayRegistered", accept: ".geojson,.json,application/geo+json,application/json", description: "GeoJSON Feature or FeatureCollection." },
+];
 
 export function CityDetailPage() {
   const { cityId: rawCityId } = useParams({ from: "/cities/$cityId" });
@@ -25,6 +33,7 @@ export function CityDetailPage() {
   const navigate = useNavigate({ from: "/cities/$cityId" });
   const queryClient = useQueryClient();
   const [registrationMessage, setRegistrationMessage] = useState<string | null>(null);
+  const [uploadingRole, setUploadingRole] = useState<CityDataUploadRole | null>(null);
   const [atlasActivated, setAtlasActivated] = useState(view === "explore");
   const [dataRegistration, setDataRegistration] = useState({
     thermalInputsRegistered: false,
@@ -81,6 +90,20 @@ export function CityDetailPage() {
     queryFn: () => getCityDataRegistration(cityId),
     enabled: !cityIsBundled,
   });
+  useEffect(() => {
+    const saved = cityDataRegistrationQuery.data;
+    if (!saved) return;
+    setDataRegistration({
+      thermalInputsRegistered: saved.thermalInputsRegistered,
+      artifactBundleRegistered: saved.artifactBundleRegistered,
+      bottleneckOverlayRegistered: saved.bottleneckOverlayRegistered,
+      coolingOverlayRegistered: saved.coolingOverlayRegistered,
+      thermalInputsPath: saved.thermalInputsPath ?? "",
+      artifactBundlePath: saved.artifactBundlePath ?? "",
+      bottleneckOverlayPath: saved.bottleneckOverlayPath ?? "",
+      coolingOverlayPath: saved.coolingOverlayPath ?? "",
+    });
+  }, [cityDataRegistrationQuery.data]);
   const citySpectralQuery = useQuery({ queryKey: ["city-spectral", cityId], queryFn: () => getCitySpectral(cityId), staleTime: 2 * 60_000 });
   const robustnessQuery = useQuery({ queryKey: ["robustness-lab"], queryFn: getRobustnessLab, enabled: view === "audit", staleTime: 5 * 60_000 });
   const runsQuery = useQuery({ queryKey: ["runs", cityId], queryFn: () => listRuns(cityId), enabled: view === "read", staleTime: 60_000 });
@@ -103,6 +126,22 @@ export function CityDetailPage() {
       await queryClient.invalidateQueries({ queryKey: ["city-trust-audit", cityId] });
     },
   });
+  const uploadDataFile = async (role: CityDataUploadRole, file: File | undefined) => {
+    if (!file) return;
+    try {
+      setUploadingRole(role);
+      setRegistrationMessage(null);
+      await uploadCityData(cityId, role, file.name, await file.text());
+      setRegistrationMessage(`${file.name} uploaded and validated. The onboarding gates were refreshed.`);
+      await queryClient.invalidateQueries({ queryKey: ["city-data-registration", cityId] });
+      await queryClient.invalidateQueries({ queryKey: ["city-onboarding-contract", cityId] });
+      await queryClient.invalidateQueries({ queryKey: ["city-readiness", cityId] });
+    } catch (error) {
+      setRegistrationMessage(error instanceof Error ? error.message : "Upload failed.");
+    } finally {
+      setUploadingRole(null);
+    }
+  };
   const cityMapStats = cityMapQuery.data ? {
     heatZones: cityMapQuery.data.heatZones.length,
     accessZones: cityMapQuery.data.accessZones.length,
@@ -227,14 +266,19 @@ export function CityDetailPage() {
           </details>
 
           {!cityExperienceQuery.data?.bundled ? (
-            <article className="panel-card premium-section-card premium-city-data-card">
+            <article id="city-data-registration" className="panel-card premium-section-card premium-city-data-card">
               <h2>Register local data readiness</h2>
               <p className="muted">Use this when an uploaded city has real local thermal inputs or derived overlays, so planner validation can reflect actual progress instead of only boundary presence.</p>
               <div className="panel-grid two-col">
-                <label className="plan-card-mini premium-detail-card"><input type="checkbox" checked={dataRegistration.thermalInputsRegistered} onChange={(event) => setDataRegistration((prev) => ({ ...prev, thermalInputsRegistered: event.target.checked }))} /><strong>Thermal and land-cover inputs registered</strong><input value={dataRegistration.thermalInputsPath} onChange={(event) => setDataRegistration((prev) => ({ ...prev, thermalInputsPath: event.target.value }))} placeholder="Optional path to thermal inputs" /></label>
-                <label className="plan-card-mini premium-detail-card"><input type="checkbox" checked={dataRegistration.artifactBundleRegistered} onChange={(event) => setDataRegistration((prev) => ({ ...prev, artifactBundleRegistered: event.target.checked }))} /><strong>Local artifact bundle generated</strong><input value={dataRegistration.artifactBundlePath} onChange={(event) => setDataRegistration((prev) => ({ ...prev, artifactBundlePath: event.target.value }))} placeholder="Optional path to local artifact bundle" /></label>
-                <label className="plan-card-mini premium-detail-card"><input type="checkbox" checked={dataRegistration.bottleneckOverlayRegistered} onChange={(event) => setDataRegistration((prev) => ({ ...prev, bottleneckOverlayRegistered: event.target.checked }))} /><strong>Bottleneck overlay generated</strong><input value={dataRegistration.bottleneckOverlayPath} onChange={(event) => setDataRegistration((prev) => ({ ...prev, bottleneckOverlayPath: event.target.value }))} placeholder="Optional path to bottleneck overlay" /></label>
-                <label className="plan-card-mini premium-detail-card"><input type="checkbox" checked={dataRegistration.coolingOverlayRegistered} onChange={(event) => setDataRegistration((prev) => ({ ...prev, coolingOverlayRegistered: event.target.checked }))} /><strong>Cooling-access overlay generated</strong><input value={dataRegistration.coolingOverlayPath} onChange={(event) => setDataRegistration((prev) => ({ ...prev, coolingOverlayPath: event.target.value }))} placeholder="Optional path to cooling-access overlay" /></label>
+                {DATA_UPLOAD_FIELDS.map((field) => (
+                  <label key={field.role} className="plan-card-mini premium-detail-card">
+                    <input type="checkbox" checked={dataRegistration[field.registeredKey]} onChange={(event) => setDataRegistration((prev) => ({ ...prev, [field.registeredKey]: event.target.checked }))} />
+                    <strong>{field.label}</strong>
+                    <span className="muted">{field.description}</span>
+                    <input type="file" accept={field.accept} onChange={(event) => { void uploadDataFile(field.role, event.target.files?.[0]); event.currentTarget.value = ""; }} disabled={uploadingRole !== null} />
+                    <input value={dataRegistration[field.pathKey]} onChange={(event) => setDataRegistration((prev) => ({ ...prev, [field.pathKey]: event.target.value }))} placeholder="Optional repository path" />
+                  </label>
+                ))}
               </div>
               <div className="quick-links"><button className="button-link" type="button" onClick={() => registerDataMutation.mutate()} disabled={registerDataMutation.isPending}>{registerDataMutation.isPending ? "Saving..." : "Save data registration"}</button></div>
               {registrationMessage ? <p className="muted">{registrationMessage}</p> : null}

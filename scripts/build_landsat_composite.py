@@ -17,6 +17,8 @@ from pathlib import Path
 import numpy as np
 import rasterio
 from affine import Affine
+from rasterio.features import geometry_mask
+from rasterio.transform import from_origin
 from rasterio.warp import reproject
 
 from scripts.process_landsat_surface_temperature import process_scene
@@ -33,9 +35,22 @@ def build_composite(inventory: Path, scene_ids: list[str], boundary: Path, outpu
             processed.append(process_scene(inventory, scene_id, boundary, scene_dir, city_id, sign_assets=True))
 
         target = processed[0]
-        target_shape = tuple(target["shape"])
-        target_transform = Affine(*target["transform_wgs84"][:6])
         target_crs = target["crs"]
+        # Scenes from different WRS paths can cover different parts of one
+        # city. Build a union grid instead of anchoring the composite to the
+        # first scene's footprint.
+        bounds = [item["bounds_wgs84"] for item in processed]
+        min_x = min(item[0] for item in bounds)
+        min_y = min(item[1] for item in bounds)
+        max_x = max(item[2] for item in bounds)
+        max_y = max(item[3] for item in bounds)
+        resolutions = [(abs(item["transform_wgs84"][0]), abs(item["transform_wgs84"][4])) for item in processed]
+        resolution_x = min(item[0] for item in resolutions)
+        resolution_y = min(item[1] for item in resolutions)
+        target_width = int(np.ceil((max_x - min_x) / resolution_x))
+        target_height = int(np.ceil((max_y - min_y) / resolution_y))
+        target_shape = (target_height, target_width)
+        target_transform = from_origin(min_x, max_y, resolution_x, resolution_y)
         aligned = []
         for metadata in processed:
             source = np.load(metadata["arrayPath"])
@@ -60,6 +75,12 @@ def build_composite(inventory: Path, scene_ids: list[str], boundary: Path, outpu
         valid_count = np.isfinite(stack).sum(axis=0).astype("uint8")
         composite = np.where(valid_count > 0, np.nanmedian(stack, axis=0), np.nan).astype("float32")
         finite = composite[np.isfinite(composite)]
+        boundary_payload = json.loads(boundary.read_text(encoding="utf-8"))
+        boundary_features = boundary_payload.get("features", []) if boundary_payload.get("type") == "FeatureCollection" else [boundary_payload]
+        boundary_geometries = [feature["geometry"] for feature in boundary_features if feature.get("geometry")]
+        boundary_mask = geometry_mask(boundary_geometries, out_shape=target_shape, transform=target_transform, invert=True)
+        finite_within_boundary = np.isfinite(composite) & boundary_mask
+        study_area_pixel_count = int(boundary_mask.sum())
         output_dir.mkdir(parents=True, exist_ok=True)
         stem = f"landsat_summer_{city_id}_median_composite"
         array_path = output_dir / f"{stem}_lst_celsius.npy"
@@ -89,7 +110,8 @@ def build_composite(inventory: Path, scene_ids: list[str], boundary: Path, outpu
             "shape": list(composite.shape),
             "validPixelCount": int(finite.size),
             "totalPixelCount": int(composite.size),
-            "coverageFraction": float(finite.size / composite.size),
+            "coverageFraction": float(finite_within_boundary.sum() / study_area_pixel_count) if study_area_pixel_count else 0.0,
+            "studyAreaPixelCount": study_area_pixel_count,
             "validSceneCountPath": str(count_path),
             "arrayPath": str(array_path),
             "truthStatus": "observed_derived_composite",

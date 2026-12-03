@@ -250,6 +250,16 @@ export type CityDataRegistration = {
   contentLabels: Record<string, string>;
 };
 
+export type CityDataUploadRole = "thermalInputs" | "artifactBundle" | "bottleneckOverlay" | "coolingOverlay";
+
+export type CityDataUploadResult = {
+  cityId: string;
+  role: CityDataUploadRole;
+  fileName: string;
+  path: string;
+  valid: boolean;
+};
+
 export type StarterScenario = {
   key: string;
   label: string;

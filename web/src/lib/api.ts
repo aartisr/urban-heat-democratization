@@ -1,5 +1,5 @@
 import { normalizeCityKey } from "./study-city";
-import type { AddressAdviceContext, ArtifactRecord, AuthSession, BenchmarkSuite, BundledPackage, CityDataRegistration, CityExperience, CityLiveThermalAdapter, CityMapData, CityOnboardingContract, CityOnboardingInput, CityOnboardingResult, CityProfile, CitySpectral, CostSource, HeatSinkAnalysisPayload, InterventionRecord, MitigationLabBaseline, MitigationLabGraphBaseline, MitigationLabGraphDelta, PackageValidation, PlannerValidation, PlanningMode, PlanningReadiness, RobustnessLab, RobustnessLabExperiment, RunDetail, RunRecord, ScenarioRecord, TrustAudit, WorkspaceMembership } from "./types";
+import type { AddressAdviceContext, ArtifactRecord, AuthSession, BenchmarkSuite, BundledPackage, CityDataRegistration, CityDataUploadResult, CityDataUploadRole, CityExperience, CityLiveThermalAdapter, CityMapData, CityOnboardingContract, CityOnboardingInput, CityOnboardingResult, CityProfile, CitySpectral, CostSource, HeatSinkAnalysisPayload, InterventionRecord, MitigationLabBaseline, MitigationLabGraphBaseline, MitigationLabGraphDelta, PackageValidation, PlannerValidation, PlanningMode, PlanningReadiness, RobustnessLab, RobustnessLabExperiment, RunDetail, RunRecord, ScenarioRecord, TrustAudit, WorkspaceMembership } from "./types";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 // Keep the app responsive when a local or remote service is unavailable.
@@ -316,6 +316,13 @@ export async function registerCityData(
 
 export async function getCityDataRegistration(cityId: string): Promise<CityDataRegistration> {
   return fetchJson<CityDataRegistration>(`/v1/cities/${encodeURIComponent(normalizeCityKey(cityId))}/data-registration`);
+}
+
+export async function uploadCityData(cityId: string, role: CityDataUploadRole, fileName: string, content: string): Promise<CityDataUploadResult> {
+  return fetchJson<CityDataUploadResult>(`/v1/cities/${encodeURIComponent(normalizeCityKey(cityId))}/data-registration/upload`, {
+    method: "POST",
+    body: JSON.stringify({ role, fileName, content }),
+  });
 }
 
 export async function getCitySpectral(cityId: string): Promise<CitySpectral> {

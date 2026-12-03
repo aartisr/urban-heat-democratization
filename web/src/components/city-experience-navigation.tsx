@@ -10,20 +10,20 @@ type CityExperienceNavigationProps = {
 };
 
 const items: Array<{ view: CityExperienceView; label: string; description: string }> = [
-  { view: "read", label: "Read", description: "A guided city evidence brief" },
-  { view: "explore", label: "Explore", description: "Inspect supported map layers and areas" },
-  { view: "audit", label: "Audit", description: "Review methods, limits, and provenance" },
+  { view: "read", label: "1 · Read", description: "Understand the city evidence" },
+  { view: "explore", label: "2 · Explore", description: "Inspect the map and areas" },
+  { view: "audit", label: "3 · Audit", description: "Check sources and limits" },
 ];
 
 export function CityExperienceNavigation({ cityId, cityName, view, isBundled }: CityExperienceNavigationProps) {
   const context = isBundled
-    ? `${cityName} has a bundled study package. Start with the brief or open the workspace directly.`
-    : `${cityName} is an upload-first city. The available evidence and next data step are stated in each view.`;
+    ? "Use the same three steps for every ready city: read the brief, explore the map, then audit the evidence."
+    : "Use the same three steps for every city. Upload or register local data when the readiness panel asks for it.";
 
   return (
     <nav className="city-experience-navigation" aria-label={`${cityName} evidence experience`}>
       <div className="city-experience-navigation-copy">
-        <span className="eyebrow">City evidence experience</span>
+        <span className="eyebrow">How to use this city</span>
         <p>{context}</p>
       </div>
       <div className="city-experience-navigation-tabs" aria-label="Choose how to use this city evidence">

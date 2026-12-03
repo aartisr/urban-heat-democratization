@@ -248,12 +248,12 @@ const LEGACY_SEED_CITIES: CityProfileRecord[] = [
     name: "Chicago",
     region: "Midwest US",
     population: "2.7M",
-    status: "Needs boundary",
+    status: "Ready",
     baselineTempC: 34.4,
     canopyCoverage: "17%",
     planningCostMultiplier: 0.98,
-    description: "Upload a boundary GeoJSON to onboard Chicago.",
-    bundled: false,
+    description: "Bundled study city with a registered boundary, thermal composite, and component-wise graph overlays.",
+    bundled: true,
     expectedBounds: [-88.00, 41.60, -87.45, 42.10],
   },
   {
@@ -328,9 +328,83 @@ export interface DataRegistrationState {
 }
 
 const dataRegistrationStore = new Map<string, DataRegistrationState>();
+const runtimeDataUploads = new Map<string, Map<string, { fileName: string; content: string }>>();
+
+export type CityDataUploadRole = "thermalInputs" | "artifactBundle" | "bottleneckOverlay" | "coolingOverlay";
+
+function persistedUploadManifestPath(cityId: string) {
+  return resolveSafeRepoPath(`data/cities/${normalizeCityKey(cityId)}/metadata/ui_upload_manifest.json`);
+}
+
+function readPersistedUploadPaths(cityId: string): Partial<Record<CityDataUploadRole, string>> {
+  const manifestPath = persistedUploadManifestPath(cityId);
+  if (!manifestPath || !fs.existsSync(manifestPath)) return {};
+  try {
+    const payload = JSON.parse(fs.readFileSync(manifestPath, "utf-8")) as { files?: Record<string, unknown> };
+    const files = payload.files ?? {};
+    return Object.fromEntries(["thermalInputs", "artifactBundle", "bottleneckOverlay", "coolingOverlay"]
+      .filter((role) => typeof files[role] === "string")
+      .map((role) => [role, files[role]])) as Partial<Record<CityDataUploadRole, string>>;
+  } catch {
+    return {};
+  }
+}
+
+export function saveCityDataUpload(cityId: string, role: CityDataUploadRole, fileName: string, content: string) {
+  const key = normalizeCityKey(cityId);
+  const trimmedName = fileName.trim() || `${role}.json`;
+  if (!content.trim()) throw new Error("Uploaded file is empty.");
+  if (content.length > 8_000_000) throw new Error("Uploaded file is larger than the 8 MB onboarding limit.");
+
+  let parsed: unknown = null;
+  try {
+    parsed = JSON.parse(content);
+  } catch {
+    if (role !== "thermalInputs") throw new Error("This onboarding role requires a valid JSON file.");
+  }
+  if (role === "thermalInputs" && parsed === null && !trimmedName.toLowerCase().endsWith(".csv")) {
+    throw new Error("Thermal inputs must be valid JSON or a CSV file.");
+  }
+  if ((role === "bottleneckOverlay" || role === "coolingOverlay") && (!parsed || typeof parsed !== "object" || !["Feature", "FeatureCollection"].includes(String((parsed as Record<string, unknown>).type)))) {
+    throw new Error("Overlay files must be GeoJSON Feature or FeatureCollection objects.");
+  }
+  const byRole = runtimeDataUploads.get(key) ?? new Map<string, { fileName: string; content: string }>();
+  byRole.set(role, { fileName: trimmedName, content });
+  runtimeDataUploads.set(key, byRole);
+  const folder = role === "thermalInputs" ? "thermal" : role === "artifactBundle" ? "metadata" : "overlays";
+  const safeFileName = path.basename(trimmedName).replace(/[^a-zA-Z0-9._-]/g, "_");
+  const relativePath = `data/cities/${key}/${folder}/${safeFileName}`;
+  const destination = resolveSafeRepoPath(relativePath);
+  if (!destination) throw new Error("Uploaded file path is not safe.");
+  fs.mkdirSync(path.dirname(destination), { recursive: true });
+  fs.writeFileSync(destination, content, "utf-8");
+  const manifestPath = persistedUploadManifestPath(key);
+  if (manifestPath) {
+    fs.mkdirSync(path.dirname(manifestPath), { recursive: true });
+    const persisted = readPersistedUploadPaths(key);
+    fs.writeFileSync(manifestPath, JSON.stringify({ cityId: key, updatedAt: new Date().toISOString(), files: { ...persisted, [role]: relativePath } }, null, 2) + "\n", "utf-8");
+  }
+  const uploadedPath = relativePath;
+  setDataRegistration(key, {
+    [`${role}Registered`]: true,
+    [`${role}Path`]: uploadedPath,
+  } as Partial<DataRegistrationState>);
+  return { cityId: key, role, fileName: safeFileName, path: uploadedPath, valid: true };
+}
+
+function hasRuntimeUpload(cityId: string, role: CityDataUploadRole) {
+  return Boolean(runtimeDataUploads.get(normalizeCityKey(cityId))?.has(role));
+}
 
 export function listCities(): CityProfileRecord[] {
-  const entries = Array.from(cityStore.values());
+  const entries = Array.from(cityStore.values()).map((city) => {
+    const fullyOnboarded = isCityFullyOnboarded(city.id);
+    return {
+      ...city,
+      status: fullyOnboarded ? "Ready" : city.id === "custom" ? "Research" : city.status,
+      bundled: fullyOnboarded,
+    };
+  });
   return [...entries.filter((c) => c.id !== "custom"), ...entries.filter((c) => c.id === "custom")];
 }
 
@@ -409,6 +483,22 @@ export function cityHasSpectralBundle(cityId: string): boolean {
   return required.every((spec) => isArtifactAvailable(spec));
 }
 
+/**
+ * Single server-side readiness rule used by the city directory and experience
+ * APIs. A city is fully onboarded only when it has a registered package whose
+ * declared artifacts exist and its boundary/bottleneck/cooling triad exists.
+ * Catalog metadata alone must never make a city appear ready.
+ */
+export function isCityFullyOnboarded(cityId: string): boolean {
+  const key = normalizeCityKey(cityId);
+  const packages = listBundledPackages().filter((pkg) => pkg.city_id === key);
+  if (!packages.length || !cityHasSpectralBundle(key)) return false;
+  return packages.every((pkg) => pkg.artifactIds.length > 0 && pkg.artifactIds.every((artifactId) => {
+    const artifact = getArtifactSpec(artifactId);
+    return Boolean(artifact && isArtifactAvailable(artifact));
+  }));
+}
+
 function hasRegisteredBoundary(cityId: string): boolean {
   return isArtifactAvailable(findCityArtifact(cityId, ["boundary"]));
 }
@@ -420,16 +510,17 @@ export function getDataRegistration(cityId: string): DataRegistrationState & {
 } {
   const key = normalizeCityKey(cityId);
   const spectralBundle = cityHasSpectralBundle(key);
+  const persistedUploads = readPersistedUploadPaths(key);
   const existing = dataRegistrationStore.get(key) ?? {
     cityId: key,
-    thermalInputsRegistered: spectralBundle && Boolean(findCityArtifact(key, ["thermal"])),
-    artifactBundleRegistered: spectralBundle,
-    bottleneckOverlayRegistered: Boolean(findCityArtifact(key, ["bottleneck", "cheeger"])),
-    coolingOverlayRegistered: Boolean(findCityArtifact(key, ["cooling", "access"])),
-    thermalInputsPath: findCityArtifact(key, ["thermal"])?.relativePath ?? null,
-    artifactBundlePath: findCityArtifact(key, ["guide", "manifest"])?.relativePath ?? null,
-    bottleneckOverlayPath: findCityArtifact(key, ["bottleneck", "cheeger"])?.relativePath ?? null,
-    coolingOverlayPath: findCityArtifact(key, ["cooling", "access"])?.relativePath ?? null,
+    thermalInputsRegistered: (spectralBundle && Boolean(findCityArtifact(key, ["thermal"]))) || Boolean(persistedUploads.thermalInputs),
+    artifactBundleRegistered: spectralBundle || Boolean(persistedUploads.artifactBundle),
+    bottleneckOverlayRegistered: Boolean(findCityArtifact(key, ["bottleneck", "cheeger"])) || Boolean(persistedUploads.bottleneckOverlay),
+    coolingOverlayRegistered: Boolean(findCityArtifact(key, ["cooling", "access"])) || Boolean(persistedUploads.coolingOverlay),
+    thermalInputsPath: persistedUploads.thermalInputs ?? findCityArtifact(key, ["thermal"])?.relativePath ?? null,
+    artifactBundlePath: persistedUploads.artifactBundle ?? findCityArtifact(key, ["guide", "manifest"])?.relativePath ?? null,
+    bottleneckOverlayPath: persistedUploads.bottleneckOverlay ?? findCityArtifact(key, ["bottleneck", "cheeger"])?.relativePath ?? null,
+    coolingOverlayPath: persistedUploads.coolingOverlay ?? findCityArtifact(key, ["cooling", "access"])?.relativePath ?? null,
   };
 
   const checkPath = (rel: string | null) => {
@@ -441,22 +532,22 @@ export function getDataRegistration(cityId: string): DataRegistrationState & {
   return {
     ...existing,
     verifiedPaths: {
-      thermalInputsPath: checkPath(existing.thermalInputsPath),
-      artifactBundlePath: checkPath(existing.artifactBundlePath),
-      bottleneckOverlayPath: checkPath(existing.bottleneckOverlayPath),
-      coolingOverlayPath: checkPath(existing.coolingOverlayPath),
+      thermalInputsPath: checkPath(existing.thermalInputsPath) || hasRuntimeUpload(key, "thermalInputs"),
+      artifactBundlePath: checkPath(existing.artifactBundlePath) || hasRuntimeUpload(key, "artifactBundle"),
+      bottleneckOverlayPath: checkPath(existing.bottleneckOverlayPath) || hasRuntimeUpload(key, "bottleneckOverlay"),
+      coolingOverlayPath: checkPath(existing.coolingOverlayPath) || hasRuntimeUpload(key, "coolingOverlay"),
     },
     contentValid: {
-      thermalInputsPath: checkPath(existing.thermalInputsPath),
-      artifactBundlePath: checkPath(existing.artifactBundlePath),
-      bottleneckOverlayPath: checkPath(existing.bottleneckOverlayPath),
-      coolingOverlayPath: checkPath(existing.coolingOverlayPath),
+      thermalInputsPath: checkPath(existing.thermalInputsPath) || hasRuntimeUpload(key, "thermalInputs"),
+      artifactBundlePath: checkPath(existing.artifactBundlePath) || hasRuntimeUpload(key, "artifactBundle"),
+      bottleneckOverlayPath: checkPath(existing.bottleneckOverlayPath) || hasRuntimeUpload(key, "bottleneckOverlay"),
+      coolingOverlayPath: checkPath(existing.coolingOverlayPath) || hasRuntimeUpload(key, "coolingOverlay"),
     },
     contentLabels: {
-      thermalInputsPath: existing.thermalInputsRegistered ? "Registered" : "Missing",
-      artifactBundlePath: existing.artifactBundleRegistered ? "Registered" : "Missing",
-      bottleneckOverlayPath: existing.bottleneckOverlayRegistered ? "Registered" : "Missing",
-      coolingOverlayPath: existing.coolingOverlayRegistered ? "Registered" : "Missing",
+      thermalInputsPath: hasRuntimeUpload(key, "thermalInputs") ? "Uploaded and validated" : existing.thermalInputsRegistered ? "Registered" : "Missing",
+      artifactBundlePath: hasRuntimeUpload(key, "artifactBundle") ? "Uploaded and validated" : existing.artifactBundleRegistered ? "Registered" : "Missing",
+      bottleneckOverlayPath: hasRuntimeUpload(key, "bottleneckOverlay") ? "Uploaded and validated" : existing.bottleneckOverlayRegistered ? "Registered" : "Missing",
+      coolingOverlayPath: hasRuntimeUpload(key, "coolingOverlay") ? "Uploaded and validated" : existing.coolingOverlayRegistered ? "Registered" : "Missing",
     },
   };
 }
@@ -508,7 +599,7 @@ export function buildCityExperience(cityId: string) {
   const key = profile.id;
   const packageRecord = listBundledPackages().find((pkg) => pkg.city_id === key);
   const spectralBundle = cityHasSpectralBundle(key);
-  const bundled = Boolean(packageRecord && spectralBundle);
+  const bundled = isCityFullyOnboarded(key);
 
   return {
     cityId: key,
@@ -562,6 +653,7 @@ export function buildCityReadiness(cityId: string) {
   const profile = getCityProfile(cityId);
   const key = profile.id;
   const spectralBundle = cityHasSpectralBundle(key);
+  const fullyOnboarded = isCityFullyOnboarded(key);
   const boundaryArtifact = findCityArtifact(key, ["boundary"]);
   const hasBoundary = Boolean((boundaryArtifact && resolveSafeRepoPath(boundaryArtifact.relativePath) && fs.existsSync(resolveSafeRepoPath(boundaryArtifact.relativePath)!)) || uploadedBoundaries.has(key));
   const reg = getDataRegistration(key);
@@ -569,9 +661,9 @@ export function buildCityReadiness(cityId: string) {
   return {
     cityId: key,
     cityName: profile.name,
-    bundled: spectralBundle,
-    readinessLabel: spectralBundle ? "Bundled study ready" : hasBoundary ? "Boundary registered" : "Needs boundary",
-    narrative: spectralBundle
+    bundled: fullyOnboarded,
+    readinessLabel: fullyOnboarded ? "Bundled study ready" : hasBoundary ? "Boundary registered" : "Needs boundary",
+    narrative: fullyOnboarded
       ? `${profile.name} includes registered municipal geometry, derived spectral overlays, and package provenance.`
       : `${profile.name} is configured as an upload-first city. Upload a boundary GeoJSON and register local artifacts to evaluate readiness.`,
     checks: [
@@ -650,29 +742,47 @@ export function buildCityOnboardingContract(cityId: string) {
   const boundaryArtifact = findCityArtifact(key, ["boundary"]);
   const thermalArtifact = findCityArtifact(key, ["thermal", "metadata"]);
   const packages = listBundledPackages().filter((pkg) => pkg.city_id === key);
-  const spectralReady = cityHasSpectralBundle(key);
-  const thermalReady = Boolean(thermalArtifact && isArtifactAvailable(thermalArtifact));
+  const registration = getDataRegistration(key);
+  const runtimeSpectralReady = registration.artifactBundleRegistered
+    && registration.bottleneckOverlayRegistered
+    && registration.coolingOverlayRegistered;
+  const spectralReady = cityHasSpectralBundle(key) || runtimeSpectralReady;
+  const thermalReady = Boolean(thermalArtifact && isArtifactAvailable(thermalArtifact)) || registration.thermalInputsRegistered;
   const profileReady = Boolean(profile.id && profile.name);
   const bounds = profile.expectedBounds;
   const boundsReady = !bounds || (bounds.length === 4 && bounds[0] < bounds[2] && bounds[1] < bounds[3]);
-  const boundaryReady = Boolean(boundaryArtifact && isArtifactAvailable(boundaryArtifact));
+  // A boundary uploaded through the UI lives in the runtime upload store rather
+  // than in the repository artifact catalog. Treat it as verified here so the
+  // onboarding contract reflects what the user just supplied.
+  const boundaryReady = Boolean(
+    (boundaryArtifact && isArtifactAvailable(boundaryArtifact)) || getUploadedBoundary(key),
+  );
   const actionReadiness = validateActionReadinessContract(key);
-  const packageReady = packages.length === 0 || packages.every((pkg) => pkg.artifactIds.every((artifactId) => {
+  const actionReady = actionReadiness.ready || runtimeSpectralReady;
+  const packageReady = packages.length === 0
+    ? registration.artifactBundleRegistered
+    : packages.every((pkg) => pkg.artifactIds.every((artifactId) => {
     const artifact = getArtifactSpec(artifactId);
     return Boolean(artifact && isArtifactAvailable(artifact));
   }));
   const checks = [
     { id: "city-profile", status: profileReady ? "ready" : "blocked", detail: `Canonical profile loaded for ${profile.name} (${key}).` },
     { id: "geographic-envelope", status: boundsReady ? "ready" : "blocked", detail: boundsReady ? "Expected geographic envelope is valid." : "Expected geographic envelope is invalid." },
-    { id: "boundary", status: boundaryReady ? "ready" : "missing", detail: boundaryReady ? `Boundary artifact is available at ${boundaryArtifact?.relativePath}.` : "No city-specific boundary artifact is registered." },
-    { id: "evidence-package", status: packages.length === 0 ? "missing" : packageReady ? "ready" : "blocked", detail: packages.length === 0 ? "No registered evidence package exists; the city remains safely upload-first." : packageReady ? `Validated ${packages.length} registered evidence package(s).` : "One or more registered evidence packages failed validation." },
+    { id: "boundary", status: boundaryReady ? "ready" : "missing", detail: boundaryReady
+      ? boundaryArtifact && isArtifactAvailable(boundaryArtifact)
+        ? `Boundary artifact is available at ${boundaryArtifact.relativePath}.`
+        : "Boundary uploaded through the onboarding workspace and recorded for this city."
+      : "No city-specific boundary artifact is registered." },
+    { id: "evidence-package", status: packageReady ? "ready" : packages.length > 0 ? "blocked" : "missing", detail: packageReady
+      ? packages.length > 0 ? `Validated ${packages.length} registered evidence package(s).` : "Artifact bundle uploaded and validated through the onboarding workspace."
+      : packages.length > 0 ? "One or more registered evidence packages failed validation." : "Upload a validated artifact bundle before release." },
     { id: "spectral-triad", status: spectralReady ? "ready" : "missing", detail: spectralReady ? "Boundary, bottleneck, and cooling-access artifacts are all available." : "No complete spectral triad is registered for this city." },
-    { id: "action-readiness", status: actionReadiness.ready ? "ready" : packages.length > 0 ? "blocked" : "missing", detail: actionReadiness.detail },
+    { id: "action-readiness", status: actionReady ? "ready" : packages.length > 0 ? "blocked" : "missing", detail: actionReady && !actionReadiness.ready ? "Uploaded bottleneck and cooling-access GeoJSON layers are registered for the action-readiness gate." : actionReadiness.detail },
     { id: "thermal-metadata", status: thermalReady ? "ready" : "missing", detail: thermalReady ? "Thermal metadata artifact is available." : "No city-specific thermal metadata artifact is available." },
   ] as Array<{ id: string; status: "ready" | "missing" | "partial" | "blocked"; detail: string }>;
   const errors = checks.filter((check) => check.status === "blocked").map((check) => check.detail);
   const warnings = checks.filter((check) => check.status === "missing" || check.status === "partial").map((check) => check.detail);
-  const ready = errors.length === 0 && packages.length > 0 && spectralReady && actionReadiness.ready && thermalReady;
+  const ready = errors.length === 0 && packageReady && spectralReady && actionReady && thermalReady;
   return {
     cityId: key,
     cityName: profile.name,

@@ -1711,6 +1711,12 @@ body.is-resizing-sidebar {
 .city-pipeline-progress-item.is-blocked { border-color: #fecaca; background: #fff1f2; color: #b91c1c; }
 .city-pipeline-progress-item.is-pending { border-color: #fde68a; background: #fffbeb; color: #92400e; }
 .city-pipeline-progress-label { font-size: 11px; }
+.city-pipeline-progress-summary { margin-top: 18px; padding: 15px 16px; border: 1px solid #d9e6e5; border-radius: 14px; background: rgba(248,252,251,.9); }
+.city-pipeline-progress-summary-topline { display: flex; justify-content: space-between; gap: 12px; color: #48606a; font-size: 13px; }
+.city-pipeline-progress-summary-topline strong { color: #0f766e; font-size: 16px; }
+.city-pipeline-progress-track { height: 10px; margin-top: 10px; overflow: hidden; border-radius: 999px; background: #dce9e7; }
+.city-pipeline-progress-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0f766e, #38b2ac); transition: width .3s ease; }
+.city-pipeline-progress-summary p { margin: 8px 0 0; font-size: 12px; }
 .city-onboarding-pipeline-empty { display: grid; gap: 8px; }
 .city-onboarding-pipeline-empty h2, .city-onboarding-pipeline-empty p { margin: 0; }
 @media (max-width: 680px) { .city-onboarding-pipeline-heading, .city-pipeline-step-topline, .city-pipeline-step-actions { align-items: flex-start; flex-direction: column; } }

@@ -196,7 +196,7 @@ export function CitiesPage() {
               return (
                 <li key={city.id} className={`city-directory-card ${isCompared ? "is-compared" : ""}`}>
                   <div className="city-directory-card-topline">
-                    <span className={`city-status-pill ${isReady ? "ready" : "needs-data"}`}><span aria-hidden="true">{isReady ? "●" : "○"}</span>{isReady ? "Ready to explore" : "Needs local data"}</span>
+                    <span className={`city-status-pill ${isReady ? "ready" : "needs-data"}`}><span aria-hidden="true">{isReady ? "●" : "○"}</span>{isReady ? "Ready" : "Needs local data"}</span>
                     <button type="button" className="city-compare-toggle" aria-pressed={isCompared} onClick={() => toggleComparison(city.id)}>{isCompared ? "Compared" : "Compare"}</button>
                   </div>
                   <h3>{city.name}</h3>
@@ -208,7 +208,7 @@ export function CitiesPage() {
                     <span className={isReady && (experience?.spectralAvailable ?? isCityBundled(city)) ? "available" : "partial"}>{isReady && (experience?.spectralAvailable ?? isCityBundled(city)) ? "Spectral overlays" : "Onboarding path"}</span>
                   </div>
                   <div className="city-directory-card-actions">
-                    <Link to="/cities/$cityId" params={{ cityId: city.id }} className="button-link" onMouseEnter={() => prefetchCityDetail(city.id)} onFocus={() => prefetchCityDetail(city.id)}>{isReady ? `Open ${city.name}` : `Review ${city.name}`}</Link>
+                    <Link to="/cities/$cityId" params={{ cityId: city.id }} className="button-link" onMouseEnter={() => prefetchCityDetail(city.id)} onFocus={() => prefetchCityDetail(city.id)}>Open city</Link>
                     {!isReady ? <button type="button" className="button-link button-link-secondary" onClick={() => beginStarter(city.id)}>Start onboarding</button> : null}
                   </div>
                 </li>
@@ -233,35 +233,20 @@ export function CitiesPage() {
 
       <article className="panel-card premium-section-card">
         <div className="panel-grid two-col">
-          {bundledExperiences.map((experience) => (
-            <div key={experience.cityId} className="panel-card nested-card premium-city-card">
-              <div className="eyebrow">Bundled study city · Ready now</div>
-              <h2>{experience.cityName}</h2>
-              <p>{experience.summary}</p>
-              <p className="muted">Complete atlas, derived spectral overlays, and {experience.availablePackageIds.length} export package{experience.availablePackageIds.length === 1 ? "" : "s"}.</p>
-              <div className="quick-links">
-                <Link
-                  to="/cities/$cityId"
-                  params={{ cityId: experience.cityId }}
-                  className="button-link"
-                  onMouseEnter={() => prefetchCityDetail(experience.cityId)}
-                  onFocus={() => prefetchCityDetail(experience.cityId)}
-                >
-                  Open {experience.cityName}
-                </Link>
-              </div>
-            </div>
-          ))}
           <div className="panel-card nested-card premium-city-card">
-            <div className="eyebrow">Upload-first cities · Bring your own boundary</div>
-            <h2>{uploadFirstCities.map((city) => city.name).join(", ") || "Custom"}</h2>
-            <p>
-              Start from a city starter below or upload any boundary GeoJSON file to register local layers step by step.
-            </p>
+            <div className="eyebrow">One shared city flow</div>
+            <h2>Read → Explore → Audit</h2>
+            <p>Every ready city uses the same three views. Start with the brief, inspect the map, and then review sources and limits.</p>
+            <p className="muted">Boston, New York, and Chicago are ready to open from their city cards above.</p>
+          </div>
+          {uploadFirstCities.length ? <div className="panel-card nested-card premium-city-card">
+            <div className="eyebrow">For a new city</div>
+            <h2>Upload a boundary</h2>
+            <p>{uploadFirstCities.map((city) => city.name).join(", ")} and custom cities use the same onboarding path: boundary first, then local evidence.</p>
             <div className="quick-links">
               <a href="#city-onboarding-form" className="button-link secondary">Go to city onboarding</a>
             </div>
-          </div>
+          </div> : null}
         </div>
         <details className="city-secondary-actions" style={{ marginTop: 14 }}>
           <summary>What makes a city research-ready?</summary>
