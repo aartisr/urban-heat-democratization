@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import http from "node:http";
 import net from "node:net";
@@ -18,6 +19,12 @@ if (!fs.existsSync(viteBinary)) {
   console.error("Missing web dependencies. Run npm install before starting the local workspace.");
   process.exit(1);
 }
+
+execFileSync(process.execPath, [path.join(repoRoot, "web", "scripts", "prepare-pwa.mjs")], {
+  cwd: repoRoot,
+  env: process.env,
+  stdio: "inherit",
+});
 
 const env = { ...process.env, UHD_RUNTIME_MODE: "local" };
 
