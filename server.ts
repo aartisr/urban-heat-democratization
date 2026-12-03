@@ -56,6 +56,14 @@ const WEB_DIST = path.join(WEB_ROOT, "dist");
 
 export function createApp() {
   const app = express();
+  app.disable("x-powered-by");
+  app.use((_req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "DENY");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+    next();
+  });
   app.use(express.json({ limit: "8mb" }));
 
   app.get("/api/health", (_req, res) => {
@@ -425,7 +433,6 @@ export function createApp() {
       console.error("Heat-sink analysis failed:", error);
       res.status(500).json({
         detail: "The spectral heat-sink analysis could not be computed.",
-        error: detail,
         cityId: typeof req.query.cityId === "string" ? req.query.cityId : "custom",
       });
     }
