@@ -1,6 +1,6 @@
 # Cross-runtime architecture contract
 
-The local workspace and the deployed Vercel application must produce the same user-facing result. They may use different runtime implementations, but they do not use different city definitions, package readiness rules, or rendering limits.
+The local workspace and the deployed Vercel application must produce the same user-facing result. The deployed Python/FastAPI application is the canonical API. Local development now runs that same API behind Vite, so city definitions, package readiness rules, and rendering behavior are implemented once.
 
 ## Single sources of truth
 
@@ -9,7 +9,7 @@ The local workspace and the deployed Vercel application must produce the same us
 - `data/artifact_catalog.json` defines artifact IDs and paths.
 - `data/render_contract.json` defines browser rendering limits.
 
-The Node adapter (`server/`) and deployed Python adapter (`api/` + `core/`) must read these shared files. Runtime-specific fallback constants are compatibility safeguards only; they must not override valid catalog data.
+The deployed Python adapter (`api/` + `core/`) is authoritative. The Node adapter (`server/`) is retained only as a compatibility/test adapter and must not be used as the default local user-facing runtime. Runtime-specific fallback constants are compatibility safeguards only; they must not override valid catalog data.
 
 ## Rendering parity
 
@@ -29,4 +29,4 @@ A city is fully onboarded only when its package and required artifacts pass the 
 
 ## Change rule
 
-Any change to a city package, API response, or rendering limit must be validated in both runtime paths before deployment. A passing local Node check alone is not sufficient for a Vercel release.
+Any change to a city package, API response, or rendering limit must be validated through the canonical Python API before deployment. Node compatibility tests may still run, but a passing Node check alone is not sufficient evidence for a release.

@@ -9,8 +9,9 @@
   },
   "scripts": {
     "postinstall": "if [ ! -d web/node_modules/vite ]; then if command -v bun >/dev/null 2>&1; then bun install --cwd web --no-save; else npm install --prefix web --no-audit --no-fund; fi; fi",
-    "dev": "tsx server.ts",
-    "start": "tsx server.ts",
+    "dev": "node scripts/dev-python.mjs",
+    "dev:node": "tsx server.ts",
+    "start": "uvicorn api.main:app --host 0.0.0.0 --port 8000",
     "build": "cd web && npm run build",
     "test": "make test",
     "preview": "NODE_ENV=production tsx server.ts",
