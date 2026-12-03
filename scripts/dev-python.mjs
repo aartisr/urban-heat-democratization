@@ -44,6 +44,15 @@ function isHealthyApi(port) {
   });
 }
 
+async function waitForApi(port, timeoutMs = 15_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await isHealthyApi(port)) return true;
+    await new Promise((resolve) => setTimeout(resolve, 150));
+  }
+  return false;
+}
+
 let api;
 let ownsApi = false;
 let externalApi = false;
@@ -66,6 +75,12 @@ for (; apiPort < 8010; apiPort += 1) {
 
 if (!api && !externalApi) {
   console.error("Unable to find an available local API port (8000-8009).");
+  process.exit(1);
+}
+
+if (!(await waitForApi(apiPort))) {
+  if (ownsApi) api.kill("SIGTERM");
+  console.error(`The canonical API did not become healthy on port ${apiPort} within 15 seconds.`);
   process.exit(1);
 }
 
