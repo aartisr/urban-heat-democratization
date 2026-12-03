@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "starterScenarios": [
+    { "key": "classroom", "label": "Classroom starter", "budgetUsd": 50000, "description": "A small, teachable scenario for explaining heat traps and budget tradeoffs in plain language." },
+    { "key": "neighborhood-audit", "label": "Neighborhood audit", "budgetUsd": 250000, "description": "A district-scale scenario for comparing a few practical interventions under a limited budget." },
+    { "key": "city-budget-hearing", "label": "City budget hearing", "budgetUsd": 1000000, "description": "A city-scale starter scenario for public capital planning conversations." }
+  ],
+  "studyCards": [
+    { "eyebrow": "Step 1", "title": "Observe the map", "description": "Look for where heat concentrates, where cooling access is weak, and which neighborhoods deserve closer attention first." },
+    { "eyebrow": "Step 2", "title": "Read the evidence", "description": "Check the source artifacts and notes so you know which layers come from real local files and which numbers are still benchmark estimates." },
+    { "eyebrow": "Step 3", "title": "Test what-if budgets", "description": "Compare small, medium, and ambitious budgets to see how priorities shift when money is limited." },
+    { "eyebrow": "Step 4", "title": "Keep an audit trail", "description": "Queue runs, keep the logs, and attach the supporting artifacts so decisions stay inspectable and teachable." }
+  ],
+  "packages": [
+    {
+      "id": "nyc-research",
+      "cityId": "new-york-city",
+      "name": "New York City composite research package",
+      "audience": "researchers, planners, advanced students",
+      "summary": "NYC package using a five-scene Landsat summer composite and component-wise graph overlays. Thermal evidence is observed-derived; cooling access is an inferred low-temperature-sink linkage proxy.",
+      "artifactIds": ["nyc-study-guide", "nyc-boundary-2026c", "nyc-graph-cells", "nyc-cheeger-bottleneck", "nyc-low-cooling-access", "nyc-thermal-metadata", "nyc-composite-coverage", "nyc-overlay-metadata", "nyc-map-layers-manifest", "nyc-package-manifest"],
+      "studyGuideArtifactId": "nyc-study-guide",
+      "boundaryArtifactId": "nyc-boundary-2026c",
+      "bottleneckArtifactId": "nyc-cheeger-bottleneck",
+      "coolingArtifactId": "nyc-low-cooling-access"
+    },
+    {
+      "id": "boston-research",
+      "cityId": "boston",
+      "name": "Boston research package",
+      "audience": "researchers, planners, advanced students",
+      "summary": "Full bundled Boston package with the study guide, boundary, bottleneck overlay, cooling-access overlay, and implementation log.",
+      "artifactIds": ["boston-study-guide", "boston-boundary-precise", "cheeger-bottleneck", "low-cooling-access", "boston-action-readiness", "boston-map-layers-manifest", "implementation-status"],
+      "studyGuideArtifactId": "boston-study-guide",
+      "boundaryArtifactId": "boston-boundary-precise",
+      "bottleneckArtifactId": "cheeger-bottleneck",
+      "coolingArtifactId": "low-cooling-access"
+    },
+    {
+      "id": "boston-classroom",
+      "cityId": "boston",
+      "name": "Boston classroom package",
+      "audience": "educators, students, community workshops",
+      "summary": "Classroom-framed bundled Boston package sharing the same clipped boundary, bottleneck, and cooling-access overlays as the research package.",
+      "artifactIds": ["boston-classroom-guide", "boston-boundary-precise", "cheeger-bottleneck", "low-cooling-access", "implementation-status"],
+      "studyGuideArtifactId": "boston-classroom-guide",
+      "boundaryArtifactId": "boston-boundary-precise",
+      "bottleneckArtifactId": "cheeger-bottleneck",
+      "coolingArtifactId": "low-cooling-access"
+    }
+  ]
+}

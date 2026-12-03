@@ -1,0 +1,44 @@
+{
+  "schemaVersion": 1,
+  "global": [
+    {
+      "id": "verified-cost-sources",
+      "name": "Verified cost sources",
+      "kind": "json",
+      "description": "Real cost-source references used by the app.",
+      "relativePath": "data/cost_sources.json"
+    },
+    {
+      "id": "implementation-status",
+      "name": "Implementation status",
+      "kind": "markdown",
+      "description": "Living log of what is done and what remains.",
+      "relativePath": "docs/IMPLEMENTATION_STATUS.md"
+    }
+  ],
+  "cities": {
+    "boston": [
+      { "id": "boston-boundary-precise", "name": "Boston boundary (precise)", "kind": "geojson", "description": "Boundary used to clip Boston's real analysis layers.", "relativePath": "data/cities/boston/boundary/municipal_boundary.geojson" },
+      { "id": "cheeger-bottleneck", "name": "Cheeger bottleneck overlay", "kind": "geojson", "description": "Real exported Cheeger bottleneck polygons from the pipeline.", "relativePath": "data/cities/boston/overlays/cheeger_bottleneck.geojson" },
+      { "id": "low-cooling-access", "name": "Cooling access surface", "kind": "geojson", "description": "Full exported cooling-access surface from the documented Boston pipeline.", "relativePath": "data/cities/boston/overlays/cooling_access.geojson" },
+      { "id": "boston-action-readiness", "name": "Boston action-readiness areas", "kind": "geojson", "description": "Coarse evidence-linked action-readiness planning surface.", "relativePath": "data/cities/boston/overlays/legacy_pre_componentwise_20261202/cooling_access.geojson" },
+      { "id": "boston-map-layers-manifest", "name": "Boston map layers manifest", "kind": "json", "description": "Single source of truth for Boston map-layer paths and field contracts.", "relativePath": "data/cities/boston/metadata/map_layers.json" },
+      { "id": "boston-study-guide", "name": "Boston study guide", "kind": "markdown", "description": "Plain-language guide for studying Boston.", "relativePath": "data/cities/boston/guides/study_guide.md" },
+      { "id": "boston-classroom-guide", "name": "Boston classroom guide", "kind": "markdown", "description": "Classroom-first guide for teaching with Boston's bundled heat artifacts.", "relativePath": "data/cities/boston/guides/classroom_guide.md" },
+      { "id": "boston-thermal-metadata", "name": "Boston thermal source metadata", "kind": "json", "description": "Metadata describing Boston's registered thermal study matrices.", "relativePath": "data/cities/boston/metadata/thermal_sources.json" }
+    ],
+    "new-york-city": [
+      { "id": "nyc-boundary-2026c", "name": "NYC borough boundaries (DCP 26c)", "kind": "geojson", "description": "Official NYC Department of City Planning borough boundaries.", "relativePath": "data/cities/new-york-city/boundary/municipal_boundary.geojson" },
+      { "id": "nyc-hvi-nta-2020", "name": "NYC Heat Vulnerability Index (NTA 2020)", "kind": "csv", "description": "Published NYC Health heat-vulnerability context; not a project-derived graph score.", "relativePath": "data/cities/new-york-city/context/nyc_hvi_nta_2020.csv" },
+      { "id": "nyc-thermal-metadata", "name": "NYC Landsat thermal source metadata", "kind": "json", "description": "Observed and observed-derived Landsat surface-temperature metadata for the registered NYC scenes and composite.", "relativePath": "data/cities/new-york-city/metadata/thermal_sources.json" },
+      { "id": "nyc-composite-coverage", "name": "NYC composite boundary coverage report", "kind": "json", "description": "Coverage measured against the municipal boundary rather than the rectangular raster extent.", "relativePath": "data/cities/new-york-city/metadata/landsat_summer_2024_composite_coverage.json" },
+      { "id": "nyc-study-guide", "name": "NYC study guide", "kind": "markdown", "description": "Plain-language guide to observed Landsat composite evidence and component-wise graph interpretation for NYC.", "relativePath": "data/cities/new-york-city/guides/study_guide.md" },
+      { "id": "nyc-graph-cells", "name": "NYC Landsat composite graph cells", "kind": "geojson", "description": "Boundary-clipped graph display cells derived from the approved Landsat composite.", "relativePath": "data/cities/new-york-city/overlays/landsat_composite_2024/graph_cells.geojson" },
+      { "id": "nyc-cheeger-bottleneck", "name": "NYC component-wise Cheeger bottleneck overlay", "kind": "geojson", "description": "Component-wise graph-derived bottleneck candidates from the five-scene Landsat composite; not a single citywide cut.", "relativePath": "data/cities/new-york-city/overlays/landsat_composite_2024/cheeger_bottleneck.geojson" },
+      { "id": "nyc-low-cooling-access", "name": "NYC inferred cooling-linkage overlay", "kind": "geojson", "description": "Graph linkage proxy to inferred low-temperature sinks; not verified cooling infrastructure or pedestrian accessibility.", "relativePath": "data/cities/new-york-city/overlays/landsat_composite_2024/cooling_access.geojson" },
+      { "id": "nyc-overlay-metadata", "name": "NYC composite overlay metadata", "kind": "json", "description": "Component counts, metric scope, non-bridging policy, and candidate limitations for NYC overlays.", "relativePath": "data/cities/new-york-city/overlays/landsat_composite_2024/overlay_metadata.json" },
+      { "id": "nyc-map-layers-manifest", "name": "NYC map layers manifest", "kind": "json", "description": "Single city-scoped map-layer contract used by the Node map service and UI.", "relativePath": "data/cities/new-york-city/metadata/map_layers.json" },
+      { "id": "nyc-package-manifest", "name": "NYC registered package manifest", "kind": "json", "description": "City-scoped package manifest with source dates, review state, and release limitations.", "relativePath": "data/cities/new-york-city/metadata/package_manifest.json" }
+    ]
+  }
+}

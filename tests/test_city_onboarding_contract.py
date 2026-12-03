@@ -1,0 +1,32 @@
+from pathlib import Path
+
+from core.city_onboarding_contract import validate_city_onboarding
+
+
+ROOT = Path(__file__).parents[1]
+
+
+def test_boston_is_full_study_ready():
+    report = validate_city_onboarding(ROOT, "boston")
+    assert report["status"] == "ready"
+    assert report["ready"] is True
+    assert report["capabilities"] == {"catalog": True, "boundary": True, "spectral": True, "actionReadiness": True, "thermal": True}
+    assert report["errors"] == []
+
+
+def test_new_york_is_full_study_ready_after_evidence_registration():
+    report = validate_city_onboarding(ROOT, "nyc")
+    assert report["cityId"] == "new-york-city"
+    assert report["status"] == "ready"
+    assert report["ready"] is True
+    assert report["errors"] == []
+    assert report["capabilities"] == {"catalog": True, "boundary": True, "spectral": True, "actionReadiness": True, "thermal": True}
+    assert report["nextSteps"] == []
+
+
+def test_unknown_city_is_also_upload_first_and_never_inherits_boston():
+    report = validate_city_onboarding(ROOT, "fictional-city")
+    assert report["cityId"] == "fictional-city"
+    assert report["status"] == "upload_first"
+    assert report["capabilities"]["spectral"] is False
+    assert report["capabilities"]["thermal"] is False

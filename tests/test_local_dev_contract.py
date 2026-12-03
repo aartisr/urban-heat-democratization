@@ -1,0 +1,111 @@
+"""Keep the one-command standalone web development setup API-capable."""
+
+import json
+from pathlib import Path
+
+
+def test_web_dev_starts_api_capable_runner_and_vite_proxies_api():
+    root = Path(__file__).parents[1]
+    package = json.loads((root / "web/package.json").read_text())
+    vite = (root / "web/vite.config.ts").read_text()
+    runner = (root / "scripts/dev-web.mjs").read_text()
+
+    assert package["scripts"]["dev"] == "node ../scripts/dev-web.mjs"
+    assert '"/api"' in vite
+    assert 'VITE_API_PROXY_TARGET || "http://127.0.0.1:3001"' in vite
+    assert 'PORT: "3000"' in runner
+    assert 'HOST: "0.0.0.0"' in runner
+    assert '"--port", "3000"' not in runner
+
+
+def test_heat_sink_map_explains_boundary_cells_and_selection_marker():
+    root = Path(__file__).parents[1]
+    component = (root / "web/src/components/HeatSinkAnalysis.tsx").read_text()
+    assert "large outline is the study boundary" in component
+    assert "Each clearly outlined colored square is one modeled spectral cell" in component
+    assert "white circle marks the selected top-ranked cell" in component
+
+
+def test_heat_sink_frontend_derives_positions_from_cell_geometry():
+    component = (Path(__file__).parents[1] / "web/src/components/HeatSinkAnalysis.tsx").read_text()
+    assert "function geometryCentroid" in component
+    assert "const centroid = geometryCentroid(feature.geometry)" in component
+
+
+def test_observed_heat_lens_initializes_derived_layers_from_visibility_state():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert 'id: "heat-fill"' in component
+    assert 'layout: { visibility: showHeat ? "visible" : "none" }' in component
+    assert 'layout: { visibility: showCooling ? "visible" : "none" }' in component
+    assert 'setShowHeat(false)' in component
+    assert 'setShowThermalSurface(true)' in component
+
+
+def test_map_tooltips_expose_observed_temperature_for_all_temperature_bearing_layers():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert "function observedTemperatureMarkup" in component
+    assert "properties.temperatureC ?? properties.temp_c ?? properties.lst" in component
+    assert "Satellite land-surface temperature" in component
+    assert "Not near-surface air temperature or personal exposure" in component
+    assert 'thermal-corridor-fill-${handler.source.id}' in component
+
+
+def test_map_explains_observed_and_derived_grid_units_by_lens():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    styles = (Path(__file__).parents[1] / "web/src/styles.css").read_text()
+    assert "Observed heat grid" in component
+    assert "Priority analysis grid" in component
+    assert "aggregated graph cell" in component
+    assert "Different grid sizes are expected" in component
+    assert ".map-unit-guide" in styles
+
+
+def test_observed_heat_lens_hides_thresholded_corridors():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    evidence_block = component.split('if (lens === "evidence")', 1)[1].split('return;', 1)[0]
+    assert "setShowThermalSurface(true)" in evidence_block
+    assert "setShowThermalCorridors(false)" in evidence_block
+    assert "Observed surface heat only" in component
+    assert "derived threshold" in component
+
+
+def test_action_readiness_uses_stable_priority_geography_before_fine_access_cells():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert "const actionReadinessData = data.actionReadinessGeojson" in component
+    assert "Action readiness is its own registered planning surface" in component
+
+
+def test_action_view_is_exclusive_and_has_distinct_amber_encoding():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    action_block = component.split("// Action view is intentionally exclusive", 1)[1].split("};", 1)[0]
+    assert "setShowHeat(false)" in action_block
+    assert "setShowCooling(false)" in action_block
+    assert '80, "#ea580c"' in component
+    assert 'line-color": "rgba(124, 45, 18, 0.98)"' in component
+
+
+def test_action_readiness_map_field_is_declared_in_api_response_contract():
+    api = (Path(__file__).parents[1] / "api/main.py").read_text()
+    assert "actionReadinessGeojson: dict[str, object] | None = None" in api
+
+
+def test_node_dev_map_payload_registers_action_readiness_independently():
+    server_maps = (Path(__file__).parents[1] / "server/cityMaps.ts").read_text()
+    assert "const actionReadinessRel" in server_maps
+    assert "actionReadinessGeojson: actionReadinessFc" in server_maps
+
+
+def test_city_map_manifest_is_the_shared_layer_path_contract():
+    root = Path(__file__).parents[1]
+    json = __import__("json")
+    for city in ("boston", "new-york-city"):
+        manifest = json.loads((root / f"data/cities/{city}/metadata/map_layers.json").read_text())
+        assert manifest["schemaVersion"] == 1
+        layers = manifest["layers"]
+        assert "cheeger" in layers and "coolingAccess" in layers
+        assert "actionReadiness" in layers or {"graphCoolingAccess", "coolingAccess"} <= set(layers)
+    assert "map_layers.json" in (root / "server/cityMaps.ts").read_text()
+    assert "map_layers.json" in (root / "core/city_maps.py").read_text()
+    assert "deriveActionReadinessLayer" in (root / "server/cityMaps.ts").read_text()
+    assert "_derive_action_readiness" in (root / "core/city_maps.py").read_text()
+

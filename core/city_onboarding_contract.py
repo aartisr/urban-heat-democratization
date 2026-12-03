@@ -1,0 +1,142 @@
+"""Executable, city-neutral onboarding readiness contract."""
+
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+import json
+from pathlib import Path
+
+from .cities import get_city_profile, normalize_city_key
+from .city_experience import artifact_path, artifact_specs_for_city, bundled_package_specs, resolve_city_experience
+from .city_package_contract import validate_bundled_package
+
+
+@dataclass(frozen=True)
+class OnboardingCheck:
+    id: str
+    status: str
+    detail: str
+
+    def to_dict(self) -> dict[str, str]:
+        return asdict(self)
+
+
+def _validate_action_readiness_contract(repo_root: Path, city_key: str) -> tuple[bool, str]:
+    """Validate the city-neutral explicit-or-derived planning-layer contract."""
+    manifest_path = repo_root / "data" / "cities" / city_key / "metadata" / "map_layers.json"
+    if not manifest_path.exists():
+        return False, "No city map-layer manifest declares an action-readiness surface."
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        layers = manifest.get("layers", {}) if isinstance(manifest, dict) else {}
+        if not isinstance(layers, dict):
+            return False, "The city map-layer manifest has no valid layers object."
+        explicit = layers.get("actionReadiness")
+        if isinstance(explicit, str):
+            payload = json.loads((repo_root / explicit).read_text(encoding="utf-8"))
+            features = payload.get("features", []) if isinstance(payload, dict) else []
+            valid = bool(features) and all(isinstance(feature.get("properties", {}).get("street_intervention_signal"), (int, float)) for feature in features)
+            return (True, "Explicit action-readiness GeoJSON is registered and carries street intervention signals.") if valid else (False, "The registered action-readiness layer is missing features or street intervention signals.")
+        graph_rel, cooling_rel = layers.get("graphCoolingAccess"), layers.get("coolingAccess")
+        if not isinstance(graph_rel, str) or not isinstance(cooling_rel, str):
+            return False, "Declare an explicit action-readiness layer or both graph-cell and cooling-access source layers."
+        graph = json.loads((repo_root / graph_rel).read_text(encoding="utf-8"))
+        cooling = json.loads((repo_root / cooling_rel).read_text(encoding="utf-8"))
+        graph_features = graph.get("features", []) if isinstance(graph, dict) else []
+        cooling_features = cooling.get("features", []) if isinstance(cooling, dict) else []
+        valid = bool(graph_features) and len(graph_features) == len(cooling_features)
+        valid = valid and all(isinstance(feature.get("properties", {}).get("temperatureC"), (int, float)) for feature in graph_features)
+        valid = valid and all(isinstance(feature.get("properties", {}).get("coolingAccessScore", feature.get("properties", {}).get("cooling_access_score")), (int, float)) for feature in cooling_features)
+        return (True, "Action readiness is declared as a deterministic derivation from aligned graph-cell temperature and cooling-access layers.") if valid else (False, "Graph-cell and cooling-access sources must be aligned, non-empty GeoJSON layers with required numeric fields.")
+    except (OSError, ValueError, TypeError, AttributeError):
+        return False, "The city map-layer manifest or action-readiness source is not valid JSON."
+
+
+def validate_city_onboarding(repo_root: Path, city_id: str | None, runtime_city: dict[str, object] | None = None) -> dict[str, object]:
+    """Return a deterministic readiness report for one configured city.
+
+    ``ready`` means the full registered study workflow is available.
+    ``upload_first`` is the safe supported state for a catalog city with no
+    local evidence yet. ``blocked`` means a registered package violates the
+    evidence contract and must not be treated as scientifically ready.
+    """
+    key = normalize_city_key(city_id)
+    profile = get_city_profile(key)
+    experience = resolve_city_experience(key)
+    checks: list[OnboardingCheck] = []
+    errors: list[str] = []
+    warnings: list[str] = []
+    next_steps: list[str] = []
+
+    profile_valid = bool(profile.key and profile.name and profile.default_crs)
+    checks.append(OnboardingCheck("city-profile", "ready" if profile_valid else "blocked", f"Canonical profile loaded for {profile.name} ({profile.key})."))
+    if not profile_valid:
+        errors.append("City profile must define a canonical id, display name, and CRS.")
+
+    bounds = profile.expected_bounds
+    bounds_valid = bounds is None or (len(bounds) == 4 and bounds[0] < bounds[2] and bounds[1] < bounds[3])
+    checks.append(OnboardingCheck("geographic-envelope", "ready" if bounds_valid else "blocked", "Expected geographic envelope is valid." if bounds_valid else "Expected geographic envelope is invalid."))
+    if not bounds_valid:
+        errors.append("City expected bounds must be [min longitude, min latitude, max longitude, max latitude].")
+
+    boundary_spec = next((spec for spec in artifact_specs_for_city(key) if "boundary" in f"{spec.id} {spec.name} {spec.relative_path}".lower()), None)
+    runtime_boundary = runtime_city or {}
+    runtime_boundary_path = runtime_boundary.get("boundaryPath")
+    runtime_boundary_ready = bool(runtime_boundary.get("boundaryAvailable") and isinstance(runtime_boundary_path, str) and runtime_boundary_path)
+    bundled_boundary_ready = bool(boundary_spec and artifact_path(repo_root, boundary_spec.id))
+    boundary_ready = bundled_boundary_ready or runtime_boundary_ready
+    boundary_detail = f"Boundary artifact is available at {boundary_spec.relative_path}." if bundled_boundary_ready and boundary_spec else "Boundary uploaded through the onboarding workspace and recorded for this city." if runtime_boundary_ready else "No city-specific boundary artifact is registered."
+    checks.append(OnboardingCheck("boundary", "ready" if boundary_ready else "missing", boundary_detail))
+    if not boundary_ready:
+        next_steps.append("Provide and validate the city boundary GeoJSON.")
+
+    packages = bundled_package_specs(key)
+    if not packages:
+        checks.append(OnboardingCheck("evidence-package", "missing", "No registered evidence package exists; the city remains safely upload-first."))
+        warnings.append("No local evidence package is registered for this city.")
+        next_steps.extend([
+            "Generate the documented spectral boundary, bottleneck, and cooling-access artifacts.",
+            "Register a package only after provenance and schema checks pass.",
+        ])
+    else:
+        package_results = [validate_bundled_package(repo_root, package_id) for package_id in packages]
+        package_errors = [str(error) for result in package_results for error in result.get("errors", [])]
+        warnings.extend(str(warning) for result in package_results for warning in result.get("warnings", []))
+        errors.extend(package_errors)
+        checks.append(OnboardingCheck("evidence-package", "ready" if not package_errors else "blocked", f"Validated {len(package_results)} registered evidence package(s)." if not package_errors else "One or more registered evidence packages failed validation."))
+
+    bundle = experience.spectral_bundle
+    spectral_ready = False
+    if bundle is None:
+        checks.append(OnboardingCheck("spectral-triad", "missing", "No spectral bundle is registered for this city."))
+    else:
+        spectral_ids = (bundle.boundary_artifact_id, bundle.bottleneck_artifact_id, bundle.cooling_artifact_id)
+        spectral_ready = all(artifact_path(repo_root, artifact_id) is not None for artifact_id in spectral_ids)
+        checks.append(OnboardingCheck("spectral-triad", "ready" if spectral_ready else "partial", "Boundary, bottleneck, and cooling-access artifacts are all available." if spectral_ready else "Spectral bundle is registered but one or more artifacts are unavailable."))
+        if not spectral_ready and packages:
+            errors.append("Registered spectral bundle is incomplete on disk.")
+
+    action_readiness_ready, action_readiness_detail = _validate_action_readiness_contract(repo_root, key)
+    checks.append(OnboardingCheck("action-readiness", "ready" if action_readiness_ready else "blocked" if packages else "missing", action_readiness_detail))
+    if packages and not action_readiness_ready:
+        errors.append("Registered city package does not declare a valid action-readiness surface.")
+
+    thermal_ready = bool(experience.thermal_metadata_artifact_id and artifact_path(repo_root, experience.thermal_metadata_artifact_id))
+    checks.append(OnboardingCheck("thermal-metadata", "ready" if thermal_ready else "missing", "Thermal metadata artifact is available." if thermal_ready else "No city-specific thermal metadata artifact is available."))
+    if packages and not thermal_ready:
+        warnings.append("No registered thermal metadata artifact is available for this city package.")
+
+    status = "blocked" if errors else "ready" if packages and spectral_ready and action_readiness_ready and thermal_ready else "upload_first"
+    return {
+        "cityId": profile.key,
+        "cityName": profile.name,
+        "status": status,
+        "ready": status == "ready",
+        "bundled": bool(packages),
+        "readinessLabel": "Ready for full study" if status == "ready" else "Upload-first city" if status == "upload_first" else "Blocked by contract errors",
+        "capabilities": {"catalog": profile_valid, "boundary": boundary_ready, "spectral": spectral_ready, "actionReadiness": action_readiness_ready, "thermal": thermal_ready},
+        "checks": [check.to_dict() for check in checks],
+        "errors": errors,
+        "warnings": warnings,
+        "nextSteps": next_steps,
+    }
