@@ -38,6 +38,7 @@ interface Bounds {
 const THERMAL_CORRIDOR_QUANTILE = 0.85;
 const MAX_THERMAL_DISPLAY_CELLS = 25_000;
 const MAX_SPATIAL_PATTERN_PREVIEW_CELLS = 1_200;
+const MAX_API_OVERLAY_FEATURES = 1_200;
 
 function loadGeoJson(relativePath: string): GeoJsonFeatureCollection | null {
   const resolved = resolveSafeRepoPath(relativePath);
@@ -190,6 +191,17 @@ function boundsFeatureCollection(bounds: Bounds, name: string): GeoJsonFeatureCo
       properties: { name },
     }],
   };
+}
+
+function boundedOverlay(payload: GeoJsonFeatureCollection | null, scoreKey: string): GeoJsonFeatureCollection | null {
+  if (!payload || payload.features.length <= MAX_API_OVERLAY_FEATURES) return payload;
+  const ranked = [...payload.features].sort((a, b) => Number(b.properties?.[scoreKey] ?? 0) - Number(a.properties?.[scoreKey] ?? 0));
+  const topCount = Math.min(300, Math.floor(MAX_API_OVERLAY_FEATURES / 4));
+  const top = ranked.slice(0, topCount);
+  const remainder = ranked.slice(topCount);
+  const slots = MAX_API_OVERLAY_FEATURES - top.length;
+  const stride = Math.max(1, Math.ceil(remainder.length / slots));
+  return { ...payload, features: [...top, ...remainder.filter((_feature, index) => index % stride === 0).slice(0, slots)] };
 }
 
 function ringContainsPoint(lon: number, lat: number, ring: Array<[number, number]>): boolean {
@@ -836,8 +848,8 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
       ? boundsFeatureCollection(boundaryBounds, `${profile.name} Municipal Study Boundary`)
       : (thermalCoverageBounds ? boundsFeatureCollection(thermalCoverageBounds, `${profile.name} Thermal Coverage`) : boundaryFc),
     boundaryGeojson: boundaryFc,
-    heatGeojson: bottleneckFc,
-    accessGeojson: coolingFc,
+    heatGeojson: boundedOverlay(bottleneckFc, "priority"),
+    accessGeojson: boundedOverlay(coolingFc, "cooling_access"),
     overlayAssets: {
       coolingAccessUrl: browserOverlayUrl(coolingRel),
       cheegerUrl: browserOverlayUrl(bottleneckRel),
