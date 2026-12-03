@@ -555,6 +555,9 @@ export type CityMapData = {
   boundary: Point[];
   heatZones: CityMapOverlay[];
   accessZones: CityMapOverlay[];
+  fullHeatZoneCount?: number;
+  fullAccessZoneCount?: number;
+  displayFeatureLimit?: number;
   legend: CityMapLegendItem[];
   highlights: CityMapHighlight[];
   artifactPaths: string[];

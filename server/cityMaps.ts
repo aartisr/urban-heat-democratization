@@ -213,6 +213,16 @@ function boundedOverlay(payload: GeoJsonFeatureCollection | null, scoreKey: stri
   return { ...payload, features: [...top, ...remainder.filter((_feature, index) => index % stride === 0).slice(0, slots)] };
 }
 
+function boundedOverlayItems<T extends { score: number }>(items: T[]): T[] {
+  if (items.length <= MAX_API_OVERLAY_FEATURES) return items;
+  const topCount = Math.min(300, Math.floor(MAX_API_OVERLAY_FEATURES / 4));
+  const top = items.slice(0, topCount);
+  const remainder = items.slice(topCount);
+  const slots = MAX_API_OVERLAY_FEATURES - top.length;
+  const stride = Math.max(1, Math.ceil(remainder.length / slots));
+  return [...top, ...remainder.filter((_item, index) => index % stride === 0).slice(0, slots)];
+}
+
 function ringContainsPoint(lon: number, lat: number, ring: Array<[number, number]>): boolean {
   let inside = false;
   const n = ring.length;
@@ -794,6 +804,8 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
 
   const topHeat = heatZones[0];
   const topAccess = accessZones[0];
+  const displayHeatZones = boundedOverlayItems(heatZones);
+  const displayAccessZones = boundedOverlayItems(accessZones);
   const browserOverlayUrl = (relativePath: string) => {
     const resolved = resolveSafeRepoPath(relativePath);
     if (!resolved || !fs.existsSync(resolved)) return null;
@@ -810,8 +822,11 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
     cityName: profile.name,
     viewBox: { width: 100, height: 100 },
     boundary: boundaryPoints,
-    heatZones,
-    accessZones,
+    heatZones: displayHeatZones,
+    accessZones: displayAccessZones,
+    fullHeatZoneCount: heatZones.length,
+    fullAccessZoneCount: accessZones.length,
+    displayFeatureLimit: MAX_API_OVERLAY_FEATURES,
     legend: [
       {
         label: "Cheeger priority",

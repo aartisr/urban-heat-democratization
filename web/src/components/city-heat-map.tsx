@@ -2083,13 +2083,15 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
               <strong>{debugState.severityFilter}</strong>
             </div>
             <div className="map-property-row">
-              <span>Total Cheeger features</span>
+              <span>Cheeger features shown</span>
               <strong>{data.heatZones.length}</strong>
             </div>
             <div className="map-property-row">
-              <span>Total cooling features</span>
+              <span>Cooling features shown</span>
               <strong>{data.accessZones.length}</strong>
             </div>
+            {data.fullHeatZoneCount !== undefined && data.fullHeatZoneCount > data.heatZones.length ? <div className="map-property-row"><span>Full Cheeger source features</span><strong>{data.fullHeatZoneCount}</strong></div> : null}
+            {data.fullAccessZoneCount !== undefined && data.fullAccessZoneCount > data.accessZones.length ? <div className="map-property-row"><span>Full cooling source features</span><strong>{data.fullAccessZoneCount}</strong></div> : null}
           </div>
         </div>
       </div>
