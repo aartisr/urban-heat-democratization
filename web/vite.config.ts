@@ -6,7 +6,10 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: "prompt",
+      // Deployments must activate the new shell and chunk graph together.
+      // Prompted updates can leave a user on an old service-worker cache while
+      // the hosting platform serves a newer index.html.
+      registerType: "autoUpdate",
       manifestFilename: "site.webmanifest",
       includeAssets: [
         "favicon.svg",

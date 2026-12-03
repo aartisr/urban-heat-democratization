@@ -773,6 +773,16 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
 
   const topHeat = heatZones[0];
   const topAccess = accessZones[0];
+  const browserOverlayUrl = (relativePath: string) => {
+    const resolved = resolveSafeRepoPath(relativePath);
+    if (!resolved || !fs.existsSync(resolved)) return null;
+    try {
+      if (fs.statSync(resolved).size > 6 * 1024 * 1024) return null;
+    } catch {
+      return null;
+    }
+    return `/city-data/${profile.id}/${relativePath.replace(`data/cities/${profile.id}/`, "")}`;
+  };
 
   const payload: Record<string, unknown> = {
     cityId: profile.id,
@@ -829,8 +839,8 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
     heatGeojson: bottleneckFc,
     accessGeojson: coolingFc,
     overlayAssets: {
-      coolingAccessUrl: `/city-data/${key}/${coolingRel.replace(`data/cities/${key}/`, "")}`,
-      cheegerUrl: `/city-data/${key}/${bottleneckRel.replace(`data/cities/${key}/`, "")}`,
+      coolingAccessUrl: browserOverlayUrl(coolingRel),
+      cheegerUrl: browserOverlayUrl(bottleneckRel),
     },
     actionReadinessGeojson: derivedActionReadinessFc,
     thermalSources,
