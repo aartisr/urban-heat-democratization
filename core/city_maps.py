@@ -20,12 +20,18 @@ _THERMAL_CORRIDOR_QUANTILE = 0.85
 # increasing it improves city detail without scanning or serializing the full
 # satellite footprint.
 _MAX_THERMAL_DISPLAY_CELLS = 25_000
-_MAX_API_OVERLAY_FEATURES = 1_200
+_RENDER_CONTRACT_PATH = Path(__file__).resolve().parents[1] / "data" / "render_contract.json"
+try:
+    _RENDER_CONTRACT = json.loads(_RENDER_CONTRACT_PATH.read_text(encoding="utf-8"))
+except (OSError, ValueError):
+    _RENDER_CONTRACT = {}
+
+_MAX_API_OVERLAY_FEATURES = int(_RENDER_CONTRACT.get("maxApiOverlayFeatures", 1_200))
 # Large static GeoJSON layers are available as downloadable artifacts, but
 # should not be fetched and parsed automatically by the browser during the
 # first map render. Keep the initial view responsive and use the bounded API
 # preview for oversized layers.
-_MAX_BROWSER_OVERLAY_BYTES = 6 * 1024 * 1024
+_MAX_BROWSER_OVERLAY_BYTES = int(_RENDER_CONTRACT.get("maxBrowserOverlayBytes", 6 * 1024 * 1024))
 # LISA is an optional diagnostic, not an authoritative map layer. Keep its
 # bounded preview small enough that a base-map request cannot be dominated by
 # 99-permutation statistics over a citywide thermal surface.

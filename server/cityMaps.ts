@@ -36,9 +36,18 @@ interface Bounds {
 }
 
 const THERMAL_CORRIDOR_QUANTILE = 0.85;
+const renderContractPath = resolveSafeRepoPath("data/render_contract.json");
+let renderContract: { maxApiOverlayFeatures?: number; maxBrowserOverlayBytes?: number } = {};
+try {
+  if (renderContractPath) renderContract = JSON.parse(fs.readFileSync(renderContractPath, "utf-8")) as typeof renderContract;
+} catch {
+  renderContract = {};
+}
+
 const MAX_THERMAL_DISPLAY_CELLS = 25_000;
 const MAX_SPATIAL_PATTERN_PREVIEW_CELLS = 1_200;
-const MAX_API_OVERLAY_FEATURES = 1_200;
+const MAX_API_OVERLAY_FEATURES = renderContract.maxApiOverlayFeatures ?? 1_200;
+const MAX_BROWSER_OVERLAY_BYTES = renderContract.maxBrowserOverlayBytes ?? 6 * 1024 * 1024;
 
 function loadGeoJson(relativePath: string): GeoJsonFeatureCollection | null {
   const resolved = resolveSafeRepoPath(relativePath);
@@ -789,7 +798,7 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
     const resolved = resolveSafeRepoPath(relativePath);
     if (!resolved || !fs.existsSync(resolved)) return null;
     try {
-      if (fs.statSync(resolved).size > 6 * 1024 * 1024) return null;
+      if (fs.statSync(resolved).size > MAX_BROWSER_OVERLAY_BYTES) return null;
     } catch {
       return null;
     }
