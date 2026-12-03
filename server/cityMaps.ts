@@ -47,7 +47,6 @@ try {
 const MAX_THERMAL_DISPLAY_CELLS = 25_000;
 const MAX_SPATIAL_PATTERN_PREVIEW_CELLS = 1_200;
 const MAX_API_OVERLAY_FEATURES = renderContract.maxApiOverlayFeatures ?? 1_200;
-const MAX_BROWSER_OVERLAY_BYTES = renderContract.maxBrowserOverlayBytes ?? 6 * 1024 * 1024;
 
 function loadGeoJson(relativePath: string): GeoJsonFeatureCollection | null {
   const resolved = resolveSafeRepoPath(relativePath);
@@ -809,11 +808,6 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
   const browserOverlayUrl = (relativePath: string) => {
     const resolved = resolveSafeRepoPath(relativePath);
     if (!resolved || !fs.existsSync(resolved)) return null;
-    try {
-      if (fs.statSync(resolved).size > MAX_BROWSER_OVERLAY_BYTES) return null;
-    } catch {
-      return null;
-    }
     return `/city-data/${profile.id}/${relativePath.replace(`data/cities/${profile.id}/`, "")}`;
   };
 

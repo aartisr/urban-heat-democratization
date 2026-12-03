@@ -17,7 +17,7 @@ Both map adapters must:
 
 1. Return the same city map response fields.
 2. Bound the initial overlay response to `maxApiOverlayFeatures`.
-3. Avoid automatically fetching an overlay larger than `maxBrowserOverlayBytes`.
+3. Lazy-load the complete overlay only after the map is ready.
 4. Keep the complete overlay available as a downloadable/provenance artifact.
 5. Use the same truth labels and limitations for observed, derived, and illustrative data.
 

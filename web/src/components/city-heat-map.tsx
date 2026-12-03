@@ -1287,6 +1287,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   useEffect(() => {
     setRenderHeatGeojson(data.heatGeojson);
     setRenderAccessGeojson(data.accessGeojson);
+    if (!mapReady) return;
     const urls = [
       ["heat", data.overlayAssets?.cheegerUrl],
       ["cooling", data.overlayAssets?.coolingAccessUrl],
@@ -1294,22 +1295,27 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     const availableUrls = urls.filter(([, url]) => Boolean(url));
     if (!availableUrls.length) return;
     const controller = new AbortController();
-    void Promise.all(availableUrls.map(async ([kind, url]) => {
-      const response = await fetch(url!, { headers: { Accept: "application/geo+json, application/json" }, signal: controller.signal });
-      if (!response.ok) return [kind, null] as const;
-      const payload = await response.json() as GeoJsonFeatureCollection;
-      return [kind, payload?.type === "FeatureCollection" && Array.isArray(payload.features) ? payload : null] as const;
-    }))
-      .then((results) => results.forEach(([kind, payload]) => {
-        if (!payload) return;
-        if (kind === "heat") setRenderHeatGeojson(payload);
-        if (kind === "cooling") setRenderAccessGeojson(payload);
+    const upgradeTimer = window.setTimeout(() => {
+      void Promise.all(availableUrls.map(async ([kind, url]) => {
+        const response = await fetch(url!, { headers: { Accept: "application/geo+json, application/json" }, signal: controller.signal });
+        if (!response.ok) return [kind, null] as const;
+        const payload = await response.json() as GeoJsonFeatureCollection;
+        return [kind, payload?.type === "FeatureCollection" && Array.isArray(payload.features) ? payload : null] as const;
       }))
-      .catch(() => {
-        // The API previews remain valid fallbacks when static assets are unavailable.
-      });
-    return () => controller.abort();
-  }, [data.accessGeojson, data.heatGeojson, data.overlayAssets?.cheegerUrl, data.overlayAssets?.coolingAccessUrl]);
+        .then((results) => results.forEach(([kind, payload]) => {
+          if (!payload) return;
+          if (kind === "heat") setRenderHeatGeojson(payload);
+          if (kind === "cooling") setRenderAccessGeojson(payload);
+        }))
+        .catch(() => {
+          // The API previews remain valid fallbacks when static assets are unavailable.
+        });
+    }, 500);
+    return () => {
+      window.clearTimeout(upgradeTimer);
+      controller.abort();
+    };
+  }, [data.accessGeojson, data.heatGeojson, data.overlayAssets?.cheegerUrl, data.overlayAssets?.coolingAccessUrl, mapReady]);
   const { sidebarCollapsed: shellCollapsed } = useAppShellLayout();
   const [debugState, setDebugState] = useState<MapDebugState>({
     heatLayerReady: false,

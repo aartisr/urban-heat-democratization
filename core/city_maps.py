@@ -27,11 +27,6 @@ except (OSError, ValueError):
     _RENDER_CONTRACT = {}
 
 _MAX_API_OVERLAY_FEATURES = int(_RENDER_CONTRACT.get("maxApiOverlayFeatures", 1_200))
-# Large static GeoJSON layers are available as downloadable artifacts, but
-# should not be fetched and parsed automatically by the browser during the
-# first map render. Keep the initial view responsive and use the bounded API
-# preview for oversized layers.
-_MAX_BROWSER_OVERLAY_BYTES = int(_RENDER_CONTRACT.get("maxBrowserOverlayBytes", 6 * 1024 * 1024))
 # LISA is an optional diagnostic, not an authoritative map layer. Keep its
 # bounded preview small enough that a base-map request cannot be dominated by
 # 99-permutation statistics over a citywide thermal surface.
@@ -220,11 +215,6 @@ def _static_overlay_assets(repo_root: Path, city_key: str, cooling_path: Path, b
     prefix = repo_root / "data" / "cities" / city_key
 
     def public_url(path: Path) -> str | None:
-        try:
-            if path.stat().st_size > _MAX_BROWSER_OVERLAY_BYTES:
-                return None
-        except OSError:
-            return None
         try:
             relative = path.resolve().relative_to(prefix.resolve())
         except ValueError:
