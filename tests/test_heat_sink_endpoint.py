@@ -108,4 +108,5 @@ def test_boston_exposes_the_same_static_overlay_contract():
     assets = response.json()["overlayAssets"]
     assert assets["coolingAccessUrl"] == "/city-data/boston/overlays/cooling_access.geojson"
     assert assets["cheegerUrl"] == "/city-data/boston/overlays/cheeger_bottleneck.geojson"
+    assert assets["actionReadinessUrl"] == "/city-data/boston/overlays/legacy_pre_componentwise_20261202/cooling_access.geojson"
 

@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { access, copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { access, copyFile, mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -43,7 +43,14 @@ async function stageCityOverlayAssets() {
 
     const graphPath = manifest.layers?.graphCoolingAccess;
     const coolingPath = manifest.layers?.coolingAccess;
-    if (typeof graphPath === "string" && typeof coolingPath === "string") {
+    const explicitActionPath = manifest.layers?.actionReadiness;
+    // A registered action-readiness artifact is authoritative. Never create a
+    // derived replacement beside it, because stale generated files can make
+    // local development render a different geography than deployment.
+    const generatedActionTarget = join(webRoot, "public", "city-data", city.id, "overlays", "generated", "action_readiness.geojson");
+    if (explicitActionPath) {
+      await rm(generatedActionTarget, { force: true });
+    } else if (typeof graphPath === "string" && typeof coolingPath === "string") {
       const graph = JSON.parse(await readFile(join(webRoot, "..", graphPath), "utf-8"));
       const cooling = JSON.parse(await readFile(join(webRoot, "..", coolingPath), "utf-8"));
       const graphFeatures = graph.features ?? [];
@@ -72,7 +79,7 @@ async function stageCityOverlayAssets() {
             },
           };
         });
-        const target = join(webRoot, "public", "city-data", city.id, "overlays", "generated", "action_readiness.geojson");
+        const target = generatedActionTarget;
         await mkdir(join(target, ".."), { recursive: true });
         await writeFile(target, JSON.stringify({ type: "FeatureCollection", features }));
       }
