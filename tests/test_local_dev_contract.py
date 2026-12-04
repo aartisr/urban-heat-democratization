@@ -117,6 +117,7 @@ def test_vercel_includes_canonical_city_catalog_explicitly():
     root = Path(__file__).parents[1]
     vercel = __import__("json").loads((root / "vercel.json").read_text())
     include_files = vercel["functions"]["api/main.py"]["includeFiles"]
+    assert isinstance(include_files, str)
     assert "data/city_catalog.json" in include_files
     headers = vercel["headers"]
     assert any("city-catalog\\.json" in item["source"] for item in headers)
