@@ -90,6 +90,13 @@ def test_vercel_caches_static_city_overlay_assets():
     assert cache_header["value"] == "public, max-age=31536000, immutable"
 
 
+def test_vercel_includes_registered_city_thermal_arrays():
+    config = json.loads((Path(__file__).parents[1] / "vercel.json").read_text())
+    include_files = config["functions"]["api/main.py"]["includeFiles"]
+    assert "data/cities/**/thermal/**/*.npy" in include_files
+    assert "data/cities/**/metadata/thermal_sources.json" in include_files
+
+
 def test_boston_exposes_the_same_static_overlay_contract():
     async def request():
         transport = httpx.ASGITransport(app=app)
