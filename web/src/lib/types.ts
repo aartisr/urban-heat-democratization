@@ -380,6 +380,15 @@ export type CityOnboardingCheck = {
   detail: string;
 };
 
+export type CityCandidateEvidence = {
+  id: string;
+  label: string;
+  status: "review_required";
+  detail: string;
+  path?: string;
+  artifacts?: string[];
+};
+
 export type CityOnboardingContract = {
   cityId: string;
   cityName: string;
@@ -393,6 +402,7 @@ export type CityOnboardingContract = {
     spectral: boolean;
     thermal: boolean;
   };
+  candidateEvidence: CityCandidateEvidence[];
   checks: CityOnboardingCheck[];
   errors: string[];
   warnings: string[];

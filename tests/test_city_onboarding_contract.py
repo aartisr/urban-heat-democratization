@@ -43,3 +43,8 @@ def test_los_angeles_recognizes_catalog_boundary_without_false_full_readiness():
     boundary_check = next(check for check in report["checks"] if check["id"] == "boundary")
     assert boundary_check["status"] == "ready"
     assert "data/cities/los-angeles/boundary/municipal_boundary.geojson" in boundary_check["detail"]
+    assert {item["label"] for item in report["candidateEvidence"]} == {
+        "Observed-derived thermal candidate",
+        "Component-wise spectral and action candidates",
+    }
+    assert all(item["status"] == "review_required" for item in report["candidateEvidence"])

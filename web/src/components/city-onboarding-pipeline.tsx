@@ -59,6 +59,15 @@ export function CityOnboardingPipeline({ cityId }: { cityId: string }) {
         </div>
         <p className="muted">The percentage reflects verified evidence, not data that has merely been named or staged.</p>
       </div>
+      {contract.candidateEvidence.length > 0 ? (
+        <div className="city-pipeline-callout city-pipeline-candidate-review">
+          <strong>Candidate evidence ready for review</strong>
+          <p>These source-backed artifacts were derived and checked, but they are not active production layers or citywide recommendations.</p>
+          <ul>
+            {contract.candidateEvidence.map((candidate) => <li key={candidate.id}><strong>{candidate.label}</strong><span>{candidate.detail}</span></li>)}
+          </ul>
+        </div>
+      ) : null}
       <div className="quick-links" style={{ marginTop: 16 }}>
         <Link to="/cities/$cityId" params={{ cityId }} search={{ view: "explore" }} className="button-link">
           Open {contract.cityName} boundary map

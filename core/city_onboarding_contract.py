@@ -21,6 +21,47 @@ class OnboardingCheck:
         return asdict(self)
 
 
+def _candidate_evidence(repo_root: Path, city_key: str) -> list[dict[str, object]]:
+    """Describe source-backed candidate artifacts without promoting them."""
+    candidates: list[dict[str, object]] = []
+    city_root = repo_root / "data" / "cities" / city_key
+    thermal_metadata_path = city_root / "metadata" / "thermal_sources.json"
+    try:
+        thermal_metadata = json.loads(thermal_metadata_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        thermal_metadata = {}
+    if isinstance(thermal_metadata, dict):
+        for source_id, source in thermal_metadata.items():
+            if not isinstance(source, dict) or source.get("outputsPromoted") is not False:
+                continue
+            source_file = source.get("file")
+            candidates.append({
+                "id": str(source_id),
+                "label": "Observed-derived thermal candidate",
+                "status": "review_required",
+                "detail": "Source-backed thermal evidence is available for inspection but is not promoted as a complete city package.",
+                "path": source_file,
+            })
+    overlay_root = city_root / "overlays"
+    for metadata_path in sorted(overlay_root.glob("*candidate/overlay_candidate_metadata.json")):
+        try:
+            payload = json.loads(metadata_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not isinstance(payload, dict) or payload.get("outputsPromoted") is not False:
+            continue
+        overlay_files = payload.get("overlayFiles") if isinstance(payload.get("overlayFiles"), dict) else {}
+        candidates.append({
+            "id": f"{city_key}-componentwise-candidates",
+            "label": "Component-wise spectral and action candidates",
+            "status": "review_required",
+            "detail": "Thermal, cooling-access, Cheeger, and action-readiness candidates passed automated scope checks; local/domain review is still required.",
+            "path": str(metadata_path.relative_to(repo_root)),
+            "artifacts": [str(value) for value in overlay_files.values() if isinstance(value, str)],
+        })
+    return candidates
+
+
 def _validate_action_readiness_contract(repo_root: Path, city_key: str) -> tuple[bool, str]:
     """Validate the city-neutral explicit-or-derived planning-layer contract."""
     manifest_path = repo_root / "data" / "cities" / city_key / "metadata" / "map_layers.json"
@@ -139,6 +180,7 @@ def validate_city_onboarding(repo_root: Path, city_id: str | None, runtime_city:
         warnings.append("No registered thermal metadata artifact is available for this city package.")
 
     status = "blocked" if errors else "ready" if packages and spectral_ready and action_readiness_ready and thermal_ready else "upload_first"
+    candidate_evidence = _candidate_evidence(repo_root, key)
     return {
         "cityId": profile.key,
         "cityName": profile.name,
@@ -147,6 +189,7 @@ def validate_city_onboarding(repo_root: Path, city_id: str | None, runtime_city:
         "bundled": bool(packages),
         "readinessLabel": "Ready for full study" if status == "ready" else "Upload-first city" if status == "upload_first" else "Blocked by contract errors",
         "capabilities": {"catalog": profile_valid, "boundary": boundary_ready, "spectral": spectral_ready, "actionReadiness": action_readiness_ready, "thermal": thermal_ready},
+        "candidateEvidence": candidate_evidence,
         "checks": [check.to_dict() for check in checks],
         "errors": errors,
         "warnings": warnings,

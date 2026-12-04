@@ -159,6 +159,8 @@ Only then may the city directory change from **Needs local data** to **Ready**.
   non-promotion.
 - [x] Derive the action-readiness candidate from aligned thermal and
   cooling-access candidates.
+- [x] Surface candidate evidence in the shared onboarding UI without promoting
+  it into active production layers.
 - [ ] Review and promote the spectral overlays as registered production layers.
 - [ ] Register action readiness and verify aligned geometry.
 - [ ] Run the full release and deployment checks before promotion.

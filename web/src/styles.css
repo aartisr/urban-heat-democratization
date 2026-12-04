@@ -1705,6 +1705,9 @@ body.is-resizing-sidebar {
 .city-pipeline-callout.is-blocked { border-left-color: #dc2626; background: #fff1f2; color: #7f1d1d; }
 .city-pipeline-callout p { margin: 5px 0 0; }
 .city-pipeline-callout ol { margin: 8px 0 0 20px; }
+.city-pipeline-candidate-review { border-left-color: #a16207; background: #fff8e7; color: #713f12; }
+.city-pipeline-candidate-review ul { display: grid; gap: 8px; margin: 10px 0 0 20px; padding: 0; }
+.city-pipeline-candidate-review li { display: grid; gap: 2px; }
 .city-pipeline-progress { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
 .city-pipeline-progress-item { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 30px; min-height: 30px; padding: 4px 8px; border: 1px solid #cbd9d9; border-radius: 999px; background: #fff; color: #48606a; font-size: 12px; font-weight: 850; }
 .city-pipeline-progress-item.is-ready { border-color: #86efac; background: #ecfdf5; color: #047857; }
