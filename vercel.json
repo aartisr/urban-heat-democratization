@@ -8,7 +8,7 @@
   "trailingSlash": false,
   "functions": {
     "api/main.py": {
-      "includeFiles": "{data/*.json,data/*.geojson,data/metadata/*.json,data/thermal/*.npy,docs/**/*.md,data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*,data/cities/**/thermal/**/*.npy,data/cities/**/metadata/thermal_sources.json}",
+      "includeFiles": "{data/*.json,data/*.geojson,data/metadata/*.json,data/thermal/*.npy,docs/**/*.md,data/cities/**/boundary/*.geojson,data/cities/**/metadata/*.json,data/cities/**/thermal/*.json}",
       "excludeFiles": "{.venv/**,venv/**,web/**,site/**,tests/**,data/runtime/**,docs/screenshots/**}",
       "maxDuration": 60
     }

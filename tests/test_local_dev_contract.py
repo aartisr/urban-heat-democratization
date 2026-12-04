@@ -98,6 +98,15 @@ def test_city_uploads_restrict_extensions_to_non_executable_data_formats():
     assert ".html" not in source.split("const allowedExtensions", 1)[1].split("};", 1)[0]
 
 
+def test_vercel_keeps_large_city_overlays_out_of_the_lambda_bundle():
+    root = Path(__file__).parents[1]
+    vercel = (root / "vercel.json").read_text()
+    assert "data/cities/**/boundary/*.geojson" in vercel
+    assert "data/cities/**/metadata/*.json" in vercel
+    assert 'data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*' not in vercel
+    assert '"public", "city-data"' in (root / "web/scripts/prepare-pwa.mjs").read_text()
+
+
 def test_map_tooltips_expose_observed_temperature_for_all_temperature_bearing_layers():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     assert "function observedTemperatureMarkup" in component

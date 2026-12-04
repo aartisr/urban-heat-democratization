@@ -22,7 +22,7 @@ def tracked(relative_path: str) -> bool:
 
 
 def require_asset(raw_path: object, errors: list[str], *, label: str) -> None:
-    if not isinstance(raw_path, str) or not raw_path.startswith("data/"):
+    if not isinstance(raw_path, str) or not (raw_path.startswith("data/") or raw_path.startswith("docs/")):
         errors.append(f"{label}: invalid repository-relative path {raw_path!r}")
         return
     path = ROOT / raw_path
@@ -62,9 +62,20 @@ def main() -> int:
 
     vercel = json.loads((ROOT / "vercel.json").read_text())
     include_files = str(vercel["functions"]["api/main.py"]["includeFiles"])
-    for required in ("data/cities/**/thermal/**/*.npy", "data/cities/**/metadata/thermal_sources.json"):
+    for required in ("data/cities/**/boundary/*.geojson", "data/cities/**/metadata/*.json"):
         if required not in include_files:
             errors.append(f"vercel.json: missing deployment include rule {required}")
+
+    # Large map overlays are staged into the static Vite output by
+    # web/scripts/prepare-pwa.mjs. Keeping them out of the Python function is
+    # required for Vercel's Lambda size limit and preserves the same URLs used
+    # by local and deployed map rendering.
+    if "data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*" in include_files:
+        errors.append("vercel.json: recursive city asset inclusion would inflate the Lambda bundle")
+
+    staging_script = (ROOT / "web" / "scripts" / "prepare-pwa.mjs").read_text()
+    if "stageCityOverlayAssets" not in staging_script or '"public", "city-data"' not in staging_script:
+        errors.append("web/scripts/prepare-pwa.mjs: static city-data staging contract is missing")
 
     for city in bundled_cities:
         city_id = str(city["id"])

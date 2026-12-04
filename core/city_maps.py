@@ -232,10 +232,12 @@ def _static_overlay_assets(
     return {
         "coolingAccessUrl": public_url(cooling_path),
         "cheegerUrl": public_url(bottleneck_path),
-        "fiedlerPartitionUrl": public_url(fiedler_partition_path) if fiedler_partition_path and fiedler_partition_path.exists() else None,
+        # The browser receives these files from web/public/city-data. They
+        # intentionally do not need to be present inside the Lambda bundle.
+        "fiedlerPartitionUrl": public_url(fiedler_partition_path) if fiedler_partition_path else None,
         "actionReadinessUrl": (
             public_url(action_readiness_path)
-            if action_readiness_path and action_readiness_path.exists()
+            if action_readiness_path
             else f"/city-data/{city_key}/overlays/generated/action_readiness.geojson"
             if graph_cooling_path and graph_cooling_path.exists()
             else None
