@@ -17,7 +17,8 @@ Current readiness is:
 - Boundary: ready.
 - Thermal metadata and candidate array: ready for inspection, not a complete
   city package.
-- Spectral bottleneck and cooling-access overlays: pending.
+- Spectral bottleneck and cooling-access overlays: candidate artifacts generated;
+  technical/local review and promotion gate pending.
 - Action readiness: pending.
 - Full study readiness: not ready; LA remains upload-first.
 
@@ -150,7 +151,8 @@ Only then may the city directory change from **Needs local data** to **Ready**.
 - [x] Deployment asset validation is catalog-driven and reusable.
 - [x] Obtain and review the authoritative Los Angeles boundary source.
 - [x] Register the thermal candidate and provenance metadata.
-- [ ] Generate and QA the spectral overlays.
+- [x] Generate and QA component-level spectral overlay candidates.
+- [ ] Review and promote the spectral overlays as registered production layers.
 - [ ] Register action readiness and verify aligned geometry.
 - [ ] Run the full release and deployment checks before promotion.
 

@@ -45,6 +45,42 @@
       "truthStatus": "observed_derived_composite",
       "coverageFraction": 0.997654346228443,
       "limitations": ["Non-promoted candidate; land-surface temperature only; three daytime acquisitions; spectral and action-readiness layers remain pending."]
+    },
+    {
+      "id": "los-angeles-thermal-components-diagnostic",
+      "role": "thermal_connected_components_diagnostic",
+      "path": "data/cities/los-angeles/metadata/thermal_components.json",
+      "publisher": "Urban Heat Democratization QA pipeline",
+      "retrievedAt": "2026-12-03",
+      "truthStatus": "diagnostic",
+      "limitations": ["Describes QA-valid coverage structure only; it does not justify bridging gaps or publishing citywide graph metrics."]
+    },
+    {
+      "id": "los-angeles-componentwise-graph-readiness",
+      "role": "componentwise_graph_readiness_diagnostic",
+      "path": "data/cities/los-angeles/metadata/componentwise_graph_readiness.json",
+      "publisher": "Urban Heat Democratization QA pipeline",
+      "retrievedAt": "2026-12-03",
+      "truthStatus": "diagnostic",
+      "limitations": ["Eligibility assessment only; component metrics require technical and local review."]
+    },
+    {
+      "id": "los-angeles-componentwise-graph-policy-draft",
+      "role": "componentwise_graph_policy_draft",
+      "path": "data/cities/los-angeles/metadata/componentwise_graph_policy_draft.json",
+      "publisher": "Urban Heat Democratization technical review workflow",
+      "retrievedAt": "2026-12-03",
+      "truthStatus": "review_required",
+      "limitations": ["Draft policy; candidate overlays are not promoted and must not be interpreted as citywide rankings."]
+    },
+    {
+      "id": "los-angeles-componentwise-overlay-candidates",
+      "role": "componentwise_spectral_overlay_candidates",
+      "path": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/overlay_candidate_metadata.json",
+      "publisher": "Urban Heat Democratization component-wise graph pipeline",
+      "retrievedAt": "2026-12-03",
+      "truthStatus": "observed_derived_candidate",
+      "limitations": ["Candidate artifacts only; features are connected-component-level, not citywide, and are not registered as production map layers."]
     }
   ]
 }

@@ -50,6 +50,16 @@ def main() -> int:
             if candidate_path is not None and candidate_path.exists():
                 require_asset(candidate, errors, label=f"{city_id} catalog boundary")
 
+    # Any artifact explicitly registered in the shared catalog is part of the
+    # runtime contract, even when the city is still upload-first. Validate
+    # existing registrations here so ignored/untracked candidate metadata
+    # cannot silently disappear from deployment.
+    artifact_catalog = json.loads((ROOT / "data/artifact_catalog.json").read_text())
+    for city_id, artifacts in (artifact_catalog.get("cities") or {}).items():
+        for artifact in artifacts or []:
+            if isinstance(artifact, dict) and "relativePath" in artifact:
+                require_asset(artifact["relativePath"], errors, label=f"{city_id} artifact {artifact.get('id', 'unknown')}")
+
     vercel = json.loads((ROOT / "vercel.json").read_text())
     include_files = str(vercel["functions"]["api/main.py"]["includeFiles"])
     for required in ("data/cities/**/thermal/**/*.npy", "data/cities/**/metadata/thermal_sources.json"):

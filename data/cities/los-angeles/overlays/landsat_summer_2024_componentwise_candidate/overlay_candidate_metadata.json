@@ -1,0 +1,36 @@
+{
+  "cityId": "los-angeles",
+  "status": "componentwise_candidate_not_promoted",
+  "inputMetadata": "data/cities/los-angeles/thermal/processed/landsat_summer_2024_multi_scene_candidate/landsat_summer_los-angeles_median_composite_metadata.json",
+  "componentCountInSourceMask": 7,
+  "eligibleSourceComponents": 1,
+  "spectralComponents": [
+    {
+      "componentId": "source-1",
+      "spectralComponentId": "source-1-reduced-1",
+      "sourcePixelCount": 1444381,
+      "reducedCellCount": 13546,
+      "lambda2": 1.3592425982487624e-05,
+      "cheegerConductance": 0.0006439327275109573,
+      "fiedlerCutSize": 12800,
+      "factor": 10
+    },
+    {
+      "componentId": "source-1",
+      "spectralComponentId": "source-1-reduced-4",
+      "sourcePixelCount": 1444381,
+      "reducedCellCount": 2,
+      "lambda2": 2.0,
+      "cheegerConductance": 1.0,
+      "fiedlerCutSize": 1,
+      "factor": 10
+    }
+  ],
+  "overlayFiles": {
+    "heatmap": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/heatmap_candidate.geojson",
+    "cheeger": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/cheeger_candidate.geojson",
+    "cooling": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/cooling_candidate.geojson"
+  },
+  "outputsPromoted": false,
+  "interpretation": "All overlays are component-level candidates. Features carry component IDs and must not be interpreted as a citywide field or ranking."
+}
