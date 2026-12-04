@@ -571,6 +571,7 @@ export type CityMapData = {
   overlayAssets?: {
     coolingAccessUrl?: string | null;
     cheegerUrl?: string | null;
+    actionReadinessUrl?: string | null;
   };
   actionReadinessGeojson?: GeoJsonFeatureCollection | null;
   thermalSources: CityThermalSource[];

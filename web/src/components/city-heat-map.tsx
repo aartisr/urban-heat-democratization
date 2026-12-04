@@ -1280,6 +1280,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   const [fullPageLayerTrayOpen, setFullPageLayerTrayOpen] = useState(false);
   const [liveScenePulse, setLiveScenePulse] = useState(false);
   const [fullPageMap, setFullPageMap] = useState(false);
+  const [renderActionReadinessGeojson, setRenderActionReadinessGeojson] = useState<GeoJsonFeatureCollection | null>(data.actionReadinessGeojson ?? null);
   const [mapLens, setMapLens] = useState<MapLens>("priority");
   const [openMethodGuide, setOpenMethodGuide] = useState<MethodGuideKey | null>(null);
   const fullPageMapRef = useRef(false);
@@ -1287,10 +1288,12 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   useEffect(() => {
     setRenderHeatGeojson(data.heatGeojson);
     setRenderAccessGeojson(data.accessGeojson);
+    setRenderActionReadinessGeojson(data.actionReadinessGeojson ?? null);
     if (!mapReady) return;
     const urls = [
       ["heat", data.overlayAssets?.cheegerUrl],
       ["cooling", data.overlayAssets?.coolingAccessUrl],
+      ["action", data.overlayAssets?.actionReadinessUrl],
     ] as const;
     const availableUrls = urls.filter(([, url]) => Boolean(url));
     if (!availableUrls.length) return;
@@ -1306,6 +1309,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
           if (!payload) return;
           if (kind === "heat") setRenderHeatGeojson(payload);
           if (kind === "cooling") setRenderAccessGeojson(payload);
+          if (kind === "action") setRenderActionReadinessGeojson(payload);
         }))
         .catch(() => {
           // The API previews remain valid fallbacks when static assets are unavailable.
@@ -1315,7 +1319,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       window.clearTimeout(upgradeTimer);
       controller.abort();
     };
-  }, [data.accessGeojson, data.heatGeojson, data.overlayAssets?.cheegerUrl, data.overlayAssets?.coolingAccessUrl, mapReady]);
+  }, [data.accessGeojson, data.actionReadinessGeojson, data.heatGeojson, data.overlayAssets?.actionReadinessUrl, data.overlayAssets?.cheegerUrl, data.overlayAssets?.coolingAccessUrl, mapReady]);
   const { sidebarCollapsed: shellCollapsed } = useAppShellLayout();
   const [debugState, setDebugState] = useState<MapDebugState>({
     heatLayerReady: false,
@@ -2680,7 +2684,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       // Action readiness is its own registered planning surface. It must not
       // silently inherit the active Cheeger or fine cooling geometry when a
       // city package supplies a dedicated artifact.
-      const actionReadinessData = data.actionReadinessGeojson as any;
+      const actionReadinessData = renderActionReadinessGeojson as any;
       if (actionReadinessData) {
         map.addSource("action-readiness", { type: "geojson", data: actionReadinessData as any });
         map.addLayer({
@@ -2838,7 +2842,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     };
     updateGeoJsonSource("heat", renderHeatGeojson);
     updateGeoJsonSource("cooling", renderAccessGeojson);
-  }, [mapReady, renderAccessGeojson, renderHeatGeojson]);
+    updateGeoJsonSource("action-readiness", renderActionReadinessGeojson);
+  }, [mapReady, renderAccessGeojson, renderActionReadinessGeojson, renderHeatGeojson]);
 
   useEffect(() => {
     const map = mapRef.current;

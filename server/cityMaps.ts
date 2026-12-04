@@ -871,6 +871,7 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
     overlayAssets: {
       coolingAccessUrl: browserOverlayUrl(coolingRel),
       cheegerUrl: browserOverlayUrl(bottleneckRel),
+      actionReadinessUrl: graphCoolingFc ? `/city-data/${profile.id}/overlays/generated/action_readiness.geojson` : null,
     },
     actionReadinessGeojson: derivedActionReadinessFc,
     thermalSources,

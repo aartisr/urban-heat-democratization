@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { access, copyFile, mkdir, readFile, readdir } from "node:fs/promises";
+import { access, copyFile, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -39,6 +39,43 @@ async function stageCityOverlayAssets() {
       const target = join(webRoot, "public", "city-data", city.id, relativeCityPath);
       await mkdir(join(target, ".."), { recursive: true });
       await copyFile(source, target);
+    }
+
+    const graphPath = manifest.layers?.graphCoolingAccess;
+    const coolingPath = manifest.layers?.coolingAccess;
+    if (typeof graphPath === "string" && typeof coolingPath === "string") {
+      const graph = JSON.parse(await readFile(join(webRoot, "..", graphPath), "utf-8"));
+      const cooling = JSON.parse(await readFile(join(webRoot, "..", coolingPath), "utf-8"));
+      const graphFeatures = graph.features ?? [];
+      const coolingFeatures = cooling.features ?? [];
+      const temperatures = graphFeatures.map((feature) => Number(feature.properties?.temperatureC)).filter(Number.isFinite);
+      if (graphFeatures.length && graphFeatures.length === coolingFeatures.length && temperatures.length) {
+        const minimum = Math.min(...temperatures);
+        const span = Math.max(1e-6, Math.max(...temperatures) - minimum);
+        const features = graphFeatures.map((feature, index) => {
+          const coolingProperties = coolingFeatures[index]?.properties ?? {};
+          const temperatureC = Number(feature.properties?.temperatureC);
+          const coolingAccessScore = Number(coolingProperties.coolingAccessScore ?? coolingProperties.cooling_access_score ?? 0);
+          const heatNeed = ((temperatureC - minimum) / span) * 100;
+          const signal = Math.max(0, Math.min(100, 0.6 * heatNeed + 0.4 * (100 - coolingAccessScore)));
+          return {
+            ...feature,
+            id: `action-readiness-${index}`,
+            properties: {
+              ...feature.properties,
+              overlayType: "action_readiness",
+              truthStatus: "derived",
+              street_intervention_signal: Number(signal.toFixed(2)),
+              temperatureC,
+              coolingAccessScore,
+              derivationMethod: "0.6 normalized temperature need + 0.4 cooling-access constraint",
+            },
+          };
+        });
+        const target = join(webRoot, "public", "city-data", city.id, "overlays", "generated", "action_readiness.geojson");
+        await mkdir(join(target, ".."), { recursive: true });
+        await writeFile(target, JSON.stringify({ type: "FeatureCollection", features }));
+      }
     }
   }
 }
