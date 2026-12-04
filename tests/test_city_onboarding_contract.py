@@ -1,5 +1,8 @@
 from pathlib import Path
 
+import pytest
+
+import core.city_experience as city_experience
 from core.city_onboarding_contract import validate_city_onboarding
 from core.city_maps import city_map_payload
 
@@ -56,4 +59,31 @@ def test_los_angeles_map_uses_thermal_source_manifest_not_scene_inventory():
     assert payload["boundaryGeojson"] is not None
     assert len(payload["thermalSources"]) == 1
     assert payload["thermalSources"][0]["id"] == "landsat-summer-2024-median-composite"
+    assert "does not yet have a local GeoJSON analysis bundle" not in payload["narrative"]
+
+
+@pytest.mark.parametrize("city_id", ("boston", "new-york-city", "chicago", "los-angeles"))
+def test_every_city_with_thermal_registration_resolves_the_source_manifest(city_id: str):
+    experience = city_experience.resolve_city_experience(city_id)
+    assert experience.thermal_metadata_artifact_id is not None
+    thermal_path = city_experience.artifact_path(ROOT, experience.thermal_metadata_artifact_id)
+    assert thermal_path is not None
+    assert thermal_path.name == "thermal_sources.json"
+    assert thermal_path.parent.name == "metadata"
+
+
+def test_thermal_manifest_selection_is_order_independent(monkeypatch):
+    original = city_experience.CITY_ARTIFACTS["los-angeles"]
+    monkeypatch.setitem(city_experience.CITY_ARTIFACTS, "los-angeles", tuple(reversed(original)))
+    experience = city_experience.resolve_city_experience("los-angeles")
+    thermal_path = city_experience.artifact_path(ROOT, experience.thermal_metadata_artifact_id or "")
+    assert thermal_path is not None
+    assert thermal_path.as_posix().endswith("data/cities/los-angeles/metadata/thermal_sources.json")
+
+
+@pytest.mark.parametrize("city_id", ("boston", "new-york-city", "chicago", "los-angeles"))
+def test_registered_boundary_and_thermal_cities_never_use_generic_placeholder(city_id: str):
+    payload = city_map_payload(city_id)
+    assert payload["boundaryGeojson"] is not None
+    assert payload["thermalSources"]
     assert "does not yet have a local GeoJSON analysis bundle" not in payload["narrative"]

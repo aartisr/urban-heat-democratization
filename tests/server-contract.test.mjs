@@ -76,8 +76,14 @@ describe("Node HTTP city contract", () => {
       assert.equal(heatSink.body.cityId, city.id);
 
       if (city.requiresUploadedBoundary) {
-        assert.deepEqual(map.body.heatZones, []);
-        assert.deepEqual(map.body.thermalSources, []);
+        if (city.id === "los-angeles") {
+          assert.ok(map.body.boundaryGeojson?.features?.length > 0);
+          assert.ok(map.body.thermalSources.length > 0);
+          assert.ok(!String(map.body.truthMode?.headline).includes("does not yet have a bundled local map package"));
+        } else {
+          assert.deepEqual(map.body.heatZones, []);
+          assert.deepEqual(map.body.thermalSources, []);
+        }
       } else {
         assert.ok(map.body.boundaryGeojson?.features?.length > 0);
       }
@@ -114,6 +120,15 @@ describe("Node HTTP city contract", () => {
     assert.equal(result.response.statusCode, 200);
     assert.equal(result.body.cityId, "custom");
     assert.equal(result.body.available, false);
+  });
+
+  it("selects LA thermal source metadata instead of its scene inventory", async () => {
+    const result = await get("/api/v1/cities/los-angeles/map");
+    assert.equal(result.response.statusCode, 200);
+    assert.ok(result.body.boundaryGeojson?.features?.length > 0);
+    assert.equal(result.body.thermalSources.length, 1);
+    assert.equal(result.body.thermalSources[0].id, "landsat-summer-2024-median-composite");
+    assert.ok(!String(result.body.narrative).includes("does not yet have a local GeoJSON analysis bundle"));
   });
 
   it("exposes the generic onboarding contract through the Node development server", async () => {
