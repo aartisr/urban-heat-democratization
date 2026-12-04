@@ -784,6 +784,16 @@ function scenarioActionIconMarkup(kind: string, fallbackText = "") {
     </svg>`;
 }
 
+function appendScenarioIcon(target: HTMLElement, kind: string, fallbackText = "") {
+  const documentFragment = new DOMParser().parseFromString(
+    scenarioActionIconMarkup(kind, fallbackText),
+    "image/svg+xml",
+  );
+  const svg = documentFragment.documentElement;
+  if (svg?.tagName.toLowerCase() !== "svg" || documentFragment.querySelector("parsererror")) return;
+  target.replaceChildren(document.importNode(svg, true));
+}
+
 type ScenarioActionIconProps = {
   kind: string;
   fallbackText?: string;
@@ -791,11 +801,15 @@ type ScenarioActionIconProps = {
 
 function ScenarioActionIcon({ kind, fallbackText = "" }: ScenarioActionIconProps) {
   const iconKind = scenarioActionIconKind(kind, fallbackText);
+  const iconRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    if (iconRef.current) appendScenarioIcon(iconRef.current, iconKind, fallbackText);
+  }, [fallbackText, iconKind]);
   return (
     <span
+      ref={iconRef}
       className={`scenario-action-icon is-${iconKind}`}
       aria-hidden="true"
-      dangerouslySetInnerHTML={{ __html: scenarioActionIconMarkup(iconKind, fallbackText) }}
     />
   );
 }
@@ -3027,7 +3041,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       const icon = document.createElement("span");
       icon.className = `scenario-marker-icon is-${markerData.icon}`;
       icon.style.color = "#ffffff";
-      icon.innerHTML = scenarioActionIconMarkup(markerData.icon, markerData.label);
+      appendScenarioIcon(icon, markerData.icon, markerData.label);
       el.appendChild(icon);
 
       const connector = document.createElement("span");

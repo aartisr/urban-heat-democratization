@@ -84,7 +84,7 @@ export function CityDetailPage() {
     enabled: view === "explore" || view === "audit",
     staleTime: 2 * 60_000,
   });
-  const cityIsBundled = isCityBundled(cityQuery.data, cityExperienceQuery.data);
+  const cityIsBundled = isCityBundled(cityQuery.data);
   const cityDataRegistrationQuery = useQuery({
     queryKey: ["city-data-registration", cityId],
     queryFn: () => getCityDataRegistration(cityId),

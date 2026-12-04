@@ -9,6 +9,7 @@ const city = (overrides: Partial<CityProfile> = {}): CityProfile => ({
   region: "Northeast US",
   population: "8.8M",
   status: "Research",
+  bundled: false,
   baselineTempC: 34.1,
   canopyCoverage: "22%",
   planningCostMultiplier: 1.12,
@@ -36,32 +37,31 @@ const experience = (overrides: Partial<CityExperience> = {}): CityExperience => 
 
 describe("city readiness resolution", () => {
   it("treats the canonical catalog Ready status as bundled", () => {
-    expect(isCatalogBundled(city({ status: "Ready" }))).toBe(true);
-    expect(isCityBundled(city({ status: "Ready" }), experience({ bundled: false }))).toBe(true);
+    expect(isCatalogBundled(city({ bundled: true, status: "Ready" }))).toBe(true);
+    expect(isCityBundled(city({ bundled: true, status: "Ready" }))).toBe(true);
   });
 
-  it("uses experience enrichment when an older catalog omits bundled readiness", () => {
-    expect(isCityBundled(city(), experience())).toBe(true);
-    expect(isCityBundled(city(), undefined)).toBe(false);
+  it("does not infer readiness from experience enrichment", () => {
+    expect(isCityBundled(city(),)).toBe(false);
   });
 
   it("does not let a stale false enrichment downgrade a registered catalog city", () => {
-    expect(isCityBundled(city({ bundled: true }), experience({ bundled: false }))).toBe(true);
+    expect(isCityBundled(city({ bundled: true }))).toBe(true);
   });
 
   it("does not let stale true enrichment upgrade an explicitly non-bundled catalog city", () => {
-    expect(isCityBundled(city({ bundled: false, status: "Needs boundary" }), experience({ bundled: true }))).toBe(false);
+    expect(isCityBundled(city({ bundled: false, status: "Needs boundary" }))).toBe(false);
   });
 
   it("builds a stable union of catalog and experience readiness", () => {
     const cities = [city(), city({ id: "boston", name: "Boston", status: "Ready", bundled: true })];
     const experiences = [experience({ cityId: "new-york-city" }), experience({ cityId: "chicago", bundled: true })];
-    expect([...buildBundledCityIds(cities, experiences)]).toEqual(["new-york-city", "boston", "chicago"]);
+    expect([...buildBundledCityIds(cities)]).toEqual(["boston"]);
   });
 
   it("does not present stale false enrichment as a bundled featured experience", () => {
-    expect(getFirstBundledExperience([city({ status: "Ready" })], [experience({ bundled: false })])).toBeUndefined();
-    expect(getFirstBundledExperience([city({ status: "Ready" })], [experience()])?.cityId).toBe("new-york-city");
+    expect(getFirstBundledExperience([city({ bundled: false })], [experience({ bundled: true })])).toBeUndefined();
+    expect(getFirstBundledExperience([city({ bundled: true })], [experience()])?.cityId).toBe("new-york-city");
   });
 });
 

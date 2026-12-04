@@ -118,8 +118,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=cors_origins_from_env(),
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Accept", "Content-Type", "Origin", "X-API-Key", "X-Request-ID", "X-Workspace-ID"],
 )
 
 # Add robustness middleware layers
@@ -128,6 +128,27 @@ app.add_middleware(RequestResponseLoggingMiddleware)
 app.add_middleware(RobustErrorHandlingMiddleware)
 
 install_http_middleware(app, logger)
+
+
+@app.middleware("http")
+async def mutation_access_middleware(request: Request, call_next):
+    """Keep public reads available while requiring auth for every API write.
+
+    Individual handlers still apply their stricter workspace-role checks. This
+    outer guard closes gaps when a new POST/PUT/PATCH/DELETE route is added
+    without remembering to add an explicit access check.
+    """
+    if request.method in {"GET", "HEAD", "OPTIONS"} or not request.url.path.startswith("/api/"):
+        return await call_next(request)
+    try:
+        _ACCESS_CONTROL.ensure_access(
+            request,
+            minimum_role="editor",
+            workspace_id=request.headers.get("x-workspace-id", "default"),
+        )
+    except HTTPException as exc:
+        return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+    return await call_next(request)
 
 # Initialize health monitor
 _HEALTH_MONITOR = HealthMonitor()
@@ -144,6 +165,7 @@ class CityProfileResponse(BaseModel):
     region: str
     population: str
     status: str
+    bundled: bool = False
     baselineTempC: float
     canopyCoverage: str
     planningCostMultiplier: float
@@ -755,6 +777,7 @@ def _profile_to_city_response(profile_dict: dict[str, object]) -> dict[str, obje
         "region": str(profile_dict.get("region", "Unknown")),
         "population": str(profile_dict.get("population", "Unknown")),
         "status": "Ready" if bundled else "Research",
+        "bundled": bundled,
         "baselineTempC": float(profile_dict.get("baseline_temp_c", 32.0) or 32.0),
         "canopyCoverage": str(profile_dict.get("canopy_coverage", "Unknown")),
         "planningCostMultiplier": float(profile_dict.get("planning_cost_multiplier", 1.0) or 1.0),
@@ -3032,8 +3055,15 @@ def _load_runtime_cities() -> dict[str, dict[str, object]]:
     for item in payload:
         if item.get("id"):
             record = dict(item)
+            city_id = normalize_city_key(str(item["id"]))
+            # Runtime onboarding metadata is enrichment only. It must never
+            # downgrade a catalog city that is already a registered package.
+            if is_bundled_city(city_id):
+                record["id"] = city_id
+                record["status"] = "Ready"
+                record["bundled"] = True
             record.setdefault("planningCostMultiplier", float(record.get("planningCostMultiplier", 1.0) or 1.0))
-            cities[str(item["id"])] = record
+            cities[city_id] = record
     return cities
 
 
@@ -3284,7 +3314,14 @@ async def cities():
         result = []
         for city in _CITY_STORE.values():
             try:
-                result.append(CityProfileResponse.model_validate(city))
+                city_id = normalize_city_key(str(city.get("id", "custom")))
+                canonical = _profile_to_city_response(city)
+                # Preserve runtime-enriched text, but make readiness canonical.
+                canonical.update({key: value for key, value in city.items() if key in {"name", "region", "population", "description"}})
+                canonical["id"] = city_id
+                canonical["status"] = "Ready" if is_bundled_city(city_id) else str(city.get("status", "Research"))
+                canonical["bundled"] = is_bundled_city(city_id)
+                result.append(CityProfileResponse.model_validate(canonical))
             except Exception as e:
                 logger.warning(f"Error validating city {city.get('id')}: {str(e)}")
                 continue
@@ -3387,7 +3424,12 @@ async def city_detail(city_id: str):
                 planningCostMultiplier=1.0,
                 description="City not found in registry.",
             )
-        return CityProfileResponse.model_validate(city)
+        canonical = _profile_to_city_response(city)
+        canonical.update({key: value for key, value in city.items() if key in {"name", "region", "population", "description"}})
+        canonical["id"] = normalize_city_key(city_id)
+        canonical["status"] = "Ready" if is_bundled_city(city_id) else str(city.get("status", "Research"))
+        canonical["bundled"] = is_bundled_city(city_id)
+        return CityProfileResponse.model_validate(canonical)
     except Exception as e:
         logger.error(f"Error retrieving city detail for {city_id}: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail="Error retrieving city detail")

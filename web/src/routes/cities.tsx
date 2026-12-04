@@ -71,15 +71,15 @@ export function CitiesPage() {
   const [activeOnboardingCityId, setActiveOnboardingCityId] = useState<string | null>(null);
   const catalogCities = (citiesQuery.data ?? []).filter((city) => city.id !== "custom");
   const bundledExperiences = (experiencesQuery.data ?? []).filter((experience: CityExperience) => experience.bundled);
-  const bundledCityIds = buildBundledCityIds(catalogCities, experiencesQuery.data ?? []);
+  const bundledCityIds = buildBundledCityIds(catalogCities);
   const experienceByCityId = new Map((experiencesQuery.data ?? []).map((experience) => [experience.cityId, experience]));
   // The catalog/API readiness is authoritative; experience metadata only
   // enriches the card and must never make a bundled city look upload-first.
-  const uploadFirstCities = catalogCities.filter((city) => !isCityBundled(city, experienceByCityId.get(city.id)));
+  const uploadFirstCities = catalogCities.filter((city) => !isCityBundled(city));
   const normalizedSearch = citySearch.trim().toLowerCase();
   const visibleCities = catalogCities.filter((city) => {
     const matchesSearch = !normalizedSearch || [city.name, city.region, city.id].some((value) => value.toLowerCase().includes(normalizedSearch));
-    const isReady = isCityBundled(city, experienceByCityId.get(city.id));
+    const isReady = isCityBundled(city);
     const matchesFilter = cityFilter === "all" || (cityFilter === "ready" ? isReady : !isReady);
     return matchesSearch && matchesFilter;
   });
@@ -193,7 +193,7 @@ export function CitiesPage() {
           <ul className="city-directory-grid" aria-label="Available study cities">
             {visibleCities.map((city) => {
               const experience = experienceByCityId.get(city.id);
-              const isReady = isCityBundled(city, experienceByCityId.get(city.id));
+              const isReady = isCityBundled(city);
               const isCompared = comparisonIds.includes(city.id);
               return (
                 <li key={city.id} className={`city-directory-card ${isCompared ? "is-compared" : ""}`}>
@@ -207,7 +207,7 @@ export function CitiesPage() {
                   <div className="city-evidence-badges" aria-label={`${city.name} evidence availability`}>
                     <span className={isReady ? "available" : "partial"}>{isReady ? "Boundary" : "Identity"}</span>
                     <span className={isReady ? "available" : "partial"}>{isReady ? "Observed heat" : "Evidence staged"}</span>
-                    <span className={isReady && (experience?.spectralAvailable ?? isCityBundled(city)) ? "available" : "partial"}>{isReady && (experience?.spectralAvailable ?? isCityBundled(city)) ? "Spectral overlays" : "Onboarding path"}</span>
+                    <span className={isReady ? "available" : "partial"}>{isReady ? "Spectral overlays" : "Onboarding path"}</span>
                   </div>
                   <div className="city-directory-card-actions">
                     <Link to="/cities/$cityId" params={{ cityId: city.id }} className="button-link" onMouseEnter={() => prefetchCityDetail(city.id)} onFocus={() => prefetchCityDetail(city.id)}>Open city</Link>
@@ -223,7 +223,7 @@ export function CitiesPage() {
             <div className="city-comparison-heading"><div><div className="eyebrow">Side-by-side context</div><h3 id="city-comparison-title">Your comparison ({comparisonCities.length}/3)</h3></div><button type="button" className="text-button" onClick={() => setComparisonIds([])}>Clear comparison</button></div>
             <div className="city-comparison-grid">
               {comparisonCities.map((city) => {
-                const isReady = isCityBundled(city, experienceByCityId.get(city.id));
+                const isReady = isCityBundled(city);
                 const experience = experienceByCityId.get(city.id);
                 return <article key={city.id}><h4>{city.name}</h4><dl><div><dt>Study status</dt><dd>{isReady ? "Ready to explore" : "Needs local data"}</dd></div><div><dt>Population</dt><dd>{city.population}</dd></div><div><dt>Baseline reference</dt><dd>{city.baselineTempC.toFixed(1)}°C</dd></div><div><dt>Evidence package</dt><dd>{isReady ? `${experience?.availablePackageIds.length ?? 0} export packages` : "Not registered"}</dd></div></dl></article>;
               })}
@@ -273,7 +273,7 @@ export function CitiesPage() {
         <div className="city-starter-grid">
           {CITY_STARTERS.filter((starter) => {
             const city = catalogCities.find((candidate) => candidate.id === starter.id);
-            return city && !isCityBundled(city, experienceByCityId.get(starter.id));
+            return city && !isCityBundled(city);
           }).map((starter) => (
             <section key={starter.id} className="city-starter-card">
               <h3>{starter.title}</h3>

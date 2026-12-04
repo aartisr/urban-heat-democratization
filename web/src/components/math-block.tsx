@@ -7,10 +7,12 @@ type MathBlockProps = {
 };
 
 export function MathBlock({ tex, className = "" }: MathBlockProps) {
-  const html = useMemo(() => katex.renderToString(tex, {
+  const html = useMemo(() => katex.renderToString(tex.slice(0, 2000), {
     displayMode: true,
     throwOnError: false,
     strict: "ignore",
+    trust: false,
+    maxExpand: 1000,
   }), [tex]);
 
   return (

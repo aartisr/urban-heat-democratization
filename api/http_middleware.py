@@ -57,6 +57,8 @@ def install_http_middleware(app: FastAPI, logger: logging.Logger) -> None:
         response.headers["x-frame-options"] = "DENY"
         response.headers["referrer-policy"] = "strict-origin-when-cross-origin"
         response.headers["permissions-policy"] = "camera=(), microphone=(), geolocation=()"
+        if os.getenv("VERCEL") == "1" or os.getenv("UHD_RUNTIME_MODE", "").strip().lower() == "serverless":
+            response.headers["strict-transport-security"] = "max-age=31536000; includeSubDomains"
         if "cache-control" not in response.headers:
             response.headers["cache-control"] = "no-store"
         logger.info(

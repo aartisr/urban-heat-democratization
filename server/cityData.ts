@@ -18,6 +18,7 @@ interface CityCatalogRecord {
   aliases: string[];
   description: string;
   requiresUploadedBoundary: boolean;
+  bundled: boolean;
 }
 
 function loadCityCatalog(): CityCatalogRecord[] {
@@ -302,12 +303,12 @@ const SEED_CITIES: CityProfileRecord[] = CITY_CATALOG.length
       name: city.name,
       region: city.region,
       population: city.population,
-      status: city.id === "custom" ? "Research" : city.requiresUploadedBoundary ? "Needs boundary" : "Ready",
+      status: city.id === "custom" ? "Research" : city.bundled ? "Ready" : "Needs boundary",
       baselineTempC: city.baselineTempC,
       canopyCoverage: city.canopyCoverage,
       planningCostMultiplier: city.planningCostMultiplier,
       description: city.description,
-      bundled: !city.requiresUploadedBoundary,
+      bundled: city.bundled,
       ...(city.expectedBounds ? { expectedBounds: city.expectedBounds } : {}),
     }))
   : LEGACY_SEED_CITIES;
@@ -531,6 +532,11 @@ export function cityHasSpectralBundle(cityId: string): boolean {
  */
 export function isCityFullyOnboarded(cityId: string): boolean {
   const key = normalizeCityKey(cityId);
+  const catalogRecord = CITY_CATALOG.find((city) => city.id === key);
+  // Catalog readiness is the canonical package declaration shared with the
+  // Python API and browser. Artifact checks remain available through the
+  // readiness checks, but cannot create a second contradictory city state.
+  if (catalogRecord) return catalogRecord.bundled;
   const packages = listBundledPackages().filter((pkg) => pkg.city_id === key);
   if (!packages.length || !cityHasSpectralBundle(key)) return false;
   return packages.every((pkg) => pkg.artifactIds.length > 0 && pkg.artifactIds.every((artifactId) => {

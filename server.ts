@@ -1,5 +1,6 @@
 import express from "express";
 import { execFileSync } from "node:child_process";
+import { timingSafeEqual } from "node:crypto";
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
@@ -54,6 +55,38 @@ const HOST = "0.0.0.0";
 const WEB_ROOT = path.resolve(REPO_ROOT, "web");
 const WEB_DIST = path.join(WEB_ROOT, "dist");
 
+function nodeAuthRequired() {
+  const configured = process.env.UHD_ENFORCE_AUTH?.trim().toLowerCase();
+  if (["0", "false", "no", "off"].includes(configured ?? "")) return false;
+  return ["production", "serverless"].includes(process.env.NODE_ENV?.trim().toLowerCase() ?? "")
+    || process.env.VERCEL === "1"
+    || ["1", "true", "yes", "on"].includes(configured ?? "");
+}
+
+function configuredNodeTokens(): string[] {
+  const raw = process.env.UHD_ACCESS_TOKENS?.trim();
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return parsed && typeof parsed === "object" ? Object.keys(parsed) : [];
+  } catch {
+    return raw.split(",").map((token) => token.trim()).filter(Boolean);
+  }
+}
+
+function hasValidNodeToken(candidate: string | undefined, tokens: string[]) {
+  if (!candidate) return false;
+  const candidateBytes = Buffer.from(candidate);
+  return tokens.some((token) => {
+    const tokenBytes = Buffer.from(token);
+    return candidateBytes.length === tokenBytes.length && timingSafeEqual(candidateBytes, tokenBytes);
+  });
+}
+
+function nodeRequestIsAuthorized(candidate: string | undefined) {
+  return !nodeAuthRequired() || hasValidNodeToken(candidate, configuredNodeTokens());
+}
+
 export function createApp() {
   const app = express();
   app.disable("x-powered-by");
@@ -65,6 +98,22 @@ export function createApp() {
     next();
   });
   app.use(express.json({ limit: "8mb" }));
+  app.use("/api", (req, res, next) => {
+    if (["GET", "HEAD", "OPTIONS"].includes(req.method) || !nodeAuthRequired()) {
+      next();
+      return;
+    }
+    const tokens = configuredNodeTokens();
+    if (!tokens.length) {
+      res.status(503).json({ detail: "State-changing API access is disabled until UHD_ACCESS_TOKENS is configured." });
+      return;
+    }
+    if (!hasValidNodeToken(req.header("x-api-key"), tokens)) {
+      res.status(401).json({ detail: "Missing or invalid x-api-key" });
+      return;
+    }
+    next();
+  });
 
   // Serve only registered city artifacts from their city-scoped data root.
   // This is the same manifest path used by the map payload, so large GeoJSON
@@ -89,17 +138,25 @@ export function createApp() {
     res.json({ ok: true, service: "urban-heat-democratization", runtime: "node" });
   });
 
-  app.get("/api/v1/auth/session", (_req, res) => {
+  app.get("/api/v1/auth/session", (req, res) => {
+    if (!nodeRequestIsAuthorized(req.header("x-api-key"))) {
+      res.status(401).json({ detail: "Missing or invalid x-api-key" });
+      return;
+    }
     res.json({
       userId: "public-workspace-user",
       displayName: "Public Study Workspace",
-      authEnforced: false,
+      authEnforced: nodeAuthRequired(),
       activeWorkspaceId: "city-lab",
       memberships: [{ id: "city-lab", role: "admin" }],
     });
   });
 
-  app.get("/api/v1/workspaces", (_req, res) => {
+  app.get("/api/v1/workspaces", (req, res) => {
+    if (!nodeRequestIsAuthorized(req.header("x-api-key"))) {
+      res.status(401).json({ detail: "Missing or invalid x-api-key" });
+      return;
+    }
     res.json([{ id: "city-lab", role: "admin" }]);
   });
 

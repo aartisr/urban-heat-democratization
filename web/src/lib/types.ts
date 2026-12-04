@@ -6,8 +6,8 @@ export type CityProfile = {
   region: string;
   population: string;
   status: "Ready" | "Needs boundary" | "Research";
-  /** Canonical package readiness from the city catalog; optional for older API deployments. */
-  bundled?: boolean;
+  /** Canonical package readiness from data/city_catalog.json. */
+  bundled: boolean;
   baselineTempC: number;
   canopyCoverage: string;
   planningCostMultiplier: number;

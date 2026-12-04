@@ -58,6 +58,36 @@ describe("Node HTTP city contract", () => {
     assert.equal(workspaces.body[0].id, "city-lab");
   });
 
+  it("protects state-changing Node API calls in production while keeping reads public", async () => {
+    const previousNodeEnv = process.env.NODE_ENV;
+    const previousAuth = process.env.UHD_ENFORCE_AUTH;
+    const previousTokens = process.env.UHD_ACCESS_TOKENS;
+    process.env.NODE_ENV = "production";
+    delete process.env.UHD_ENFORCE_AUTH;
+    delete process.env.UHD_ACCESS_TOKENS;
+    const protectedApp = createApp();
+    const previousApp = app;
+    app = protectedApp;
+    try {
+      const read = await get("/api/v1/cities");
+      assert.equal(read.response.statusCode, 200);
+      const session = await get("/api/v1/auth/session");
+      assert.equal(session.response.statusCode, 401);
+      const workspaces = await get("/api/v1/workspaces");
+      assert.equal(workspaces.response.statusCode, 401);
+      const write = await request("POST", "/api/v1/scenarios/reset", { cityId: "custom" });
+      assert.equal(write.response.statusCode, 503);
+    } finally {
+      app = previousApp;
+      if (previousNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = previousNodeEnv;
+      if (previousAuth === undefined) delete process.env.UHD_ENFORCE_AUTH;
+      else process.env.UHD_ENFORCE_AUTH = previousAuth;
+      if (previousTokens === undefined) delete process.env.UHD_ACCESS_TOKENS;
+      else process.env.UHD_ACCESS_TOKENS = previousTokens;
+    }
+  });
+
   it("covers every catalog city through the generic Node service", async () => {
     for (const city of catalog.cities) {
       const map = await get(`/api/v1/cities/${city.id}/map`);

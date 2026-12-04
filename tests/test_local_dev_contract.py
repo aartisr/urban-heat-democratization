@@ -55,9 +55,39 @@ def test_city_onboarding_visibility_uses_shared_bundled_readiness_resolver():
     cities = (Path(__file__).parents[1] / "web/src/routes/cities.tsx").read_text()
     detail = (Path(__file__).parents[1] / "web/src/routes/city-detail.tsx").read_text()
     card = cities.split("visibleCities.map((city) => {", 1)[1].split("return (", 1)[0]
-    assert "const isReady = isCityBundled(city, experienceByCityId.get(city.id));" in card
+    assert "const isReady = isCityBundled(city);" in card
     assert "!isReady ?" in cities
     assert "!cityIsBundled ? (" in detail
+
+
+def test_client_icon_rendering_does_not_assign_untrusted_html_directly():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert "appendScenarioIcon" in component
+    assert "icon.innerHTML" not in component
+    assert "dangerouslySetInnerHTML" not in component
+
+
+def test_server_has_production_write_auth_and_constant_time_token_comparison():
+    server = (Path(__file__).parents[1] / "server.ts").read_text()
+    assert 'app.use("/api"' in server
+    assert "timingSafeEqual" in server
+    assert "UHD_ACCESS_TOKENS" in server
+    assert 'res.status(503).json({ detail: "State-changing API access is disabled' in server
+
+
+def test_python_city_responses_expose_canonical_bundled_readiness():
+    api = (Path(__file__).parents[1] / "api/main.py").read_text()
+    assert "bundled: bool = False" in api
+    assert 'canonical["bundled"] = is_bundled_city(city_id)' in api
+    assert "Runtime onboarding metadata is enrichment only" in api
+
+
+def test_city_catalog_is_the_only_browser_readiness_authority():
+    root = Path(__file__).parents[1]
+    readiness = (root / "web/src/lib/city-readiness.ts").read_text()
+    assert "experience.bundled" not in readiness
+    assert "buildBundledCityIds(cities: CityProfile[])" in readiness
+    assert "return city?.bundled === true" in readiness
 
 
 def test_map_tooltips_expose_observed_temperature_for_all_temperature_bearing_layers():

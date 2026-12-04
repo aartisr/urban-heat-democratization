@@ -31,7 +31,7 @@ export function RunsPage() {
     columnHelper.accessor("updatedAt", { header: "Updated" }),
   ], []);
 
-  const bundledCityIds = buildBundledCityIds(citiesQuery.data ?? [], experiencesQuery.data ?? []);
+  const bundledCityIds = buildBundledCityIds(citiesQuery.data ?? []);
   const bundledRuns = (runsQuery.data ?? []).filter((run) => bundledCityIds.has(run.cityId));
   const featuredBundledCity = getFirstBundledExperience(citiesQuery.data ?? [], experiencesQuery.data ?? []) ?? experiencesQuery.data?.[0];
   const queued = (runsQuery.data ?? []).filter((run) => run.status === "queued" || run.status === "running").length;
