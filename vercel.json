@@ -11,7 +11,17 @@
   },
   "functions": {
     "api/main.py": {
-      "includeFiles": "{data/*.json,data/*.geojson,data/metadata/*.json,data/thermal/*.npy,docs/**/*.md,data/cities/**/boundary/*.geojson,data/cities/**/metadata/*.json,data/cities/**/thermal/*.json}",
+      "includeFiles": [
+        "data/city_catalog.json",
+        "data/*.json",
+        "data/*.geojson",
+        "data/metadata/*.json",
+        "data/thermal/*.npy",
+        "docs/**/*.md",
+        "data/cities/**/boundary/*.geojson",
+        "data/cities/**/metadata/*.json",
+        "data/cities/**/thermal/*.json"
+      ],
       "excludeFiles": "{.venv/**,venv/**,web/**,site/**,tests/**,data/runtime/**,docs/screenshots/**}",
       "maxDuration": 60
     }
@@ -28,7 +38,7 @@
   ],
   "headers": [
     {
-      "source": "/(index\\.html|sw\\.js|workbox-.*\\.js|site\\.webmanifest)",
+      "source": "/(index\\.html|sw\\.js|workbox-.*\\.js|site\\.webmanifest|city-catalog\\.json)",
       "headers": [
         {
           "key": "Cache-Control",

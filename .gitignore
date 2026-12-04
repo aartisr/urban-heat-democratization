@@ -19,6 +19,7 @@ __pycache__/
 web/node_modules/
 web/dist/
 web/public/city-data/
+web/public/city-catalog.json
 web/.vite/
 web/.env.local
 web/.turbo/

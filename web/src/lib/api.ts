@@ -187,8 +187,31 @@ export async function listWorkspaces(): Promise<WorkspaceMembership[]> {
 }
 
 export async function listCities(): Promise<CityProfile[]> {
-  const payload = await fetchJson<{ cities: CityProfile[] }>("/v1/cities");
-  return payload.cities;
+  try {
+    const payload = await fetchJson<{ cities: CityProfile[] }>("/v1/cities");
+    if (!Array.isArray(payload.cities) || payload.cities.length === 0) {
+      throw new Error("The city API returned an empty catalog");
+    }
+    return payload.cities;
+  } catch (apiError) {
+    // The catalog is generated from data/city_catalog.json during every build.
+    // It keeps the directory usable during a transient/API deployment failure
+    // without inventing or duplicating city metadata. Detail routes still
+    // surface their own API errors if the backend remains unavailable.
+    try {
+      const response = await fetch("/city-catalog.json", { cache: "no-store" });
+      if (!response.ok) throw apiError;
+      const payload = await response.json() as { cities?: CityProfile[] };
+      if (!Array.isArray(payload.cities) || payload.cities.length === 0) throw apiError;
+      return payload.cities.map((city) => ({
+        ...city,
+        status: city.bundled ? "Ready" : "Research",
+        description: city.description ?? "",
+      }));
+    } catch {
+      throw apiError;
+    }
+  }
 }
 
 export async function getCity(cityId: string): Promise<CityProfile> {

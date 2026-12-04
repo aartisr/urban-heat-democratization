@@ -12,6 +12,7 @@ const requiredAssets = [
   "public/favicon.svg",
   "public/site.webmanifest",
   "public/offline.html",
+  "public/city-catalog.json",
   "public/journal/urban-heat-democratization.pdf",
   "public/journal/urban-heat-democratization.md",
 ];
@@ -20,6 +21,13 @@ const sourceRoots = ["src", "index.html", ...requiredAssets];
 async function stageCityOverlayAssets() {
   const dataRoot = join(webRoot, "..", "data");
   const catalog = JSON.parse(await readFile(join(dataRoot, "city_catalog.json"), "utf-8"));
+  // Keep the browser's directory fallback generated from the same canonical
+  // catalog that drives the API. This is a resilience asset, not a second
+  // manually maintained registry.
+  await writeFile(
+    join(webRoot, "public", "city-catalog.json"),
+    `${JSON.stringify({ version: catalog.version ?? 1, cities: catalog.cities ?? [] }, null, 2)}\n`,
+  );
   for (const city of catalog.cities ?? []) {
     const manifestPath = join(dataRoot, "cities", city.id, "metadata", "map_layers.json");
     let manifest;

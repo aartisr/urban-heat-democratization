@@ -189,7 +189,14 @@ export function CitiesPage() {
             ))}
           </div>
         </div>
-        {visibleCities.length ? (
+        {citiesQuery.isPending ? (
+          <div className="city-directory-empty" role="status">Loading the city catalog…</div>
+        ) : citiesQuery.isError ? (
+          <div className="city-directory-empty city-directory-error" role="alert">
+            <strong>City catalog unavailable.</strong> The deployment could not load the catalog. Please retry once the API is available.
+            <button type="button" className="button-link button-link-secondary" onClick={() => void citiesQuery.refetch()}>Retry</button>
+          </div>
+        ) : visibleCities.length ? (
           <ul className="city-directory-grid" aria-label="Available study cities">
             {visibleCities.map((city) => {
               const experience = experienceByCityId.get(city.id);

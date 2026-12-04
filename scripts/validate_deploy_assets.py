@@ -61,7 +61,8 @@ def main() -> int:
                 require_asset(artifact["relativePath"], errors, label=f"{city_id} artifact {artifact.get('id', 'unknown')}")
 
     vercel = json.loads((ROOT / "vercel.json").read_text())
-    include_files = str(vercel["functions"]["api/main.py"]["includeFiles"])
+    include_config = vercel["functions"]["api/main.py"]["includeFiles"]
+    include_files = "\n".join(include_config) if isinstance(include_config, list) else str(include_config)
     for required in ("data/cities/**/boundary/*.geojson", "data/cities/**/metadata/*.json"):
         if required not in include_files:
             errors.append(f"vercel.json: missing deployment include rule {required}")

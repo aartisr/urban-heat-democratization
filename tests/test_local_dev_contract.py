@@ -82,6 +82,12 @@ def test_python_city_responses_expose_canonical_bundled_readiness():
     assert "Runtime onboarding metadata is enrichment only" in api
 
 
+def test_python_city_catalog_fails_loudly_instead_of_returning_empty_success():
+    api = (Path(__file__).parents[1] / "api/main.py").read_text()
+    assert 'if not result:' in api
+    assert 'status_code=503, detail="City catalog unavailable"' in api
+
+
 def test_city_catalog_is_the_only_browser_readiness_authority():
     root = Path(__file__).parents[1]
     readiness = (root / "web/src/lib/city-readiness.ts").read_text()
@@ -107,6 +113,15 @@ def test_vercel_keeps_large_city_overlays_out_of_the_lambda_bundle():
     assert '"public", "city-data"' in (root / "web/scripts/prepare-pwa.mjs").read_text()
 
 
+def test_vercel_includes_canonical_city_catalog_explicitly():
+    root = Path(__file__).parents[1]
+    vercel = __import__("json").loads((root / "vercel.json").read_text())
+    include_files = vercel["functions"]["api/main.py"]["includeFiles"]
+    assert "data/city_catalog.json" in include_files
+    headers = vercel["headers"]
+    assert any("city-catalog\\.json" in item["source"] for item in headers)
+
+
 def test_vercel_enables_large_function_support_and_keeps_python_runtime_lean():
     root = Path(__file__).parents[1]
     vercel = __import__("json").loads((root / "vercel.json").read_text())
@@ -114,6 +129,19 @@ def test_vercel_enables_large_function_support_and_keeps_python_runtime_lean():
     requirements = (root / "requirements.txt").read_text()
     assert "uvicorn[standard]" not in requirements
     assert "setuptools" not in requirements
+
+
+def test_city_directory_has_generated_catalog_fallback_and_truthful_api_states():
+    root = Path(__file__).parents[1]
+    api = (root / "web/src/lib/api.ts").read_text()
+    page = (root / "web/src/routes/cities.tsx").read_text()
+    pwa = (root / "web/scripts/prepare-pwa.mjs").read_text()
+    assert 'fetch("/city-catalog.json"' in api
+    assert 'join(dataRoot, "city_catalog.json")' in pwa
+    assert "citiesQuery.isPending" in page
+    assert "citiesQuery.isError" in page
+    assert "City catalog unavailable." in page
+    assert "citiesQuery.refetch()" in page
 
 
 def test_map_tooltips_expose_observed_temperature_for_all_temperature_bearing_layers():

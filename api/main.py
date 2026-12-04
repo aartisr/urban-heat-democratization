@@ -3325,7 +3325,16 @@ async def cities():
             except Exception as e:
                 logger.warning(f"Error validating city {city.get('id')}: {str(e)}")
                 continue
+        if not result:
+            # An empty catalog is a deployment/configuration failure, never a
+            # valid public response. Returning 503 makes the browser use its
+            # generated canonical catalog fallback and makes monitoring catch
+            # the broken runtime instead of presenting "0 cities".
+            logger.error("Canonical city catalog produced zero valid city records")
+            raise HTTPException(status_code=503, detail="City catalog unavailable")
         return {"cities": result}
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error retrieving cities list: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail="Error retrieving cities")
