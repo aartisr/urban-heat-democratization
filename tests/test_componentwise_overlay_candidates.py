@@ -20,3 +20,13 @@ def test_componentwise_overlay_generator_preserves_non_promotion_and_scope():
 def test_makefile_exposes_reusable_componentwise_overlay_target():
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     assert "build-city-componentwise-overlays" in makefile
+
+
+def test_candidate_validator_enforces_scope_and_promotion_gate():
+    source = (ROOT / "scripts/validate_componentwise_overlay_candidates.py").read_text(encoding="utf-8")
+    assert "outputsPromoted" in source
+    assert "citywide" in source
+    assert "componentId" in source
+    assert "difference(boundary)" in source
+    assert "Heatmap and cooling candidate feature counts must be aligned" in source
+    assert "validate-city-overlay-candidates" in (ROOT / "Makefile").read_text(encoding="utf-8")
