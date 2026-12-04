@@ -6,6 +6,9 @@
   "outputDirectory": "web/dist",
   "cleanUrls": true,
   "trailingSlash": false,
+  "env": {
+    "VERCEL_SUPPORT_LARGE_FUNCTIONS": "1"
+  },
   "functions": {
     "api/main.py": {
       "includeFiles": "{data/*.json,data/*.geojson,data/metadata/*.json,data/thermal/*.npy,docs/**/*.md,data/cities/**/boundary/*.geojson,data/cities/**/metadata/*.json,data/cities/**/thermal/*.json}",

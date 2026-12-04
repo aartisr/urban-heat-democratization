@@ -107,6 +107,15 @@ def test_vercel_keeps_large_city_overlays_out_of_the_lambda_bundle():
     assert '"public", "city-data"' in (root / "web/scripts/prepare-pwa.mjs").read_text()
 
 
+def test_vercel_enables_large_function_support_and_keeps_python_runtime_lean():
+    root = Path(__file__).parents[1]
+    vercel = __import__("json").loads((root / "vercel.json").read_text())
+    assert vercel["env"]["VERCEL_SUPPORT_LARGE_FUNCTIONS"] == "1"
+    requirements = (root / "requirements.txt").read_text()
+    assert "uvicorn[standard]" not in requirements
+    assert "setuptools" not in requirements
+
+
 def test_map_tooltips_expose_observed_temperature_for_all_temperature_bearing_layers():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     assert "function observedTemperatureMarkup" in component
