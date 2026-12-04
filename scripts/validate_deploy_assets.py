@@ -36,7 +36,19 @@ def require_asset(raw_path: object, errors: list[str], *, label: str) -> None:
 def main() -> int:
     errors: list[str] = []
     catalog = json.loads((ROOT / "data/city_catalog.json").read_text())
-    bundled_cities = [city for city in catalog.get("cities", []) if city.get("bundled")]
+    cities = [city for city in catalog.get("cities", []) if isinstance(city, dict)]
+    bundled_cities = [city for city in cities if city.get("bundled")]
+
+    # Catalog boundary candidates are the shared registration point for both
+    # bundled and upload-first cities. If a candidate exists locally, enforce
+    # that it is deployable; missing candidates remain valid for upload-first
+    # cities that have not supplied a boundary yet.
+    for city in cities:
+        city_id = str(city.get("id", "unknown"))
+        for candidate in city.get("boundaryCandidates", []) or []:
+            candidate_path = ROOT / candidate if isinstance(candidate, str) else None
+            if candidate_path is not None and candidate_path.exists():
+                require_asset(candidate, errors, label=f"{city_id} catalog boundary")
 
     vercel = json.loads((ROOT / "vercel.json").read_text())
     include_files = str(vercel["functions"]["api/main.py"]["includeFiles"])

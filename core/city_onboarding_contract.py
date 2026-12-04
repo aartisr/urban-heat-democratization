@@ -6,7 +6,7 @@ from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
 
-from .cities import get_city_profile, normalize_city_key
+from .cities import get_city_profile, normalize_city_key, resolve_boundary_path
 from .city_experience import artifact_path, artifact_specs_for_city, bundled_package_specs, resolve_city_experience
 from .city_package_contract import validate_bundled_package
 
@@ -83,9 +83,21 @@ def validate_city_onboarding(repo_root: Path, city_id: str | None, runtime_city:
     runtime_boundary = runtime_city or {}
     runtime_boundary_path = runtime_boundary.get("boundaryPath")
     runtime_boundary_ready = bool(runtime_boundary.get("boundaryAvailable") and isinstance(runtime_boundary_path, str) and runtime_boundary_path)
+    # Boundary candidates are the catalog-level source of truth for every city,
+    # including upload-first cities. Do not require an artifact-catalog entry
+    # before recognizing a validated/registered boundary; doing so made an
+    # upload-first city appear empty even when its canonical boundary existed.
+    catalog_boundary_path = resolve_boundary_path(key, repo_root=repo_root)
     bundled_boundary_ready = bool(boundary_spec and artifact_path(repo_root, boundary_spec.id))
-    boundary_ready = bundled_boundary_ready or runtime_boundary_ready
-    boundary_detail = f"Boundary artifact is available at {boundary_spec.relative_path}." if bundled_boundary_ready and boundary_spec else "Boundary uploaded through the onboarding workspace and recorded for this city." if runtime_boundary_ready else "No city-specific boundary artifact is registered."
+    boundary_ready = bundled_boundary_ready or catalog_boundary_path is not None or runtime_boundary_ready
+    if bundled_boundary_ready and boundary_spec:
+        boundary_detail = f"Boundary artifact is available at {boundary_spec.relative_path}."
+    elif catalog_boundary_path is not None:
+        boundary_detail = f"Boundary artifact is available at {catalog_boundary_path.relative_to(repo_root)}."
+    elif runtime_boundary_ready:
+        boundary_detail = "Boundary uploaded through the onboarding workspace and recorded for this city."
+    else:
+        boundary_detail = "No city-specific boundary artifact is registered."
     checks.append(OnboardingCheck("boundary", "ready" if boundary_ready else "missing", boundary_detail))
     if not boundary_ready:
         next_steps.append("Provide and validate the city boundary GeoJSON.")

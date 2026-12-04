@@ -1,0 +1,21 @@
+{
+  "cityId": "los-angeles",
+  "packageStatus": "boundary_verified_upload_first",
+  "sources": [
+    {
+      "id": "los-angeles-official-city-boundary",
+      "role": "municipal_boundary",
+      "path": "data/cities/los-angeles/boundary/municipal_boundary.geojson",
+      "publisher": "City of Los Angeles Bureau of Engineering / GIS Mapping Division",
+      "sourceUrl": "https://data.lacity.org/d/brvb-jr45",
+      "downloadUrl": "https://data.lacity.org/api/v3/views/brvb-jr45/query.geojson?accessType=DOWNLOAD",
+      "retrievedAt": "2026-12-03",
+      "sha256": "48569289d22eb0846ebc7dc517dd6e9455305579d1c995c3264e546614e4611f",
+      "truthStatus": "observed_boundary",
+      "limitations": [
+        "Municipal boundary geometry only; it does not provide thermal, spectral, or intervention evidence.",
+        "The city package remains upload-first until local thermal and derived evidence layers pass their release gates."
+      ]
+    }
+  ]
+}

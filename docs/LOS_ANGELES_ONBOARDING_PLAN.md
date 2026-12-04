@@ -131,7 +131,7 @@ Only then may the city directory change from **Needs local data** to **Ready**.
 - [x] Data registration uses the shared four-role upload contract.
 - [x] Readiness is computed by the generic onboarding contract.
 - [x] Deployment asset validation is catalog-driven and reusable.
-- [ ] Obtain and review the authoritative Los Angeles boundary source.
+- [x] Obtain and review the authoritative Los Angeles boundary source.
 - [ ] Register the thermal package and provenance metadata.
 - [ ] Generate and QA the spectral overlays.
 - [ ] Register action readiness and verify aligned geometry.
