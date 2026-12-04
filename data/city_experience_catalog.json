@@ -59,6 +59,18 @@
       "boundaryArtifactId": "chicago-boundary-city-portal",
       "bottleneckArtifactId": "chicago-cheeger-bottleneck",
       "coolingArtifactId": "chicago-low-cooling-access"
+    },
+    {
+      "id": "los-angeles-review",
+      "cityId": "los-angeles",
+      "name": "Los Angeles component-wise review package",
+      "audience": "researchers, planners, advanced students",
+      "summary": "Technically validated Los Angeles package using official municipal geometry, observed-derived Landsat thermal evidence, and coverage-constrained component-wise Cheeger, cooling-access, and action-readiness candidates. The package is ready for scoped investigation; citywide promotion and project approval are not implied.",
+      "artifactIds": ["los-angeles-onboarding-plan", "los-angeles-boundary", "los-angeles-cheeger-candidate", "los-angeles-cooling-candidate", "los-angeles-fiedler-partition-candidate", "los-angeles-action-readiness-candidate", "los-angeles-thermal-metadata", "los-angeles-overlay-candidate-metadata", "los-angeles-map-layers-manifest"],
+      "studyGuideArtifactId": "los-angeles-onboarding-plan",
+      "boundaryArtifactId": "los-angeles-boundary",
+      "bottleneckArtifactId": "los-angeles-cheeger-candidate",
+      "coolingArtifactId": "los-angeles-cooling-candidate"
     }
   ]
 }

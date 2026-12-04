@@ -13,7 +13,10 @@
       "lambda2": 1.3592425982487624e-05,
       "cheegerConductance": 0.0006439327275109573,
       "fiedlerCutSize": 12800,
-      "factor": 10
+      "fiedlerSetSize": 12800,
+      "cheegerCutEdgeCount": 3,
+      "factor": 10,
+      "cheegerBoundaryCellCount": 6
     },
     {
       "componentId": "source-1",
@@ -23,14 +26,17 @@
       "lambda2": 2.0,
       "cheegerConductance": 1.0,
       "fiedlerCutSize": 1,
-      "factor": 10
+      "fiedlerSetSize": 1,
+      "cheegerCutEdgeCount": 1,
+      "factor": 10,
+      "cheegerBoundaryCellCount": 2
     }
   ],
   "overlayFiles": {
     "heatmap": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/heatmap_candidate.geojson",
     "cheeger": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/cheeger_candidate.geojson",
     "cooling": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/cooling_candidate.geojson",
-    "actionReadiness": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/action_readiness_candidate.geojson"
+    "fiedler_partition": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/fiedler_partition_candidate.geojson"
   },
   "outputsPromoted": false,
   "interpretation": "All overlays are component-level candidates. Features carry component IDs and must not be interpreted as a citywide field or ranking."

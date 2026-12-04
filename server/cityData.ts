@@ -261,12 +261,12 @@ const LEGACY_SEED_CITIES: CityProfileRecord[] = [
     name: "Los Angeles",
     region: "West US",
     population: "3.8M",
-    status: "Needs boundary",
+    status: "Ready",
     baselineTempC: 35.6,
     canopyCoverage: "18%",
     planningCostMultiplier: 1.08,
-    description: "Upload a boundary GeoJSON to onboard Los Angeles.",
-    bundled: false,
+    description: "Review-ready package with official boundary, observed-derived thermal evidence, and component-wise candidate overlays.",
+    bundled: true,
     expectedBounds: [-118.75, 33.65, -118.10, 34.40],
   },
   {
@@ -473,14 +473,54 @@ export function isArtifactAvailable(spec: ArtifactSpec | null | undefined): bool
   return resolved !== null && fs.existsSync(resolved);
 }
 
+type CityLayerManifest = {
+  schemaVersion?: number;
+  cityId?: string;
+  boundary?: string;
+  layers?: Record<string, unknown>;
+  thermalMetadata?: string;
+};
+
+/**
+ * The map-layer manifest is the canonical runtime contract for a bundled city.
+ * Do not infer readiness from artifact names: candidate packages are allowed to
+ * use truthful names such as `cheeger_candidate.geojson` and `cooling_candidate.geojson`.
+ */
+function loadCityLayerManifest(cityId: string): CityLayerManifest | null {
+  const key = normalizeCityKey(cityId);
+  const resolved = resolveSafeRepoPath(`data/cities/${key}/metadata/map_layers.json`);
+  if (!resolved || !fs.existsSync(resolved)) return null;
+  try {
+    const manifest = JSON.parse(fs.readFileSync(resolved, "utf-8")) as CityLayerManifest;
+    return manifest && manifest.cityId === key && manifest.layers ? manifest : null;
+  } catch {
+    return null;
+  }
+}
+
+function manifestPath(cityId: string, key: string): string | null {
+  const manifest = loadCityLayerManifest(cityId);
+  const value = key === "boundary" ? manifest?.boundary : manifest?.layers?.[key];
+  return typeof value === "string" && resolveSafeRepoPath(value) ? value : null;
+}
+
+function manifestFilePath(cityId: string): string | null {
+  const key = normalizeCityKey(cityId);
+  const relativePath = `data/cities/${key}/metadata/map_layers.json`;
+  const resolved = resolveSafeRepoPath(relativePath);
+  return resolved && fs.existsSync(resolved) ? relativePath : null;
+}
+
+function manifestPathExists(cityId: string, key: string): boolean {
+  const relativePath = manifestPath(cityId, key);
+  if (!relativePath) return false;
+  const resolved = resolveSafeRepoPath(relativePath);
+  return Boolean(resolved && fs.existsSync(resolved));
+}
+
 export function cityHasSpectralBundle(cityId: string): boolean {
   const key = normalizeCityKey(cityId);
-  const required = [
-    findCityArtifact(key, ["boundary"]),
-    findCityArtifact(key, ["bottleneck", "cheeger"]),
-    findCityArtifact(key, ["cooling", "access"]),
-  ];
-  return required.every((spec) => isArtifactAvailable(spec));
+  return ["boundary", "cheeger", "coolingAccess"].every((layer) => manifestPathExists(key, layer));
 }
 
 /**
@@ -511,16 +551,21 @@ export function getDataRegistration(cityId: string): DataRegistrationState & {
   const key = normalizeCityKey(cityId);
   const spectralBundle = cityHasSpectralBundle(key);
   const persistedUploads = readPersistedUploadPaths(key);
+  const manifest = loadCityLayerManifest(key);
+  const thermalMetadataPath = typeof manifest?.thermalMetadata === "string" ? manifest.thermalMetadata : null;
+  const artifactBundlePath = manifestFilePath(key);
+  const bottleneckOverlayPath = manifestPath(key, "cheeger");
+  const coolingOverlayPath = manifestPath(key, "coolingAccess");
   const existing = dataRegistrationStore.get(key) ?? {
     cityId: key,
-    thermalInputsRegistered: (spectralBundle && Boolean(findCityArtifact(key, ["thermal"]))) || Boolean(persistedUploads.thermalInputs),
-    artifactBundleRegistered: spectralBundle || Boolean(persistedUploads.artifactBundle),
-    bottleneckOverlayRegistered: Boolean(findCityArtifact(key, ["bottleneck", "cheeger"])) || Boolean(persistedUploads.bottleneckOverlay),
-    coolingOverlayRegistered: Boolean(findCityArtifact(key, ["cooling", "access"])) || Boolean(persistedUploads.coolingOverlay),
-    thermalInputsPath: persistedUploads.thermalInputs ?? findCityArtifact(key, ["thermal"])?.relativePath ?? null,
-    artifactBundlePath: persistedUploads.artifactBundle ?? findCityArtifact(key, ["guide", "manifest"])?.relativePath ?? null,
-    bottleneckOverlayPath: persistedUploads.bottleneckOverlay ?? findCityArtifact(key, ["bottleneck", "cheeger"])?.relativePath ?? null,
-    coolingOverlayPath: persistedUploads.coolingOverlay ?? findCityArtifact(key, ["cooling", "access"])?.relativePath ?? null,
+    thermalInputsRegistered: Boolean(thermalMetadataPath && resolveSafeRepoPath(thermalMetadataPath) && fs.existsSync(resolveSafeRepoPath(thermalMetadataPath)!)) || Boolean(persistedUploads.thermalInputs),
+    artifactBundleRegistered: Boolean(artifactBundlePath) || Boolean(persistedUploads.artifactBundle),
+    bottleneckOverlayRegistered: Boolean(bottleneckOverlayPath && manifestPathExists(key, "cheeger")) || Boolean(persistedUploads.bottleneckOverlay),
+    coolingOverlayRegistered: Boolean(coolingOverlayPath && manifestPathExists(key, "coolingAccess")) || Boolean(persistedUploads.coolingOverlay),
+    thermalInputsPath: persistedUploads.thermalInputs ?? thermalMetadataPath,
+    artifactBundlePath: persistedUploads.artifactBundle ?? artifactBundlePath,
+    bottleneckOverlayPath: persistedUploads.bottleneckOverlay ?? bottleneckOverlayPath,
+    coolingOverlayPath: persistedUploads.coolingOverlay ?? coolingOverlayPath,
   };
 
   const checkPath = (rel: string | null) => {

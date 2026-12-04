@@ -65,7 +65,7 @@ def build_candidates(metadata_path: Path, boundary_path: Path, output_dir: Path,
     boundary_payload = json.loads(boundary_path.read_text(encoding="utf-8"))
     boundary_features = boundary_payload.get("features", [boundary_payload])
     boundary = unary_union([shape(feature["geometry"]) for feature in boundary_features if feature.get("geometry")])
-    output_features: dict[str, list[dict[str, object]]] = {"heatmap": [], "cheeger": [], "cooling": []}
+    output_features: dict[str, list[dict[str, object]]] = {"heatmap": [], "cheeger": [], "cooling": [], "fiedler_partition": []}
     metrics: list[dict[str, object]] = []
     candidates = sorted(((int((labels == label).sum()), label) for label in range(1, count + 1) if int((labels == label).sum()) >= minimum_pixels), reverse=True)[:max_components]
     for source_pixels, source_label in candidates:
@@ -95,12 +95,29 @@ def build_candidates(metadata_path: Path, boundary_path: Path, output_dir: Path,
             lambda2, fiedler, nodes, degree = lambda2_and_fiedler(graph)
             phi, cheeger_set = sweep_conductance(graph, fiedler, nodes, degree)
             cheeger_mask = _cut_boundary_mask(graph, cheeger_set, sub.shape, dilation=1)
+            fiedler_by_node = {node: float(value) for node, value in zip(nodes, fiedler)}
+            node_by_rc = {graph.nodes[node]["rc"]: node for node in graph.nodes()}
             sinks = _sink_nodes(graph, None, normalized)
             access = _distance_to_sinks(graph, sinks, sub.shape)
             priority = np.where(cheeger_mask, 0.65 * np.nan_to_num(normalized, nan=0.0) + 0.35 * (1.0 - np.nan_to_num(access, nan=0.0)), 0.0)
             component_id = f"source-{source_label}"
             spectral_id = f"{component_id}-reduced-{reduced_label}"
-            metric = {"componentId": component_id, "spectralComponentId": spectral_id, "sourcePixelCount": source_pixels, "reducedCellCount": int(np.isfinite(sub).sum()), "lambda2": float(lambda2), "cheegerConductance": float(phi), "fiedlerCutSize": len(cheeger_set), "factor": factor}
+            cut_edge_count = sum(1 for u, v in graph.edges() if (u in cheeger_set) != (v in cheeger_set))
+            metric = {
+                "componentId": component_id,
+                "spectralComponentId": spectral_id,
+                "sourcePixelCount": source_pixels,
+                "reducedCellCount": int(np.isfinite(sub).sum()),
+                "lambda2": float(lambda2),
+                "cheegerConductance": float(phi),
+                # Keep the legacy field for downstream readers, but make its
+                # meaning explicit: this is the selected Fiedler sweep side,
+                # not the number of polygons exported as the cut boundary.
+                "fiedlerCutSize": len(cheeger_set),
+                "fiedlerSetSize": len(cheeger_set),
+                "cheegerCutEdgeCount": int(cut_edge_count),
+                "factor": factor,
+            }
             metrics.append(metric)
             for row, col in zip(*np.where(np.isfinite(sub))):
                 access_score = float(np.clip(np.nan_to_num(access[row, col], nan=0.0) * 100.0, 0.0, 100.0))
@@ -127,6 +144,10 @@ def build_candidates(metadata_path: Path, boundary_path: Path, output_dir: Path,
                     "data_scope": "connected_component_only",
                     "citywide": False,
                 }
+                node = node_by_rc.get((int(row), int(col)))
+                fiedler_value = fiedler_by_node.get(node, 0.0)
+                fiedler_side = 1 if node in cheeger_set else 0
+                props.update({"fiedlerValue": fiedler_value, "fiedlerSide": fiedler_side})
                 cell_transform = reduced_transform * Affine.translation(sub_cols.min(), sub_rows.min())
                 heat_feature = _feature(
                     cell_transform,
@@ -163,10 +184,36 @@ def build_candidates(metadata_path: Path, boundary_path: Path, output_dir: Path,
                     output_features["heatmap"].append(heat_feature)
                 if cooling_feature:
                     output_features["cooling"].append(cooling_feature)
+                partition_feature = _feature(
+                    cell_transform,
+                    row,
+                    col,
+                    {
+                        "overlayType": "fiedler_partition_candidate",
+                        "componentId": component_id,
+                        "spectralComponentId": spectral_id,
+                        "fiedlerValue": fiedler_value,
+                        "fiedlerSide": fiedler_side,
+                        "cheegerBoundary": bool(cheeger_mask[row, col]),
+                        "fiedlerSetSize": len(cheeger_set),
+                        "cheegerCutEdgeCount": int(cut_edge_count),
+                        "truthStatus": "derived_candidate",
+                        "data_scope": "connected_component_only",
+                        "citywide": False,
+                    },
+                    boundary,
+                )
+                if partition_feature:
+                    output_features["fiedler_partition"].append(partition_feature)
                 if cheeger_mask[row, col]:
                     cheeger_feature = _feature(cell_transform, row, col, props, boundary)
                     if cheeger_feature:
                         output_features["cheeger"].append(cheeger_feature)
+            metric["cheegerBoundaryCellCount"] = sum(
+                1
+                for feature in output_features["cheeger"]
+                if feature.get("properties", {}).get("spectralComponentId") == spectral_id
+            )
     output_dir.mkdir(parents=True, exist_ok=True)
     for name, features in output_features.items():
         path = output_dir / f"{name}_candidate.geojson"

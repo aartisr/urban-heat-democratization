@@ -212,6 +212,7 @@ def _static_overlay_assets(
     bottleneck_path: Path,
     action_readiness_path: Path | None = None,
     graph_cooling_path: Path | None = None,
+    fiedler_partition_path: Path | None = None,
 ) -> dict[str, str | None]:
     """Return CDN paths for large GeoJSON overlays copied into the web build.
 
@@ -231,6 +232,7 @@ def _static_overlay_assets(
     return {
         "coolingAccessUrl": public_url(cooling_path),
         "cheegerUrl": public_url(bottleneck_path),
+        "fiedlerPartitionUrl": public_url(fiedler_partition_path) if fiedler_partition_path and fiedler_partition_path.exists() else None,
         "actionReadinessUrl": (
             public_url(action_readiness_path)
             if action_readiness_path and action_readiness_path.exists()
@@ -832,6 +834,8 @@ def _bundled_map(city_key: str, city_name: str) -> dict[str, Any]:
         return _generic_map(city_key, city_name)
 
     manifest = _load_json(repo_root / "data" / "cities" / city_key / "metadata" / "map_layers.json")
+    review_only = bool(manifest.get("reviewOnly")) if isinstance(manifest, dict) else False
+    release_status = str(manifest.get("releaseStatus", "review-only")) if isinstance(manifest, dict) else "review-only"
     manifest_layers = manifest.get("layers", {}) if isinstance(manifest, dict) else {}
     manifest_path = lambda key, fallback: (repo_root / str(manifest_layers[key])) if isinstance(manifest_layers.get(key), str) else fallback
     boundary_path = manifest_path("boundary", artifact_path(repo_root, spectral_bundle.boundary_artifact_id)) if isinstance(manifest, dict) else artifact_path(repo_root, spectral_bundle.boundary_artifact_id)
@@ -848,6 +852,8 @@ def _bundled_map(city_key: str, city_name: str) -> dict[str, Any]:
         else None
     )
     graph_cooling_path = manifest_path("graphCoolingAccess", None) if isinstance(manifest, dict) and isinstance(manifest_layers.get("graphCoolingAccess"), str) else None
+    fiedler_partition_path = manifest_path("fiedlerPartition", None) if isinstance(manifest, dict) and isinstance(manifest_layers.get("fiedlerPartition"), str) else None
+    fiedler_partition_payload = _load_json(fiedler_partition_path) if fiedler_partition_path else None
     if boundary_path is None or bottleneck_path is None or cooling_path is None:
         return _generic_map(city_key, city_name)
 
@@ -948,7 +954,11 @@ def _bundled_map(city_key: str, city_name: str) -> dict[str, Any]:
     ]) if thermal_sources else None
     display_bounds = _merge_bounds(boundary_bounds, heat_bounds, cooling_bounds, thermal_bounds) or boundary_bounds
     narrative = (
-        f"{city_name}'s bundled analysis has {len(heat_overlays)} bottleneck cells, "
+        f"{city_name}'s review-only package has {len(heat_overlays)} bottleneck candidates, "
+        f"{len(access_overlays)} cooling-access candidates, and "
+        f"{len(thermal_sources)} thermal source surfaces available for study."
+        if review_only
+        else f"{city_name}'s bundled analysis has {len(heat_overlays)} bottleneck cells, "
         f"{len(access_overlays)} cooling-access cells, and "
         f"{len(thermal_sources)} full thermal source surfaces available for study."
     )
@@ -966,6 +976,7 @@ def _bundled_map(city_key: str, city_name: str) -> dict[str, Any]:
         "accessZones": display_access_overlays,
         "fullHeatZoneCount": len(heat_overlays),
         "fullAccessZoneCount": len(access_overlays),
+        "fullFiedlerPartitionCount": len(_feature_collection(fiedler_partition_payload)) if fiedler_partition_payload else 0,
         "displayFeatureLimit": _MAX_API_OVERLAY_FEATURES,
         "legend": [
             {"label": "Cheeger priority", "color": "#b91c1c", "description": "Actual bottleneck polygons exported by the spectral pipeline."},
@@ -1002,19 +1013,21 @@ def _bundled_map(city_key: str, city_name: str) -> dict[str, Any]:
         "boundaryGeojson": boundary_payload,
         "heatGeojson": display_bottleneck_payload,
         "accessGeojson": display_cooling_payload,
-        "overlayAssets": _static_overlay_assets(repo_root, city_key, cooling_path, bottleneck_path, action_readiness_path, graph_cooling_path),
+        "overlayAssets": _static_overlay_assets(repo_root, city_key, cooling_path, bottleneck_path, action_readiness_path, graph_cooling_path, fiedler_partition_path),
+        "fiedlerPartitionGeojson": _bounded_geojson(fiedler_partition_payload, "fiedlerSide") if fiedler_partition_payload else None,
         "actionReadinessGeojson": _bounded_geojson(action_readiness_payload, "street_intervention_signal") if action_readiness_payload else None,
         "thermalSources": thermal_sources,
         "advancedLayers": advanced_layers,
         "liveThermalAdapter": _live_thermal_adapter_payload(enabled=bool(thermal_sources)),
         "truthMode": {
-            "headline": f"This map combines {city_name} geometry, registered overlay exports, and any registered thermal study surfaces available in the workspace.",
-            "interpretationStatus": "derived",
+            "headline": f"This {city_name} evidence package passed automated geometry, field, alignment, and scope checks and is ready for coverage-constrained investigation." if review_only else f"This map combines {city_name} geometry, registered overlay exports, and any registered thermal study surfaces available in the workspace.",
+            "interpretationStatus": "derived_candidate" if review_only else "derived",
             "methodology": "Boundary geometry and overlays are read from the registered city package. Registered thermal study arrays are expanded into grid-cell surfaces for map rendering.",
-            "caution": "Thermal surfaces are source-backed study artifacts, not live streaming feeds or minute-by-minute telemetry.",
+            "caution": f"The package is {release_status}; validated candidates support investigation within their verified coverage and component scope, but are not yet a citywide ranking, approved project site, or impact forecast." if review_only else "Thermal surfaces are source-backed study artifacts, not live streaming feeds or minute-by-minute telemetry.",
             "notes": [
                 f"Observed geography: OpenStreetMap basemap and {city_name} boundary geometry.",
                 "Derived overlays: Cheeger bottlenecks and the full cooling-access constraint surface exported by the pipeline.",
+                *(["Candidate layers are component-scoped; missing pixels were not bridged or filled."] if review_only else []),
                 "Thermal study surfaces are loaded only when the city package registers metadata and source matrices.",
                 "Not yet shown here: direct live NASA or USGS fetching, run-level uncertainty rasters, and a full execution workbench.",
             ],
@@ -1039,11 +1052,11 @@ def _bundled_map(city_key: str, city_name: str) -> dict[str, Any]:
                 "sourceType": "spectral_pipeline_geojson",
                 "filePath": _public_artifact_path(repo_root, bottleneck_path),
                 "method": "Loaded from bundled spectral pipeline output and colored by the exported priority field.",
-                "primaryFields": ["priority", "priority_class"],
+                "primaryFields": ["priority", "priority_class", "fiedlerSetSize", "cheegerCutEdgeCount", "cheegerBoundaryCellCount"],
                 **heat_score_status,
                 "limitations": [
                     "Priority values are model-derived, not direct field observations.",
-                    "This UI exposes a simplified subset of the full research diagnostics.",
+                    "The rendered geometry is the Cheeger boundary-cell seam; the Fiedler sweep side and cut-edge diagnostics remain in feature properties.",
                 ],
             },
             {
@@ -1210,6 +1223,13 @@ def _registered_evidence_map(city_key: str, city_name: str) -> dict[str, Any] | 
             "heatGeojson": _bounded_geojson(candidate_cheeger, "priority"),
             "accessGeojson": _bounded_geojson(candidate_cooling, "cooling_access"),
             "actionReadinessGeojson": _bounded_geojson(candidate_action, "street_intervention_signal"),
+            "overlayAssets": _static_overlay_assets(
+                repo_root,
+                city_key,
+                candidate_cooling_path,
+                candidate_cheeger_path,
+                candidate_action_path,
+            ),
             "artifactPaths": [
                 _public_artifact_path(repo_root, boundary_path),
                 *[source["filePath"] for source in thermal_sources],
@@ -1218,13 +1238,13 @@ def _registered_evidence_map(city_key: str, city_name: str) -> dict[str, Any] | 
                 _public_artifact_path(repo_root, candidate_action_path),
             ],
             "truthMode": {
-                "headline": f"{city_name} displays source-backed thermal and review-only derived candidate layers.",
+                "headline": f"{city_name} displays technically validated, coverage-constrained thermal and derived candidate layers.",
                 "interpretationStatus": "derived_candidate",
                 "methodology": "Thermal evidence is paired with component-wise Cheeger, cooling-access, and deterministic action-readiness candidates.",
-                "caution": "Candidates are not approved projects, citywide rankings, impact forecasts, or production overlays. Local/domain review is still required.",
+                "caution": "These candidates passed automated scope checks and support investigation within verified coverage. They are not yet citywide rankings, approved projects, impact forecasts, or production overlays; local/domain review and sensitivity testing remain required.",
                 "notes": ["Candidate layers are boundary-clipped and component-scoped.", "No missing pixels were bridged or filled to create connectivity."],
             },
-            "narrative": f"{city_name} has thermal evidence plus review-only component-wise spectral and action-readiness candidates; the city remains upload-first.",
+            "narrative": f"{city_name} has technically validated thermal evidence plus coverage-constrained component-wise spectral and action-readiness candidates ready for scoped investigation.",
         })
     return payload
 

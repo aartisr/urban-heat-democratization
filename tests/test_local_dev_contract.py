@@ -41,6 +41,16 @@ def test_observed_heat_lens_initializes_derived_layers_from_visibility_state():
     assert 'setShowThermalSurface(true)' in component
 
 
+def test_cheeger_layer_is_explicitly_stacked_above_dense_cooling_grid():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    stack = component.split("for (const layerId of [", 1)[1].split("]);", 1)[0]
+    assert '"cooling-line"' in stack
+    assert '"heat-fill"' in stack
+    assert '"heat-line"' in stack
+    assert stack.index('"heat-fill"') > stack.index('"cooling-line"')
+    assert "Cheeger boundary seam" in component
+
+
 def test_map_tooltips_expose_observed_temperature_for_all_temperature_bearing_layers():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     assert "function observedTemperatureMarkup" in component

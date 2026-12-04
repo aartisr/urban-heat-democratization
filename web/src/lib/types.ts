@@ -396,6 +396,7 @@ export type CityOnboardingContract = {
   ready: boolean;
   bundled: boolean;
   readinessLabel: string;
+  evidenceScope: "coverage_constrained_review" | "full_study" | "upload_first";
   capabilities: {
     catalog: boolean;
     boundary: boolean;
@@ -507,7 +508,7 @@ export type CityLiveThermalAdapter = {
   backupAvailable: boolean;
 };
 
-export type TruthStatus = "observed" | "derived" | "estimated" | "illustrative" | "synthetic_fixture";
+export type TruthStatus = "observed" | "derived" | "derived_candidate" | "estimated" | "illustrative" | "synthetic_fixture";
 
 export type CityMapLayerProvenance = {
   id: string;
@@ -567,6 +568,7 @@ export type CityMapData = {
   accessZones: CityMapOverlay[];
   fullHeatZoneCount?: number;
   fullAccessZoneCount?: number;
+  fullFiedlerPartitionCount?: number;
   displayFeatureLimit?: number;
   legend: CityMapLegendItem[];
   highlights: CityMapHighlight[];
@@ -582,8 +584,10 @@ export type CityMapData = {
     coolingAccessUrl?: string | null;
     cheegerUrl?: string | null;
     actionReadinessUrl?: string | null;
+    fiedlerPartitionUrl?: string | null;
   };
   actionReadinessGeojson?: GeoJsonFeatureCollection | null;
+  fiedlerPartitionGeojson?: GeoJsonFeatureCollection | null;
   thermalSources: CityThermalSource[];
   advancedLayers: AdvancedMapLayer[];
   heatSinkPointsGeojson?: GeoJsonFeatureCollection | null;

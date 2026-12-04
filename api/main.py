@@ -511,6 +511,7 @@ class CityMapResponse(BaseModel):
     heatGeojson: dict[str, object] | None = None
     accessGeojson: dict[str, object] | None = None
     overlayAssets: dict[str, str | None] | None = None
+    fiedlerPartitionGeojson: dict[str, object] | None = None
     actionReadinessGeojson: dict[str, object] | None = None
     thermalSources: list[CityThermalSourceResponse]
     advancedLayers: list[AdvancedMapLayerResponse]
@@ -3534,6 +3535,17 @@ async def city_map(city_id: str):
     except Exception as e:
         logger.error(f"Error fetching map for city {city_id}: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail="Error retrieving city map")
+
+
+@app.get("/city-data/{city_id}/{asset_path:path}")
+async def city_data_asset(city_id: str, asset_path: str):
+    """Serve only city-scoped manifest assets used by lazy-loaded map layers."""
+    city_key = normalize_city_key(city_id)
+    city_root = (_repo_root() / "data" / "cities" / city_key).resolve()
+    requested = (city_root / asset_path).resolve()
+    if not asset_path or city_root not in requested.parents or not requested.is_file():
+        raise HTTPException(status_code=404, detail="City artifact not found")
+    return FileResponse(requested, headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=3600"})
 
 
 @app.get("/api/v1/cities/{city_id}/live-thermal", response_model=CityLiveThermalAdapterResponse)

@@ -36,13 +36,13 @@ def test_unknown_city_is_also_upload_first_and_never_inherits_boston():
     assert report["capabilities"]["thermal"] is False
 
 
-def test_los_angeles_recognizes_catalog_boundary_without_false_full_readiness():
+def test_los_angeles_is_ready_for_review_without_false_promotion():
     report = validate_city_onboarding(ROOT, "los-angeles")
-    assert report["status"] == "upload_first"
-    assert report["ready"] is False
-    assert report["bundled"] is False
+    assert report["status"] == "ready"
+    assert report["ready"] is True
+    assert report["bundled"] is True
     assert report["capabilities"]["boundary"] is True
-    assert report["capabilities"]["spectral"] is False
+    assert report["capabilities"]["spectral"] is True
     assert report["capabilities"]["thermal"] is True
     boundary_check = next(check for check in report["checks"] if check["id"] == "boundary")
     assert boundary_check["status"] == "ready"
@@ -70,9 +70,23 @@ def test_los_angeles_review_map_integrates_all_candidate_layers_without_promotio
     assert payload["heatGeojson"]["features"]
     assert payload["accessGeojson"]["features"]
     assert payload["actionReadinessGeojson"]["features"]
+    assert payload["fiedlerPartitionGeojson"]["features"]
+    assert payload["fullFiedlerPartitionCount"] == 13548
+    assert payload["overlayAssets"]["coolingAccessUrl"].endswith("cooling_candidate.geojson")
+    assert payload["overlayAssets"]["cheegerUrl"].endswith("cheeger_candidate.geojson")
+    assert payload["overlayAssets"]["actionReadinessUrl"].endswith("action_readiness_candidate.geojson")
     assert payload["truthMode"]["interpretationStatus"] == "derived_candidate"
-    assert "review-only" in payload["truthMode"]["headline"]
-    assert "not approved" in payload["truthMode"]["caution"]
+    assert "coverage-constrained" in payload["truthMode"]["headline"]
+    assert "not yet a citywide ranking" in payload["truthMode"]["caution"]
+
+
+def test_los_angeles_cheeger_provenance_distinguishes_fiedler_side_from_boundary_cells():
+    metadata = __import__("json").loads((ROOT / "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/overlay_candidate_metadata.json").read_text())
+    components = metadata["spectralComponents"]
+    assert sum(component["cheegerBoundaryCellCount"] for component in components) == 8
+    assert components[0]["fiedlerSetSize"] == components[0]["fiedlerCutSize"] == 12800
+    assert components[0]["cheegerCutEdgeCount"] == 3
+    assert all(component["cheegerBoundaryCellCount"] > 0 for component in components)
 
 
 @pytest.mark.parametrize("city_id", ("boston", "new-york-city", "chicago", "los-angeles"))

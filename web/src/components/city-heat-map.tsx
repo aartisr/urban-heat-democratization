@@ -229,12 +229,14 @@ function overlayCentroid(overlay: CityMapOverlay) {
   };
 }
 
-function truthLabel(status: "observed" | "derived" | "estimated" | "illustrative" | "synthetic_fixture") {
+function truthLabel(status: "observed" | "derived" | "derived_candidate" | "estimated" | "illustrative" | "synthetic_fixture") {
   switch (status) {
     case "observed":
       return "Observed";
     case "derived":
       return "Derived";
+    case "derived_candidate":
+      return "Derived candidate";
     case "estimated":
       return "Estimated";
     case "illustrative":
@@ -1257,8 +1259,10 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   const [showSpatialPatterns, setShowSpatialPatterns] = useState(false);
   const [showHeat, setShowHeat] = useState(true);
   const [showCooling, setShowCooling] = useState(true);
+  const [showFiedlerPartition, setShowFiedlerPartition] = useState(false);
   const [renderHeatGeojson, setRenderHeatGeojson] = useState<GeoJsonFeatureCollection | null>(data.heatGeojson);
   const [renderAccessGeojson, setRenderAccessGeojson] = useState<GeoJsonFeatureCollection | null>(data.accessGeojson);
+  const [renderFiedlerPartitionGeojson, setRenderFiedlerPartitionGeojson] = useState<GeoJsonFeatureCollection | null>(data.fiedlerPartitionGeojson ?? null);
   const [showHeatSinkHeatmap, setShowHeatSinkHeatmap] = useState(false);
   const [showStudyArea, setShowStudyArea] = useState(true);
   const [showBoundary, setShowBoundary] = useState(true);
@@ -1288,12 +1292,14 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   useEffect(() => {
     setRenderHeatGeojson(data.heatGeojson);
     setRenderAccessGeojson(data.accessGeojson);
+    setRenderFiedlerPartitionGeojson(data.fiedlerPartitionGeojson ?? null);
     setRenderActionReadinessGeojson(data.actionReadinessGeojson ?? null);
     if (!mapReady) return;
     const urls = [
       ["heat", data.overlayAssets?.cheegerUrl],
       ["cooling", data.overlayAssets?.coolingAccessUrl],
       ["action", data.overlayAssets?.actionReadinessUrl],
+      ["fiedler", data.overlayAssets?.fiedlerPartitionUrl],
     ] as const;
     const availableUrls = urls.filter(([, url]) => Boolean(url));
     if (!availableUrls.length) return;
@@ -1310,6 +1316,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
           if (kind === "heat") setRenderHeatGeojson(payload);
           if (kind === "cooling") setRenderAccessGeojson(payload);
           if (kind === "action") setRenderActionReadinessGeojson(payload);
+          if (kind === "fiedler") setRenderFiedlerPartitionGeojson(payload);
         }))
         .catch(() => {
           // The API previews remain valid fallbacks when static assets are unavailable.
@@ -1319,7 +1326,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       window.clearTimeout(upgradeTimer);
       controller.abort();
     };
-  }, [data.accessGeojson, data.actionReadinessGeojson, data.heatGeojson, data.overlayAssets?.actionReadinessUrl, data.overlayAssets?.cheegerUrl, data.overlayAssets?.coolingAccessUrl, mapReady]);
+  }, [data.accessGeojson, data.actionReadinessGeojson, data.fiedlerPartitionGeojson, data.heatGeojson, data.overlayAssets?.actionReadinessUrl, data.overlayAssets?.cheegerUrl, data.overlayAssets?.coolingAccessUrl, data.overlayAssets?.fiedlerPartitionUrl, mapReady]);
   const { sidebarCollapsed: shellCollapsed } = useAppShellLayout();
   const [debugState, setDebugState] = useState<MapDebugState>({
     heatLayerReady: false,
@@ -1613,8 +1620,9 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                   <button type="button" className={!showHeat && showCooling ? "active" : ""} onClick={() => { setShowHeat(false); setShowCooling(true); }}>Cooling Gaps</button>
                 </div>
                 <div className="map-layer-section-title" style={{ marginTop: 14 }}>Derived analysis layers</div>
+                {renderFiedlerPartitionGeojson ? <div className="map-layer-control-row"><label className="map-switch"><input type="checkbox" checked={showFiedlerPartition} onChange={() => setShowFiedlerPartition((value) => !value)} /><span><span className="layer-swatch layer-swatch-cheeger" />Fiedler partition ({data.fullFiedlerPartitionCount ?? renderFiedlerPartitionGeojson.features.length} cells)</span></label><MethodGuideLink guideKey="cheeger" open={openMethodGuide === "cheeger"} onToggle={() => setOpenMethodGuide((current) => current === "cheeger" ? null : "cheeger")} /></div> : null}
                 <div className="map-layer-control-row">
-                  <label className="map-switch"><input type="checkbox" checked={showHeat} onChange={() => setShowHeat((value) => !value)} /><span><span className="layer-swatch layer-swatch-cheeger" />Cheeger bottlenecks</span></label>
+                  <label className="map-switch"><input type="checkbox" checked={showHeat} onChange={() => setShowHeat((value) => !value)} /><span><span className="layer-swatch layer-swatch-cheeger" />Cheeger boundary seam <small>({data.fullHeatZoneCount ?? data.heatGeojson?.features.length ?? 0} cells)</small></span></label>
                   <MethodGuideLink guideKey="cheeger" open={openMethodGuide === "cheeger"} onToggle={() => setOpenMethodGuide((current) => current === "cheeger" ? null : "cheeger")} />
                 </div>
                 <div className="map-slider-control">
@@ -2573,6 +2581,20 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         });
       }
 
+      if (renderFiedlerPartitionGeojson) {
+        map.addSource("fiedler-partition", { type: "geojson", data: renderFiedlerPartitionGeojson as any });
+        map.addLayer({
+          id: "fiedler-partition-fill",
+          type: "fill",
+          source: "fiedler-partition",
+          layout: { visibility: showFiedlerPartition ? "visible" : "none" },
+          paint: {
+            "fill-color": ["match", ["to-number", ["get", "fiedlerSide"]], 0, "#14b8a6", 1, "#8b5cf6", "#94a3b8"],
+            "fill-opacity": 0.16,
+          },
+        });
+      }
+
       if (renderHeatGeojson) {
         map.addSource("heat", { type: "geojson", data: renderHeatGeojson as any });
         map.addLayer({
@@ -2591,7 +2613,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
               75, "#b91c1c",
               100, "#7f1d1d",
             ],
-            "fill-opacity": 0.58,
+            "fill-opacity": 0.72,
           },
         });
         map.addLayer({
@@ -2601,7 +2623,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
           layout: { visibility: showHeat ? "visible" : "none" },
           paint: {
             "line-color": "#7f1d1d",
-            "line-width": 1,
+            "line-width": 2.4,
           },
         });
       }
@@ -2712,6 +2734,23 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
           layout: { visibility: "none" },
           paint: { "line-color": "rgba(124, 45, 18, 0.98)", "line-width": 2.1 },
         });
+      }
+
+      // Cooling grids can contain tens of thousands of fine cells and are
+      // registered after Cheeger for source setup. Keep the semantic stack
+      // deterministic so the sparse Cheeger cut cannot disappear beneath
+      // cooling linework. Action readiness remains the top planning layer.
+      for (const layerId of [
+        "cooling-fill",
+        "cooling-line",
+        "heat-fill",
+        "heat-line",
+        "action-readiness-fill",
+        "action-readiness-line",
+      ]) {
+        if (safeHasLayer(map, layerId)) {
+          map.moveLayer(layerId);
+        }
       }
 
       map.addSource("selection", {
@@ -2830,7 +2869,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [data.accessGeojson, data.advancedLayers, data.boundaryGeojson, data.bounds, data.heatGeojson, data.heatSinkPointsGeojson, data.studyAreaGeojson, data.thermalSources, fullPageMap]);
+  }, [data.accessGeojson, data.actionReadinessGeojson, data.advancedLayers, data.boundaryGeojson, data.bounds, data.fiedlerPartitionGeojson, data.heatGeojson, data.heatSinkPointsGeojson, data.studyAreaGeojson, data.thermalSources, fullPageMap]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -2842,8 +2881,9 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     };
     updateGeoJsonSource("heat", renderHeatGeojson);
     updateGeoJsonSource("cooling", renderAccessGeojson);
+    updateGeoJsonSource("fiedler-partition", renderFiedlerPartitionGeojson);
     updateGeoJsonSource("action-readiness", renderActionReadinessGeojson);
-  }, [mapReady, renderAccessGeojson, renderActionReadinessGeojson, renderHeatGeojson]);
+  }, [mapReady, renderAccessGeojson, renderActionReadinessGeojson, renderFiedlerPartitionGeojson, renderHeatGeojson]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -2878,6 +2918,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     updateLayerVisibility("heat-sink-heatmap", showHeatSinkHeatmap);
     updateLayerVisibility("action-readiness-fill", showActionReadiness);
     updateLayerVisibility("action-readiness-line", showActionReadiness);
+    updateLayerVisibility("fiedler-partition-fill", showFiedlerPartition);
     updateLayerVisibility("scenario-interventions-circle", showScenarioInterventions && scenarioInterventions.length > 0);
   }, [
     data.thermalSources,
@@ -2889,6 +2930,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     showCooling,
     showHeatSinkHeatmap,
     showActionReadiness,
+    showFiedlerPartition,
     showHeat,
     showStudyArea,
     showThermalCorridors,

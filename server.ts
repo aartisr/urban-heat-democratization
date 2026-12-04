@@ -66,6 +66,25 @@ export function createApp() {
   });
   app.use(express.json({ limit: "8mb" }));
 
+  // Serve only registered city artifacts from their city-scoped data root.
+  // This is the same manifest path used by the map payload, so large GeoJSON
+  // overlays can be lazy-loaded without exposing arbitrary repository files.
+  app.use("/city-data", (req, res, next) => {
+    const parts = req.path.split("/").filter(Boolean);
+    const cityId = normalizeCityKey(parts.shift());
+    const relativeAsset = parts.join("/");
+    const cityRoot = resolveSafeRepoPath(`data/cities/${cityId}`);
+    const resolved = resolveSafeRepoPath(`data/cities/${cityId}/${relativeAsset}`);
+    if (!cityRoot || !resolved || !relativeAsset || (!resolved.startsWith(cityRoot + path.sep)) || !fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+      res.status(404).json({ detail: "City artifact not found" });
+      return;
+    }
+    res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+    res.sendFile(resolved, (error) => {
+      if (error && !res.headersSent) next(error);
+    });
+  });
+
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true, service: "urban-heat-democratization", runtime: "node" });
   });

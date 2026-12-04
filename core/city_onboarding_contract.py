@@ -39,7 +39,7 @@ def _candidate_evidence(repo_root: Path, city_key: str) -> list[dict[str, object
                 "id": str(source_id),
                 "label": "Observed-derived thermal candidate",
                 "status": "review_required",
-                "detail": "Source-backed thermal evidence is available for inspection but is not promoted as a complete city package.",
+                "detail": "Automated provenance and coverage checks passed. This observed-derived surface is ready for scoped review, but it is not a complete citywide exposure estimate.",
                 "path": source_file,
             })
     overlay_root = city_root / "overlays"
@@ -55,7 +55,7 @@ def _candidate_evidence(repo_root: Path, city_key: str) -> list[dict[str, object
             "id": f"{city_key}-componentwise-candidates",
             "label": "Component-wise spectral and action candidates",
             "status": "review_required",
-            "detail": "Thermal, cooling-access, Cheeger, and action-readiness candidates passed automated scope checks; local/domain review is still required.",
+            "detail": "Geometry, required fields, alignment, and declared component scope passed automated checks. Local/domain review and sensitivity testing remain before any citywide promotion.",
             "path": str(metadata_path.relative_to(repo_root)),
             "artifacts": [str(value) for value in overlay_files.values() if isinstance(value, str)],
         })
@@ -187,7 +187,8 @@ def validate_city_onboarding(repo_root: Path, city_id: str | None, runtime_city:
         "status": status,
         "ready": status == "ready",
         "bundled": bool(packages),
-        "readinessLabel": "Ready for full study" if status == "ready" else "Upload-first city" if status == "upload_first" else "Blocked by contract errors",
+        "readinessLabel": "Validated for scoped review" if status == "ready" and candidate_evidence else "Ready for full study" if status == "ready" else "Upload-first city" if status == "upload_first" else "Blocked by contract errors",
+        "evidenceScope": "coverage_constrained_review" if candidate_evidence else "full_study" if status == "ready" else "upload_first",
         "capabilities": {"catalog": profile_valid, "boundary": boundary_ready, "spectral": spectral_ready, "actionReadiness": action_readiness_ready, "thermal": thermal_ready},
         "candidateEvidence": candidate_evidence,
         "checks": [check.to_dict() for check in checks],

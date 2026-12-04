@@ -9,6 +9,7 @@ type CityEvidenceLedgerProps = {
 const evidenceLabels: Record<TruthStatus, string> = {
   observed: "Observed input",
   derived: "Derived analysis",
+  derived_candidate: "Validated candidate — scope-limited",
   estimated: "Estimated input",
   illustrative: "Illustrative planning input",
   synthetic_fixture: "Synthetic fixture",

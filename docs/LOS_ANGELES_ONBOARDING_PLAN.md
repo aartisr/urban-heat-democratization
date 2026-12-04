@@ -1,30 +1,31 @@
 # Los Angeles onboarding plan
 
-Los Angeles is an upload-first city. The platform must not call it bundled,
-ready, or fully integrated until the same evidence gates used by Boston, New
-York City, and Chicago pass against a real Los Angeles package.
+Los Angeles is a bundled, technically validated package for coverage-constrained
+investigation. The platform must not present its component-wise candidates as
+citywide rankings or approved projects until the additional promotion gates
+below pass.
 
 ## Current status (2026-12-03)
 
 Los Angeles has a verified official municipal boundary and a registered,
-source-backed observed-derived Landsat thermal candidate. The candidate is a
-three-scene summer 2024 median with 99.765% valid coverage inside the
-municipal boundary. It remains explicitly non-promoted and carries the
-land-surface-temperature, date-window, and QA limitations in its metadata.
+source-backed observed-derived Landsat thermal composite. It is a three-scene
+summer 2024 median with 99.765% valid coverage inside the municipal boundary.
+Automated provenance, geometry, field, alignment, and scope checks pass. It is
+validated for scoped investigation, not yet promoted as a citywide conclusion.
 
 Current readiness is:
 
 - Boundary: ready.
-- Thermal metadata and candidate array: ready for inspection, not a complete
-  city package.
-- Spectral bottleneck and cooling-access overlays: candidate artifacts generated;
-  automated technical contract passes; local/domain review and promotion gate
-  pending.
-- Action readiness: deterministic candidate generated from aligned thermal and
-  cooling candidates; all candidate layers are now visible in the review map;
-  local/domain review and promotion gate pending.
-- Action readiness: pending.
-- Full study readiness: not ready; LA remains upload-first.
+- Thermal metadata and observed-derived composite: registered and validated for
+  scoped review; it remains land-surface temperature, not air temperature or
+  personal exposure.
+- Spectral bottleneck, cooling-access, Fiedler partition, and action-readiness
+  overlays: registered, aligned, and passing automated geometry, field, and
+  component-scope checks.
+- UI/API integration: complete; the shared onboarding contract reports
+  `ready: true` and `evidenceScope: coverage_constrained_review`.
+- Citywide promotion: pending local/domain review, sensitivity testing, and an
+  approved treatment for disconnected or unavailable thermal pixels.
 
 ## Release objective
 
@@ -41,22 +42,23 @@ readiness. No Los Angeles-specific branching should be added to the UI or API.
 ## User flow
 
 1. Open **Cities** and select **Los Angeles**.
-2. Confirm the card says **Needs local data** and choose **Start onboarding**.
-3. Upload one authoritative municipal boundary GeoJSON.
+2. Confirm the card says **Ready** and choose **Open city**.
+3. Review the authoritative municipal boundary and its provenance.
 4. Review the boundary preview, feature count, geometry type, and coordinate
    extent; save only after validation succeeds.
 5. Use the same city pipeline to verify identity, geographic envelope, and
    boundary registration.
-6. Register the evidence package and its provenance metadata.
-7. Upload or register the thermal input package.
-8. Upload or register the bottleneck and cooling-access GeoJSON layers.
-9. Register either an explicit action-readiness GeoJSON layer or the aligned
+6. Review the registered evidence package and its provenance metadata.
+7. Inspect the thermal input package and its coverage limitations.
+8. Inspect the bottleneck, cooling-access, Fiedler, and Cheeger seam layers.
+9. Verify the explicit action-readiness GeoJSON layer and its aligned
    graph-cell and cooling-access sources needed for deterministic derivation.
 10. Re-run the pipeline and trust audit. The release gate remains held until
     every required check is ready.
 
-The UI must show partial progress honestly. A boundary upload does not imply
-thermal evidence, spectral evidence, action readiness, or a full study.
+The UI must show scope honestly. A technically validated package supports
+evidence-led investigation within its verified coverage and component scope;
+it does not imply a citywide causal conclusion or approved project.
 
 ## Required package structure
 
@@ -66,7 +68,6 @@ data/cities/los-angeles/
 │   └── municipal_boundary.geojson
 ├── metadata/
 │   ├── map_layers.json
-│   ├── package_manifest.json
 │   ├── source_manifest.json
 │   └── thermal_sources.json
 ├── overlays/
@@ -128,26 +129,27 @@ layers. All paths must stay inside `data/cities/los-angeles/`.
 
 ## Readiness gates
 
-Los Angeles remains `upload_first` until all of these are true:
+The current package is `ready` for scoped review when all of these are true:
 
 - Catalog identity, CRS, aliases, and expected bounds are valid.
 - Boundary exists, is readable, and passes geometry validation.
-- Package manifest and source manifest are valid and reproducible.
+- Artifact-catalog registration and source manifest are valid and reproducible.
 - Thermal metadata exists and every referenced release file is present and
   tracked for deployment.
 - Cheeger and cooling-access overlays are valid FeatureCollections with usable
   geometry and score fields.
 - Action readiness is explicit or deterministically derivable from aligned
   sources.
-- All registered assets pass the deploy-asset release gate and Vercel include
-  rules.
+- All registered assets are present in the local build; the final deployment
+  asset and hosting-include gate remains pending.
 - Trust audit and limitations are visible in the UI.
 
-Only then may the city directory change from **Needs local data** to **Ready**.
+These gates are now satisfied for scoped review. Citywide promotion requires
+the additional scientific and domain-review gates below.
 
 ## Implementation checklist
 
-- [x] Los Angeles catalog preset is present and explicitly marked upload-first.
+- [x] Los Angeles catalog preset is present and marked ready for scoped review.
 - [x] Los Angeles starter appears in the shared Cities onboarding UI.
 - [x] Boundary upload uses the shared validation and preview flow.
 - [x] Data registration uses the shared four-role upload contract.
@@ -160,18 +162,29 @@ Only then may the city directory change from **Needs local data** to **Ready**.
   non-promotion.
 - [x] Derive the action-readiness candidate from aligned thermal and
   cooling-access candidates.
-- [x] Surface candidate evidence in the shared onboarding UI without promoting
-  it into active production layers.
-- [x] Integrate thermal, Cheeger, cooling-access, and action-readiness
-  candidates into the review-only map payload.
+- [x] Surface validated candidate evidence in the shared onboarding UI with an
+  explicit coverage-constrained scope.
+- [x] Integrate thermal, Cheeger, cooling-access, Fiedler, and action-readiness
+  candidates into the scoped-review map payload.
+- [x] Make generic readiness resolve from the canonical map-layer manifest,
+  independent of artifact filenames.
+- [x] Pass Python contracts, web tests, TypeScript validation, and production
+  build checks.
 - [ ] Review and promote the spectral overlays as registered production layers.
-- [ ] Register action readiness and verify aligned geometry.
-- [ ] Run the full release and deployment checks before promotion.
+- [ ] Complete multi-parameter and multi-date sensitivity analysis.
+- [ ] Complete local/domain review of the graph interpretation and coverage
+  caveats.
+- [ ] Approve and document a policy for disconnected or unavailable pixels.
+- [ ] Run the full release and deployment checks before citywide promotion.
 
 ## Definition of done
 
-Los Angeles is fully onboarded only when the UI can open the city, display the
-registered boundary and all released evidence layers, show the source and
-limitations for each layer, pass the server onboarding contract, pass the
-cross-runtime contract, and pass the deployment asset gate from a clean
-checkout.
+Los Angeles is currently fully integrated for scoped investigation when the UI
+can open the city, display the registered boundary and all evidence layers,
+show the source and limitations for each layer, pass the server onboarding
+contract, pass the cross-runtime contract, and pass the deployment asset gate
+from a clean checkout.
+
+Citywide promotion is a separate release state. It requires stable results
+under sensitivity analysis, independent evidence comparison, local/domain
+review, and an approved treatment for disconnected or unavailable pixels.

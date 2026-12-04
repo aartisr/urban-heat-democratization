@@ -38,6 +38,8 @@
         "lambda2": 1.3592425982487624e-05,
         "cheegerConductance": 0.0006439327275109573,
         "fiedlerCutSize": 12800,
+        "fiedlerSetSize": 12800,
+        "cheegerCutEdgeCount": 3,
         "factor": 10,
         "cell_id": "source-1-reduced-1-163-128",
         "temperatureC": 47.661380767822266,
@@ -57,7 +59,9 @@
         "truthStatus": "observed_derived_candidate",
         "component_level": true,
         "data_scope": "connected_component_only",
-        "citywide": false
+        "citywide": false,
+        "fiedlerValue": -0.013547020487352651,
+        "fiedlerSide": 0
       }
     },
     {
@@ -97,6 +101,8 @@
         "lambda2": 1.3592425982487624e-05,
         "cheegerConductance": 0.0006439327275109573,
         "fiedlerCutSize": 12800,
+        "fiedlerSetSize": 12800,
+        "cheegerCutEdgeCount": 3,
         "factor": 10,
         "cell_id": "source-1-reduced-1-163-129",
         "temperatureC": 47.72389602661133,
@@ -116,7 +122,9 @@
         "truthStatus": "observed_derived_candidate",
         "component_level": true,
         "data_scope": "connected_component_only",
-        "citywide": false
+        "citywide": false,
+        "fiedlerValue": -0.012419514177581645,
+        "fiedlerSide": 0
       }
     },
     {
@@ -156,6 +164,8 @@
         "lambda2": 1.3592425982487624e-05,
         "cheegerConductance": 0.0006439327275109573,
         "fiedlerCutSize": 12800,
+        "fiedlerSetSize": 12800,
+        "cheegerCutEdgeCount": 3,
         "factor": 10,
         "cell_id": "source-1-reduced-1-163-130",
         "temperatureC": 46.808292388916016,
@@ -175,7 +185,9 @@
         "truthStatus": "observed_derived_candidate",
         "component_level": true,
         "data_scope": "connected_component_only",
-        "citywide": false
+        "citywide": false,
+        "fiedlerValue": -0.011211125767175235,
+        "fiedlerSide": 1
       }
     },
     {
@@ -215,6 +227,8 @@
         "lambda2": 1.3592425982487624e-05,
         "cheegerConductance": 0.0006439327275109573,
         "fiedlerCutSize": 12800,
+        "fiedlerSetSize": 12800,
+        "cheegerCutEdgeCount": 3,
         "factor": 10,
         "cell_id": "source-1-reduced-1-164-129",
         "temperatureC": 44.73365783691406,
@@ -234,7 +248,9 @@
         "truthStatus": "observed_derived_candidate",
         "component_level": true,
         "data_scope": "connected_component_only",
-        "citywide": false
+        "citywide": false,
+        "fiedlerValue": -0.014435064539730157,
+        "fiedlerSide": 0
       }
     },
     {
@@ -274,6 +290,8 @@
         "lambda2": 1.3592425982487624e-05,
         "cheegerConductance": 0.0006439327275109573,
         "fiedlerCutSize": 12800,
+        "fiedlerSetSize": 12800,
+        "cheegerCutEdgeCount": 3,
         "factor": 10,
         "cell_id": "source-1-reduced-1-165-129",
         "temperatureC": 47.32621765136719,
@@ -293,7 +311,9 @@
         "truthStatus": "observed_derived_candidate",
         "component_level": true,
         "data_scope": "connected_component_only",
-        "citywide": false
+        "citywide": false,
+        "fiedlerValue": -0.00991511831012634,
+        "fiedlerSide": 1
       }
     },
     {
@@ -333,6 +353,8 @@
         "lambda2": 1.3592425982487624e-05,
         "cheegerConductance": 0.0006439327275109573,
         "fiedlerCutSize": 12800,
+        "fiedlerSetSize": 12800,
+        "cheegerCutEdgeCount": 3,
         "factor": 10,
         "cell_id": "source-1-reduced-1-166-129",
         "temperatureC": 48.155696868896484,
@@ -352,7 +374,9 @@
         "truthStatus": "observed_derived_candidate",
         "component_level": true,
         "data_scope": "connected_component_only",
-        "citywide": false
+        "citywide": false,
+        "fiedlerValue": -0.011857389026925938,
+        "fiedlerSide": 1
       }
     },
     {
@@ -392,6 +416,8 @@
         "lambda2": 2.0,
         "cheegerConductance": 1.0,
         "fiedlerCutSize": 1,
+        "fiedlerSetSize": 1,
+        "cheegerCutEdgeCount": 1,
         "factor": 10,
         "cell_id": "source-1-reduced-4-0-0",
         "temperatureC": 38.23702621459961,
@@ -411,7 +437,9 @@
         "truthStatus": "observed_derived_candidate",
         "component_level": true,
         "data_scope": "connected_component_only",
-        "citywide": false
+        "citywide": false,
+        "fiedlerValue": -0.7071067811865475,
+        "fiedlerSide": 1
       }
     },
     {
@@ -451,6 +479,8 @@
         "lambda2": 2.0,
         "cheegerConductance": 1.0,
         "fiedlerCutSize": 1,
+        "fiedlerSetSize": 1,
+        "cheegerCutEdgeCount": 1,
         "factor": 10,
         "cell_id": "source-1-reduced-4-1-1",
         "temperatureC": 38.16102600097656,
@@ -470,7 +500,9 @@
         "truthStatus": "observed_derived_candidate",
         "component_level": true,
         "data_scope": "connected_component_only",
-        "citywide": false
+        "citywide": false,
+        "fiedlerValue": 0.7071067811865475,
+        "fiedlerSide": 0
       }
     }
   ]

@@ -5,7 +5,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).parents[1]
-BUNDLED_CITIES = ("boston", "new-york-city", "chicago")
+BUNDLED_CITIES = ("boston", "new-york-city", "chicago", "los-angeles")
 
 
 def load_feature_collection(relative_path: str) -> dict:

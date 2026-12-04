@@ -78,8 +78,14 @@ describe("Node HTTP city contract", () => {
       if (city.requiresUploadedBoundary) {
         if (city.id === "los-angeles") {
           assert.ok(map.body.boundaryGeojson?.features?.length > 0);
+          assert.ok(map.body.heatGeojson?.features?.length > 0);
+          assert.ok(map.body.accessGeojson?.features?.length > 0);
+          assert.ok(map.body.actionReadinessGeojson?.features?.length > 0);
+          assert.match(String(map.body.overlayAssets?.cheegerUrl ?? ""), /cheeger_candidate\.geojson$/);
+          assert.match(String(map.body.overlayAssets?.coolingAccessUrl ?? ""), /cooling_candidate\.geojson$/);
           assert.ok(map.body.thermalSources.length > 0);
           assert.ok(!String(map.body.truthMode?.headline).includes("does not yet have a bundled local map package"));
+          assert.match(String(map.body.truthMode?.caution ?? ""), /review|candidate|not promoted/i);
         } else {
           assert.deepEqual(map.body.heatZones, []);
           assert.deepEqual(map.body.thermalSources, []);

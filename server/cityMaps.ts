@@ -70,9 +70,12 @@ function loadGeoJson(relativePath: string): GeoJsonFeatureCollection | null {
 type CityMapManifest = {
   cityId: string;
   boundary: string;
+  reviewOnly?: boolean;
+  releaseStatus?: string;
   layers: {
     cheeger: string;
     coolingAccess: string;
+    fiedlerPartition?: string;
     actionReadiness?: string;
     graphCoolingAccess?: string;
   };
@@ -325,7 +328,8 @@ function normalizeSpectralProperties(
     type: "FeatureCollection",
     features: fc.features.map((feature) => {
       const props = { ...(feature.properties ?? {}) };
-      const rawScore = props[options.scoreKey];
+      const rawScore = props[options.scoreKey]
+        ?? (options.scoreKey === "cooling_access_score" ? props.coolingAccessScore : undefined);
       const resistanceScore = props.cooling_sink_resistance_proxy;
       if (invert && typeof resistanceScore === "number" && Number.isFinite(resistanceScore)) {
         props[options.canonicalScoreKey] = resistanceScore;
@@ -722,6 +726,7 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
   // the promoted Cheeger/cooling overlays so those pipelines can evolve
   // without silently deleting the user-facing action geography.
   const actionReadinessRel = manifest?.layers.actionReadiness;
+  const fiedlerPartitionRel = manifest?.layers.fiedlerPartition;
 
   const rawBoundary = loadGeoJson(boundaryRel) ?? loadGeoJson(`data/${key}_boundary.geojson`);
   const boundaryFc = withStableFeatureIds(rawBoundary, "boundary");
@@ -746,6 +751,7 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
     "cooling",
   );
   const actionReadinessFc = withStableFeatureIds(actionReadinessRel ? loadGeoJson(actionReadinessRel) : null, "action-readiness");
+  const fiedlerPartitionFc = withStableFeatureIds(fiedlerPartitionRel ? loadGeoJson(fiedlerPartitionRel) : null, "fiedler-partition");
   const graphCoolingFc = withStableFeatureIds(
     manifest?.layers.graphCoolingAccess ? loadGeoJson(manifest.layers.graphCoolingAccess) : null,
     "graph-cooling",
@@ -820,6 +826,7 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
     accessZones: displayAccessZones,
     fullHeatZoneCount: heatZones.length,
     fullAccessZoneCount: accessZones.length,
+    fullFiedlerPartitionCount: fiedlerPartitionFc?.features.length ?? 0,
     displayFeatureLimit: MAX_API_OVERLAY_FEATURES,
     legend: [
       {
@@ -876,8 +883,10 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
         : graphCoolingFc && graphCoolingFc.features.length === coolingFc?.features.length
           ? `/city-data/${profile.id}/overlays/generated/action_readiness.geojson`
           : null,
+      fiedlerPartitionUrl: fiedlerPartitionRel ? browserOverlayUrl(fiedlerPartitionRel) : null,
     },
     actionReadinessGeojson: derivedActionReadinessFc,
+    fiedlerPartitionGeojson: boundedOverlay(fiedlerPartitionFc, "fiedlerSide"),
     thermalSources,
     thermalSourceFootprintGeojson: sourceFootprintBounds
       ? boundsFeatureCollection(sourceFootprintBounds, `${profile.name} Source Acquisition Footprint`)
@@ -890,13 +899,15 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
     heatSinkCellsGeojson: null,
     liveThermalAdapter: buildCityLiveThermal(key),
     truthMode: {
-      headline:
-        `This map combines real ${profile.name} municipal geometry, bundled spectral overlay exports, and source-switchable Landsat and ECOSTRESS thermal study surfaces.`,
-      interpretationStatus: "derived",
+      headline: manifest?.reviewOnly
+        ? `This ${profile.name} evidence package passed automated geometry, field, alignment, and scope checks and is ready for coverage-constrained investigation.`
+        : `This map combines real ${profile.name} municipal geometry, bundled spectral overlay exports, and source-switchable Landsat and ECOSTRESS thermal study surfaces.`,
+      interpretationStatus: manifest?.reviewOnly ? "derived_candidate" : "derived",
       methodology:
         "Boundary geometry and overlay paths are loaded from the city's manifest. Landsat/ECOSTRESS grids are parsed from the registered thermal metadata and clipped to the municipal boundary.",
-      caution:
-        "These thermal surfaces are source-backed study artifacts, not minute-by-minute live telemetry. Scenario interventions remain benchmark explorations.",
+      caution: manifest?.reviewOnly
+        ? `The package is ${manifest.releaseStatus ?? "review-only"}; these validated candidates support investigation within their verified coverage and component scope, but are not yet a citywide ranking, approved project site, or impact forecast.`
+        : "These thermal surfaces are source-backed study artifacts, not minute-by-minute live telemetry. Scenario interventions remain benchmark explorations.",
       notes: [
         "Cheeger priority identifies low-conductance graph seams; cooling-access constraint is an independent least-cost proxy.",
         "Use local field validation before committing capital budgets.",
@@ -916,11 +927,11 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
       {
         id: "cheeger-bottleneck",
         label: "Cheeger priority bottlenecks",
-        truthStatus: "derived",
+        truthStatus: manifest?.reviewOnly ? "derived_candidate" : "derived",
         sourceType: "geojson",
         filePath: bottleneckRel,
         method: "Spectral Fiedler/Cheeger cut priority derived on the urban thermal-cooling graph.",
-        primaryFields: ["priority", "priority_class", "cheeger_rank"],
+        primaryFields: ["priority", "priority_class", "fiedlerSetSize", "cheegerCutEdgeCount", "cheegerBoundaryCellCount"],
         scoreStatus: "ranked",
         distinctScoreCount: new Set(heatZones.map((z) => z.score)).size,
         limitations: ["Derived graph metric, not a direct heatwave casualty forecast."],
@@ -928,7 +939,7 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
       {
         id: "cooling-access",
         label: "Cooling-access constraints",
-        truthStatus: "derived",
+        truthStatus: manifest?.reviewOnly ? "derived_candidate" : "derived",
         sourceType: "geojson",
         filePath: coolingRel,
         method: "Inverted least-cost access to inferred cooling sinks.",
@@ -940,7 +951,7 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
       {
         id: "action-readiness",
         label: "Action-readiness areas",
-        truthStatus: "derived",
+        truthStatus: manifest?.reviewOnly ? "derived_candidate" : "derived",
         sourceType: "geojson",
         filePath: actionReadinessRel ?? manifest?.layers.graphCoolingAccess ?? null,
         method: actionReadinessRel
@@ -950,7 +961,9 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
         limitations: ["Investigation signal only; not an approved project site or impact forecast."],
       },
     ],
-    narrative: `${profile.name}'s bundled analysis has ${heatZones.length} bottleneck cells, ${accessZones.length} cooling-access cells, and ${thermalSources.length} full thermal source surfaces available for study.`,
+    narrative: manifest?.reviewOnly
+      ? `${profile.name}'s technically validated package has ${heatZones.length} Cheeger boundary candidates, ${accessZones.length} cooling-access cells, and ${thermalSources.length} thermal source surfaces available for coverage-constrained investigation.`
+      : `${profile.name}'s bundled analysis has ${heatZones.length} bottleneck cells, ${accessZones.length} cooling-access cells, and ${thermalSources.length} full thermal source surfaces available for study.`,
   };
 
   cachedManifestMaps.set(key, payload);

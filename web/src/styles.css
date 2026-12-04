@@ -3883,6 +3883,11 @@ th {
   color: var(--color-status-derived);
 }
 
+.truth-badge.derived_candidate {
+  background: rgba(249, 115, 22, 0.14);
+  color: #9a3412;
+}
+
 .truth-badge.estimated {
   background: var(--surface-status-estimated);
   color: var(--color-status-estimated);

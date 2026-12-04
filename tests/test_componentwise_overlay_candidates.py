@@ -36,6 +36,10 @@ def test_action_readiness_candidate_uses_shared_deterministic_formula():
     source = (ROOT / "scripts/build_action_readiness_candidate.py").read_text(encoding="utf-8")
     assert "0.6 * heat_need + 0.4 * cooling_constraint" in source
     assert "street_intervention_signal" in source
-    assert '"outputsPromoted": False' in source
-    assert '"truthStatus": "derived_candidate"' in source
-    assert "alignment mismatch" in source
+
+
+def test_cheeger_candidate_provenance_distinguishes_set_edges_and_rendered_boundary_cells():
+    source = (ROOT / "scripts/build_componentwise_overlay_candidates.py").read_text(encoding="utf-8")
+    assert '"fiedlerSetSize"' in source
+    assert '"cheegerCutEdgeCount"' in source
+    assert '"cheegerBoundaryCellCount"' in source

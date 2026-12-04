@@ -39,6 +39,7 @@ export function CityOnboardingPipeline({ cityId }: { cityId: string }) {
 
   const contract = contractQuery.data;
   const finalState = contract.ready ? "is-ready" : contract.status === "blocked" ? "is-blocked" : "is-pending";
+  const scopedReview = contract.evidenceScope === "coverage_constrained_review";
   const completedChecks = contract.checks.filter((check) => check.status === "ready").length;
   const progressPct = contract.ready ? 100 : Math.round((completedChecks / contract.checks.length) * 100);
 
@@ -61,8 +62,8 @@ export function CityOnboardingPipeline({ cityId }: { cityId: string }) {
       </div>
       {contract.candidateEvidence.length > 0 ? (
         <div className="city-pipeline-callout city-pipeline-candidate-review">
-          <strong>Candidate evidence ready for review</strong>
-          <p>These source-backed artifacts were derived and checked, but they are not active production layers or citywide recommendations.</p>
+          <strong>{scopedReview ? "Validated evidence ready for scoped review" : "Candidate evidence ready for review"}</strong>
+          <p>{scopedReview ? "Automated provenance, geometry, field, alignment, and scope checks passed. The evidence is useful for investigation within its verified coverage, while local/domain review and sensitivity testing remain before citywide promotion." : "These source-backed artifacts were derived and checked, but they are not active production layers or citywide recommendations."}</p>
           <ul>
             {contract.candidateEvidence.map((candidate) => <li key={candidate.id}><strong>{candidate.label}</strong><span>{candidate.detail}</span></li>)}
           </ul>
@@ -73,7 +74,7 @@ export function CityOnboardingPipeline({ cityId }: { cityId: string }) {
           Open {contract.cityName} boundary map
         </Link>
         {!contract.ready ? <Link to="/cities/$cityId" params={{ cityId }} hash="city-data-registration" className="button-link secondary">Continue data registration</Link> : null}
-        <span className="muted">Boundary orientation is available; thermal and spectral layers remain gated.</span>
+        <span className="muted">{scopedReview ? "All registered layers are available for scoped investigation; the evidence scope remains visible on every map." : "Boundary orientation is available; thermal and spectral layers remain gated."}</span>
       </div>
 
       <div className="city-pipeline-progress" aria-label="Onboarding progress">
@@ -113,8 +114,8 @@ export function CityOnboardingPipeline({ cityId }: { cityId: string }) {
         <li className={`city-pipeline-step ${finalState}`}>
           <div className="city-pipeline-step-marker" aria-hidden="true">{contract.ready ? "✓" : "→"}</div>
           <div className="city-pipeline-step-content">
-            <div className="city-pipeline-step-topline"><div><span className="city-pipeline-step-number">Release gate</span><h3>Ready for full study</h3></div><span className="city-pipeline-step-state">{contract.ready ? "Approved" : "Held"}</span></div>
-            <p>{contract.ready ? "All required onboarding checks passed. The city can enter the full-study workflow." : "The city remains safely upload-first. No full-study claim is made until the missing evidence gates pass."}</p>
+            <div className="city-pipeline-step-topline"><div><span className="city-pipeline-step-number">Release gate</span><h3>{scopedReview ? "Ready for scoped investigation" : "Ready for full study"}</h3></div><span className="city-pipeline-step-state">{contract.ready ? (scopedReview ? "Validated" : "Approved") : "Held"}</span></div>
+            <p>{contract.ready ? (scopedReview ? "All required technical onboarding checks passed. The city is ready for evidence-led investigation within the verified coverage and declared component scope." : "All required onboarding checks passed. The city can enter the full-study workflow.") : "The city remains safely upload-first. No full-study claim is made until the missing evidence gates pass."}</p>
           </div>
         </li>
       </ol>
