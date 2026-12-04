@@ -51,6 +51,13 @@ def test_cheeger_layer_is_explicitly_stacked_above_dense_cooling_grid():
     assert "Cheeger boundary seam" in component
 
 
+def test_city_onboarding_visibility_uses_shared_bundled_readiness_resolver():
+    cities = (Path(__file__).parents[1] / "web/src/routes/cities.tsx").read_text()
+    detail = (Path(__file__).parents[1] / "web/src/routes/city-detail.tsx").read_text()
+    assert "isCityBundled(city, experienceByCityId.get(city.id))" in cities
+    assert "!cityIsBundled ? (" in detail
+
+
 def test_map_tooltips_expose_observed_temperature_for_all_temperature_bearing_layers():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     assert "function observedTemperatureMarkup" in component

@@ -72,12 +72,14 @@ export function CitiesPage() {
   const catalogCities = (citiesQuery.data ?? []).filter((city) => city.id !== "custom");
   const bundledExperiences = (experiencesQuery.data ?? []).filter((experience: CityExperience) => experience.bundled);
   const bundledCityIds = buildBundledCityIds(catalogCities, experiencesQuery.data ?? []);
-  const uploadFirstCities = catalogCities.filter((city) => !bundledCityIds.has(city.id));
   const experienceByCityId = new Map((experiencesQuery.data ?? []).map((experience) => [experience.cityId, experience]));
+  // The catalog/API readiness is authoritative; experience metadata only
+  // enriches the card and must never make a bundled city look upload-first.
+  const uploadFirstCities = catalogCities.filter((city) => !isCityBundled(city, experienceByCityId.get(city.id)));
   const normalizedSearch = citySearch.trim().toLowerCase();
   const visibleCities = catalogCities.filter((city) => {
     const matchesSearch = !normalizedSearch || [city.name, city.region, city.id].some((value) => value.toLowerCase().includes(normalizedSearch));
-    const isReady = bundledCityIds.has(city.id);
+    const isReady = isCityBundled(city, experienceByCityId.get(city.id));
     const matchesFilter = cityFilter === "all" || (cityFilter === "ready" ? isReady : !isReady);
     return matchesSearch && matchesFilter;
   });
@@ -221,7 +223,7 @@ export function CitiesPage() {
             <div className="city-comparison-heading"><div><div className="eyebrow">Side-by-side context</div><h3 id="city-comparison-title">Your comparison ({comparisonCities.length}/3)</h3></div><button type="button" className="text-button" onClick={() => setComparisonIds([])}>Clear comparison</button></div>
             <div className="city-comparison-grid">
               {comparisonCities.map((city) => {
-                const isReady = bundledCityIds.has(city.id);
+                const isReady = isCityBundled(city, experienceByCityId.get(city.id));
                 const experience = experienceByCityId.get(city.id);
                 return <article key={city.id}><h4>{city.name}</h4><dl><div><dt>Study status</dt><dd>{isReady ? "Ready to explore" : "Needs local data"}</dd></div><div><dt>Population</dt><dd>{city.population}</dd></div><div><dt>Baseline reference</dt><dd>{city.baselineTempC.toFixed(1)}°C</dd></div><div><dt>Evidence package</dt><dd>{isReady ? `${experience?.availablePackageIds.length ?? 0} export packages` : "Not registered"}</dd></div></dl></article>;
               })}
@@ -269,7 +271,10 @@ export function CitiesPage() {
           <a href="https://aartisr.github.io/urban-heat-democratization/wiki/civic-guide/" target="_blank" rel="noreferrer">New to the workspace? Read the civic guide ↗</a>
         </div>
         <div className="city-starter-grid">
-          {CITY_STARTERS.filter((starter) => catalogCities.some((city) => city.id === starter.id) && !bundledCityIds.has(starter.id)).map((starter) => (
+          {CITY_STARTERS.filter((starter) => {
+            const city = catalogCities.find((candidate) => candidate.id === starter.id);
+            return city && !isCityBundled(city, experienceByCityId.get(starter.id));
+          }).map((starter) => (
             <section key={starter.id} className="city-starter-card">
               <h3>{starter.title}</h3>
               <p>{starter.source}</p>

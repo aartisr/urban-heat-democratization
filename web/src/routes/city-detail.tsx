@@ -265,7 +265,7 @@ export function CityDetailPage() {
             />
           </details>
 
-          {!cityExperienceQuery.data?.bundled ? (
+          {!cityIsBundled ? (
             <article id="city-data-registration" className="panel-card premium-section-card premium-city-data-card">
               <h2>Register local data readiness</h2>
               <p className="muted">Use this when an uploaded city has real local thermal inputs or derived overlays, so planner validation can reflect actual progress instead of only boundary presence.</p>
