@@ -193,7 +193,7 @@ export function CitiesPage() {
           <ul className="city-directory-grid" aria-label="Available study cities">
             {visibleCities.map((city) => {
               const experience = experienceByCityId.get(city.id);
-              const isReady = bundledCityIds.has(city.id);
+              const isReady = isCityBundled(city, experienceByCityId.get(city.id));
               const isCompared = comparisonIds.includes(city.id);
               return (
                 <li key={city.id} className={`city-directory-card ${isCompared ? "is-compared" : ""}`}>

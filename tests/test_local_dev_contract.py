@@ -54,7 +54,9 @@ def test_cheeger_layer_is_explicitly_stacked_above_dense_cooling_grid():
 def test_city_onboarding_visibility_uses_shared_bundled_readiness_resolver():
     cities = (Path(__file__).parents[1] / "web/src/routes/cities.tsx").read_text()
     detail = (Path(__file__).parents[1] / "web/src/routes/city-detail.tsx").read_text()
-    assert "isCityBundled(city, experienceByCityId.get(city.id))" in cities
+    card = cities.split("visibleCities.map((city) => {", 1)[1].split("return (", 1)[0]
+    assert "const isReady = isCityBundled(city, experienceByCityId.get(city.id));" in card
+    assert "!isReady ?" in cities
     assert "!cityIsBundled ? (" in detail
 
 
