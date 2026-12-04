@@ -20,6 +20,8 @@ Current readiness is:
 - Spectral bottleneck and cooling-access overlays: candidate artifacts generated;
   automated technical contract passes; local/domain review and promotion gate
   pending.
+- Action readiness: deterministic candidate generated from aligned thermal and
+  cooling candidates; local/domain review and promotion gate pending.
 - Action readiness: pending.
 - Full study readiness: not ready; LA remains upload-first.
 
@@ -155,6 +157,8 @@ Only then may the city directory change from **Needs local data** to **Ready**.
 - [x] Generate and QA component-level spectral overlay candidates.
 - [x] Run the reusable candidate validator for geometry, scope, fields, and
   non-promotion.
+- [x] Derive the action-readiness candidate from aligned thermal and
+  cooling-access candidates.
 - [ ] Review and promote the spectral overlays as registered production layers.
 - [ ] Register action readiness and verify aligned geometry.
 - [ ] Run the full release and deployment checks before promotion.

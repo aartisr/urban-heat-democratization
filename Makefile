@@ -11,7 +11,7 @@ PYTHON_IN_VENV := $(VENV)/bin/python
 PIP_IN_VENV := $(VENV)/bin/pip
 UVICORN_IN_VENV := $(VENV)/bin/uvicorn
 
-.PHONY: help check-python install-python setup web-install api run-api web build performance quality test test-web test-server test-python validate-packages validate-deploy-assets validate-city-catalog validate-city-onboarding validate-city-boundary validate-city-provenance validate-city-thermal validate-city-graph validate-city-package validate-city-component-policy validate-city-overlay-candidates run-city-componentwise-graph build-city-componentwise-overlays build-city-landsat-composite diagnose-city-landsat-coverage scan-city-landsat-windows download-city-ecostress-assets process-city-ecostress-candidate build-city-observed-thermal-union analyze-city-sensor-harmonization check-landsat-scene check-ecostress-access analyze-city-thermal-components assess-city-component-graphs quick-reference live-landsat live-ecostress
+.PHONY: help check-python install-python setup web-install api run-api web build performance quality test test-web test-server test-python validate-packages validate-deploy-assets validate-city-catalog validate-city-onboarding validate-city-boundary validate-city-provenance validate-city-thermal validate-city-graph validate-city-package validate-city-component-policy validate-city-overlay-candidates build-city-action-readiness run-city-componentwise-graph build-city-componentwise-overlays build-city-landsat-composite diagnose-city-landsat-coverage scan-city-landsat-windows download-city-ecostress-assets process-city-ecostress-candidate build-city-observed-thermal-union analyze-city-sensor-harmonization check-landsat-scene check-ecostress-access analyze-city-thermal-components assess-city-component-graphs quick-reference live-landsat live-ecostress
 
 help:
 	@echo "Available targets:"
@@ -173,6 +173,10 @@ validate-city-component-policy:
 validate-city-overlay-candidates:
 	@test -x "$(PYTHON_IN_VENV)" || (echo "Virtualenv is missing. Run 'make setup' first."; exit 1)
 	PYTHONPATH=. $(PYTHON_IN_VENV) scripts/validate_componentwise_overlay_candidates.py --city-id "$(ONBOARD_CITY)" --candidate-dir "data/cities/$(ONBOARD_CITY)/overlays/landsat_summer_2024_componentwise_candidate" --boundary "data/cities/$(ONBOARD_CITY)/boundary/municipal_boundary.geojson"
+
+build-city-action-readiness:
+	@test -n "$(CITY)" && test -n "$(OUTPUT)"
+	PYTHONPATH=. $(PYTHON_IN_VENV) scripts/build_action_readiness_candidate.py --city-id "$(CITY)" --heatmap "data/cities/$(CITY)/overlays/landsat_summer_2024_componentwise_candidate/heatmap_candidate.geojson" --cooling "data/cities/$(CITY)/overlays/landsat_summer_2024_componentwise_candidate/cooling_candidate.geojson" --output "$(OUTPUT)"
 
 run-city-componentwise-graph:
 	@test -n "$(ARRAY)" && test -n "$(OUTPUT)"

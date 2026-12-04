@@ -29,7 +29,8 @@
   "overlayFiles": {
     "heatmap": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/heatmap_candidate.geojson",
     "cheeger": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/cheeger_candidate.geojson",
-    "cooling": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/cooling_candidate.geojson"
+    "cooling": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/cooling_candidate.geojson",
+    "actionReadiness": "data/cities/los-angeles/overlays/landsat_summer_2024_componentwise_candidate/action_readiness_candidate.geojson"
   },
   "outputsPromoted": false,
   "interpretation": "All overlays are component-level candidates. Features carry component IDs and must not be interpreted as a citywide field or ranking."

@@ -50,6 +50,7 @@ def validate_candidates(city_id: str, candidate_dir: Path, boundary_path: Path) 
         "heatmap": ("heatmap_candidate.geojson", ("temperatureC",)),
         "cooling": ("cooling_candidate.geojson", ("coolingAccessScore",)),
         "cheeger": ("cheeger_candidate.geojson", ("priority", "cheegerPriority", "lambda2", "cheegerConductance")),
+        "action": ("action_readiness_candidate.geojson", ("street_intervention_signal",)),
     }
     feature_counts: dict[str, int] = {}
     for kind, (filename, numeric_fields) in required_files.items():
@@ -73,7 +74,7 @@ def validate_candidates(city_id: str, candidate_dir: Path, boundary_path: Path) 
                 errors.append(f"{kind}[{index}]: citywide must be false")
             if not isinstance(props.get("componentId"), str) or not isinstance(props.get("spectralComponentId"), str):
                 errors.append(f"{kind}[{index}]: component identifiers are required")
-            expected_truth = {"observed", "observed_derived_candidate"} if kind == "heatmap" else {"derived_candidate", "observed_derived_candidate"}
+            expected_truth = {"observed", "observed_derived_candidate"} if kind == "heatmap" else {"derived", "derived_candidate", "observed_derived_candidate"}
             if props.get("truthStatus") not in expected_truth:
                 errors.append(f"{kind}[{index}]: truthStatus must be one of {sorted(expected_truth)}")
             for field in numeric_fields:
