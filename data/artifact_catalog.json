@@ -54,6 +54,14 @@
       { "id": "chicago-graph-spec", "name": "Chicago graph specification", "kind": "json", "description": "Approved-with-limitations graph unit, adjacency, weighting, and interpretation contract for Chicago.", "relativePath": "data/cities/chicago/metadata/graph_spec.json" },
       { "id": "chicago-package-manifest", "name": "Chicago registered package manifest", "kind": "json", "description": "Chicago package manifest with source dates, review state, and release limitations.", "relativePath": "data/cities/chicago/metadata/package_manifest.json" },
       { "id": "chicago-study-guide", "name": "Chicago study guide", "kind": "markdown", "description": "Plain-language guide to observed thermal evidence and component-wise graph interpretation for Chicago.", "relativePath": "data/cities/chicago/guides/study_guide.md" }
+    ],
+    "los-angeles": [
+      { "id": "los-angeles-boundary", "name": "Los Angeles municipal boundary", "kind": "geojson", "description": "Official City of Los Angeles municipal boundary from the city GIS data portal.", "relativePath": "data/cities/los-angeles/boundary/municipal_boundary.geojson" },
+      { "id": "los-angeles-boundary-source-manifest", "name": "Los Angeles boundary provenance", "kind": "json", "description": "Publisher, source URL, retrieval date, hash, and limitations for the municipal boundary.", "relativePath": "data/cities/los-angeles/metadata/source_manifest.json" },
+      { "id": "los-angeles-landsat-inventory", "name": "Los Angeles Landsat scene inventory", "kind": "json", "description": "Official summer-2024 Landsat Collection 2 scene inventory queried for the Los Angeles boundary envelope.", "relativePath": "data/cities/los-angeles/thermal/landsat_summer_2024_scene_inventory.json" },
+      { "id": "los-angeles-landsat-coverage-scan", "name": "Los Angeles Landsat coverage diagnostic", "kind": "json", "description": "QA and source-window diagnostic for candidate Landsat scenes; diagnostic only.", "relativePath": "data/cities/los-angeles/metadata/landsat_acquisition_window_scan.json" },
+      { "id": "los-angeles-thermal-metadata", "name": "Los Angeles Landsat thermal source metadata", "kind": "json", "description": "Observed-derived Landsat surface-temperature composite metadata for Los Angeles.", "relativePath": "data/cities/los-angeles/metadata/thermal_sources.json" },
+      { "id": "los-angeles-thermal-candidate-metadata", "name": "Los Angeles thermal composite candidate metadata", "kind": "json", "description": "Processing metadata, scene IDs, coverage, and limitations for the non-promoted thermal candidate.", "relativePath": "data/cities/los-angeles/thermal/processed/landsat_summer_2024_multi_scene_candidate/landsat_summer_los-angeles_median_composite_metadata.json" }
     ]
   }
 }

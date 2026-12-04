@@ -76,7 +76,7 @@ def main() -> int:
             if not isinstance(source, dict):
                 errors.append(f"{city_id} thermal source {source_id}: invalid metadata")
                 continue
-            for field in ("file", "displayFile", "metadataFile"):
+            for field in ("file", "displayFile", "metadataFile", "validSceneCountFile", "inventoryFile", "coverageReport"):
                 if field in source:
                     require_asset(source[field], errors, label=f"{city_id} thermal {source_id} {field}")
 

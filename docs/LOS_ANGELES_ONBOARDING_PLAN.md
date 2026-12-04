@@ -4,6 +4,23 @@ Los Angeles is an upload-first city. The platform must not call it bundled,
 ready, or fully integrated until the same evidence gates used by Boston, New
 York City, and Chicago pass against a real Los Angeles package.
 
+## Current status (2026-12-03)
+
+Los Angeles has a verified official municipal boundary and a registered,
+source-backed observed-derived Landsat thermal candidate. The candidate is a
+three-scene summer 2024 median with 99.765% valid coverage inside the
+municipal boundary. It remains explicitly non-promoted and carries the
+land-surface-temperature, date-window, and QA limitations in its metadata.
+
+Current readiness is:
+
+- Boundary: ready.
+- Thermal metadata and candidate array: ready for inspection, not a complete
+  city package.
+- Spectral bottleneck and cooling-access overlays: pending.
+- Action readiness: pending.
+- Full study readiness: not ready; LA remains upload-first.
+
 ## Release objective
 
 Create a reproducible Los Angeles city package that can be opened from the
@@ -132,7 +149,7 @@ Only then may the city directory change from **Needs local data** to **Ready**.
 - [x] Readiness is computed by the generic onboarding contract.
 - [x] Deployment asset validation is catalog-driven and reusable.
 - [x] Obtain and review the authoritative Los Angeles boundary source.
-- [ ] Register the thermal package and provenance metadata.
+- [x] Register the thermal candidate and provenance metadata.
 - [ ] Generate and QA the spectral overlays.
 - [ ] Register action readiness and verify aligned geometry.
 - [ ] Run the full release and deployment checks before promotion.

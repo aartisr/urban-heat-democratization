@@ -1,6 +1,6 @@
 {
   "cityId": "los-angeles",
-  "packageStatus": "boundary_verified_upload_first",
+  "packageStatus": "thermal_observation_upload_first",
   "sources": [
     {
       "id": "los-angeles-official-city-boundary",
@@ -16,6 +16,35 @@
         "Municipal boundary geometry only; it does not provide thermal, spectral, or intervention evidence.",
         "The city package remains upload-first until local thermal and derived evidence layers pass their release gates."
       ]
+    },
+    {
+      "id": "los-angeles-landsat-summer-2024-inventory",
+      "role": "landsat_scene_inventory",
+      "path": "data/cities/los-angeles/thermal/landsat_summer_2024_scene_inventory.json",
+      "publisher": "USGS/NASA Landsat Collection 2 via Microsoft Planetary Computer",
+      "sourceUrl": "https://planetarycomputer.microsoft.com/api/stac/v1/search",
+      "retrievedAt": "2026-12-03",
+      "truthStatus": "observed_source_inventory",
+      "limitations": ["Inventory is source discovery and QA preparation; it is not itself a thermal surface."]
+    },
+    {
+      "id": "los-angeles-landsat-coverage-scan",
+      "role": "landsat_coverage_diagnostic",
+      "path": "data/cities/los-angeles/metadata/landsat_acquisition_window_scan.json",
+      "publisher": "Urban Heat Democratization QA pipeline using official Landsat assets",
+      "retrievedAt": "2026-12-03",
+      "truthStatus": "diagnostic",
+      "limitations": ["Diagnostic only; it does not by itself promote a thermal surface or imply air temperature."]
+    },
+    {
+      "id": "los-angeles-observed-thermal-composite-candidate",
+      "role": "observed_derived_thermal_candidate",
+      "path": "data/cities/los-angeles/thermal/processed/landsat_summer_2024_multi_scene_candidate/landsat_summer_los-angeles_median_composite_metadata.json",
+      "publisher": "USGS/NASA Landsat Collection 2 via Microsoft Planetary Computer processed by the project QA pipeline",
+      "retrievedAt": "2026-12-03",
+      "truthStatus": "observed_derived_composite",
+      "coverageFraction": 0.997654346228443,
+      "limitations": ["Non-promoted candidate; land-surface temperature only; three daytime acquisitions; spectral and action-readiness layers remain pending."]
     }
   ]
 }
