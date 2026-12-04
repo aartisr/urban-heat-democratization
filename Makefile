@@ -11,7 +11,7 @@ PYTHON_IN_VENV := $(VENV)/bin/python
 PIP_IN_VENV := $(VENV)/bin/pip
 UVICORN_IN_VENV := $(VENV)/bin/uvicorn
 
-.PHONY: help check-python install-python setup web-install api run-api web build performance quality test test-web test-server test-python validate-packages validate-city-catalog validate-city-onboarding validate-city-boundary validate-city-provenance validate-city-thermal validate-city-graph validate-city-package validate-city-component-policy run-city-componentwise-graph build-city-componentwise-overlays build-city-landsat-composite diagnose-city-landsat-coverage scan-city-landsat-windows download-city-ecostress-assets process-city-ecostress-candidate build-city-observed-thermal-union analyze-city-sensor-harmonization check-landsat-scene check-ecostress-access analyze-city-thermal-components assess-city-component-graphs quick-reference live-landsat live-ecostress
+.PHONY: help check-python install-python setup web-install api run-api web build performance quality test test-web test-server test-python validate-packages validate-deploy-assets validate-city-catalog validate-city-onboarding validate-city-boundary validate-city-provenance validate-city-thermal validate-city-graph validate-city-package validate-city-component-policy run-city-componentwise-graph build-city-componentwise-overlays build-city-landsat-composite diagnose-city-landsat-coverage scan-city-landsat-windows download-city-ecostress-assets process-city-ecostress-candidate build-city-observed-thermal-union analyze-city-sensor-harmonization check-landsat-scene check-ecostress-access analyze-city-thermal-components assess-city-component-graphs quick-reference live-landsat live-ecostress
 
 help:
 	@echo "Available targets:"
@@ -29,6 +29,7 @@ help:
 	@echo "  make test-web           Run frontend tests"
 	@echo "  make test-python        Run Python tests"
 	@echo "  make validate-packages  Validate bundled package metadata and artifacts"
+	@echo "  make validate-deploy-assets  Verify registered runtime assets are tracked and packaged"
 	@echo "  make validate-city-catalog Validate the shared city identity catalog"
 	@echo "  make validate-city-onboarding ONBOARD_CITY=new-york-city Validate a city's onboarding contract"
 	@echo "  make validate-city-boundary ONBOARD_CITY=new-york-city Validate a city's boundary artifact"
@@ -91,7 +92,7 @@ build:
 performance: build
 	npm --prefix $(WEB_DIR) run check:performance
 
-quality: test validate-city-catalog validate-packages validate-city-onboarding
+quality: test validate-city-catalog validate-packages validate-deploy-assets validate-city-onboarding
 	npm run lint
 	npm --prefix $(WEB_DIR) run check:contrast
 	npm --prefix $(WEB_DIR) run check:lockfile
@@ -117,6 +118,9 @@ test-python:
 validate-packages:
 	@test -x "$(PYTHON_IN_VENV)" || (echo "Virtualenv is missing. Run 'make setup' first."; exit 1)
 	PYTHONPATH=. $(PYTHON_IN_VENV) scripts/validate_city_packages.py
+
+validate-deploy-assets:
+	PYTHONPATH=. $(PYTHON_IN_VENV) scripts/validate_deploy_assets.py
 
 validate-city-catalog:
 	@test -x "$(PYTHON_IN_VENV)" || (echo "Virtualenv is missing. Run 'make setup' first."; exit 1)
