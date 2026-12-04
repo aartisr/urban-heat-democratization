@@ -5,8 +5,7 @@
   "layers": {
     "cheeger": "data/cities/boston/overlays/cheeger_bottleneck.geojson",
     "coolingAccess": "data/cities/boston/overlays/cooling_access.geojson",
-    "actionReadiness": "data/cities/boston/overlays/legacy_pre_componentwise_20261202/cooling_access.geojson",
-    "graphCoolingAccess": "data/cities/boston/overlays/legacy_pre_componentwise_20261202/cooling_access.geojson"
+    "graphCoolingAccess": "data/cities/boston/overlays/thermal_componentwise.geojson"
   },
   "thermalMetadata": "data/cities/boston/metadata/thermal_sources.json",
   "contract": {

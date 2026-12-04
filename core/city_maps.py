@@ -837,7 +837,16 @@ def _bundled_map(city_key: str, city_name: str) -> dict[str, Any]:
     boundary_path = manifest_path("boundary", artifact_path(repo_root, spectral_bundle.boundary_artifact_id)) if isinstance(manifest, dict) else artifact_path(repo_root, spectral_bundle.boundary_artifact_id)
     bottleneck_path = manifest_path("cheeger", artifact_path(repo_root, spectral_bundle.bottleneck_artifact_id)) if isinstance(manifest, dict) else artifact_path(repo_root, spectral_bundle.bottleneck_artifact_id)
     cooling_path = manifest_path("coolingAccess", artifact_path(repo_root, spectral_bundle.cooling_artifact_id)) if isinstance(manifest, dict) else artifact_path(repo_root, spectral_bundle.cooling_artifact_id)
-    action_readiness_path = manifest_path("actionReadiness", artifact_path(repo_root, spectral_bundle.action_readiness_artifact_id)) if isinstance(manifest, dict) and (manifest_layers.get("actionReadiness") or spectral_bundle.action_readiness_artifact_id) else None
+    # The manifest is authoritative for registered layer geometry. Do not
+    # silently resurrect a legacy artifact from the experience registry when a
+    # city manifest intentionally promotes a derived graph-cell surface.
+    action_readiness_path = (
+        manifest_path("actionReadiness", None)
+        if isinstance(manifest, dict) and isinstance(manifest_layers.get("actionReadiness"), str)
+        else artifact_path(repo_root, spectral_bundle.action_readiness_artifact_id)
+        if not isinstance(manifest, dict) and spectral_bundle.action_readiness_artifact_id
+        else None
+    )
     graph_cooling_path = manifest_path("graphCoolingAccess", None) if isinstance(manifest, dict) and isinstance(manifest_layers.get("graphCoolingAccess"), str) else None
     if boundary_path is None or bottleneck_path is None or cooling_path is None:
         return _generic_map(city_key, city_name)
