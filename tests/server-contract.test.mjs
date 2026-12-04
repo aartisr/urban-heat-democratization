@@ -207,6 +207,19 @@ describe("Node HTTP city contract", () => {
     assert.equal(response.body.boundary_path, null);
   });
 
+  it("rejects unsafe upload extensions even when the payload parses", async () => {
+    const response = await request("POST", "/api/v1/cities/unsafe-upload-test/data-registration/upload", {
+      role: "bottleneckOverlay",
+      fileName: "overlay.html",
+      content: JSON.stringify({
+        type: "FeatureCollection",
+        features: [],
+      }),
+    });
+    assert.equal(response.response.statusCode, 422);
+    assert.match(String(response.body.detail), /extension/i);
+  });
+
   it("lists unique artifact records across all registered city packages", async () => {
     const result = await get("/api/v1/artifacts");
     const ids = result.body.map((artifact) => artifact.id);

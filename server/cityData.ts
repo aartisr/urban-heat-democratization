@@ -366,6 +366,16 @@ export function saveCityDataUpload(cityId: string, role: CityDataUploadRole, fil
   if (role === "thermalInputs" && parsed === null && !trimmedName.toLowerCase().endsWith(".csv")) {
     throw new Error("Thermal inputs must be valid JSON or a CSV file.");
   }
+  const extension = path.extname(trimmedName).toLowerCase();
+  const allowedExtensions: Record<CityDataUploadRole, Set<string>> = {
+    thermalInputs: new Set([".json", ".geojson", ".csv"]),
+    artifactBundle: new Set([".json"]),
+    bottleneckOverlay: new Set([".json", ".geojson"]),
+    coolingOverlay: new Set([".json", ".geojson"]),
+  };
+  if (!allowedExtensions[role].has(extension)) {
+    throw new Error(`Uploaded ${role} files must use a JSON, GeoJSON, or CSV extension.`);
+  }
   if ((role === "bottleneckOverlay" || role === "coolingOverlay") && (!parsed || typeof parsed !== "object" || !["Feature", "FeatureCollection"].includes(String((parsed as Record<string, unknown>).type)))) {
     throw new Error("Overlay files must be GeoJSON Feature or FeatureCollection objects.");
   }

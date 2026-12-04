@@ -90,6 +90,14 @@ def test_city_catalog_is_the_only_browser_readiness_authority():
     assert "return city?.bundled === true" in readiness
 
 
+def test_city_uploads_restrict_extensions_to_non_executable_data_formats():
+    source = (Path(__file__).parents[1] / "server/cityData.ts").read_text()
+    assert "allowedExtensions" in source
+    assert 'artifactBundle: new Set([".json"])' in source
+    assert 'bottleneckOverlay: new Set([".json", ".geojson"])' in source
+    assert ".html" not in source.split("const allowedExtensions", 1)[1].split("};", 1)[0]
+
+
 def test_map_tooltips_expose_observed_temperature_for_all_temperature_bearing_layers():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     assert "function observedTemperatureMarkup" in component
