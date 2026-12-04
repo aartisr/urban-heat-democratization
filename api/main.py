@@ -2094,6 +2094,8 @@ def _sanitize_filename(value: str | None) -> str:
 def _persist_uploaded_boundary(file_name: str | None, geojson_text: str | None) -> Path:
     if not geojson_text or not geojson_text.strip():
         raise HTTPException(status_code=400, detail="Upload boundary requires GeoJSON content.")
+    if len(geojson_text.encode("utf-8")) > 8_000_000:
+        raise HTTPException(status_code=413, detail="Uploaded boundary is larger than the 8 MB onboarding limit.")
     try:
         payload = json.loads(geojson_text)
     except json.JSONDecodeError as exc:
@@ -2103,6 +2105,11 @@ def _persist_uploaded_boundary(file_name: str | None, geojson_text: str | None) 
     geojson_type = payload.get("type")
     if geojson_type not in {"FeatureCollection", "Feature"}:
         raise HTTPException(status_code=400, detail="Uploaded boundary must be a GeoJSON Feature or FeatureCollection.")
+    features = payload.get("features") if geojson_type == "FeatureCollection" else [payload]
+    if not isinstance(features, list) or not features or len(features) > 100_000:
+        raise HTTPException(status_code=400, detail="Uploaded boundary must contain between 1 and 100,000 features.")
+    if any(not isinstance(feature, dict) or not isinstance(feature.get("geometry"), dict) for feature in features):
+        raise HTTPException(status_code=400, detail="Every uploaded boundary feature must include a GeoJSON geometry.")
     uploads_dir = _runtime_data_path("uploads")
     suffix = Path(file_name or "").suffix.lower()
     if suffix not in {".geojson", ".json"}:

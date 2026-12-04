@@ -37,9 +37,18 @@ class AccessControl:
 
     @classmethod
     def from_env(cls) -> "AccessControl":
-        enforce_auth = os.getenv("UHD_ENFORCE_AUTH", "false").strip().lower() in {"1", "true", "yes", "on"}
+        configured_mode = os.getenv("UHD_RUNTIME_MODE", "").strip().lower()
+        production_runtime = os.getenv("VERCEL", "") == "1" or configured_mode == "serverless"
+        enforce_setting = os.getenv("UHD_ENFORCE_AUTH")
+        enforce_auth = True if production_runtime else (
+            enforce_setting.strip().lower() in {"1", "true", "yes", "on"}
+            if enforce_setting is not None
+            else False
+        )
         payload = os.getenv("UHD_ACCESS_TOKENS", "").strip()
-        token_map = cls._default_token_map()
+        # Known demo tokens are useful only for local development. Never make
+        # them valid implicitly in a deployed/serverless runtime.
+        token_map = cls._default_token_map() if not production_runtime else {}
         if payload:
             try:
                 parsed = json.loads(payload)
@@ -47,7 +56,7 @@ class AccessControl:
                     token_map = cls._parse_token_map(parsed)
             except json.JSONDecodeError:
                 pass
-        return cls(enforce_auth=enforce_auth, token_map=token_map)
+        return cls(enforce_auth=enforce_auth, token_map=token_map or ({"demo-admin": cls._default_token_map()["demo-admin"]} if not enforce_auth else {}))
 
     @staticmethod
     def _default_token_map() -> dict[str, UserSession]:

@@ -55,3 +55,14 @@ def test_render_contract_is_shared_and_bounds_only_the_initial_api_payload():
     assert "data/render_contract.json" in node_source
     assert "actionReadinessUrl" in python_source
     assert "actionReadinessUrl" in node_source
+
+
+def test_production_access_control_does_not_enable_demo_credentials(monkeypatch):
+    from api.access_control import AccessControl
+
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.delenv("UHD_ACCESS_TOKENS", raising=False)
+    monkeypatch.delenv("UHD_ENFORCE_AUTH", raising=False)
+    control = AccessControl.from_env()
+    assert control.enforce_auth is True
+    assert control.token_map == {}
