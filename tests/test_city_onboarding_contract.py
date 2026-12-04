@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from core.city_onboarding_contract import validate_city_onboarding
+from core.city_maps import city_map_payload
 
 
 ROOT = Path(__file__).parents[1]
@@ -48,3 +49,11 @@ def test_los_angeles_recognizes_catalog_boundary_without_false_full_readiness():
         "Component-wise spectral and action candidates",
     }
     assert all(item["status"] == "review_required" for item in report["candidateEvidence"])
+
+
+def test_los_angeles_map_uses_thermal_source_manifest_not_scene_inventory():
+    payload = city_map_payload("los-angeles")
+    assert payload["boundaryGeojson"] is not None
+    assert len(payload["thermalSources"]) == 1
+    assert payload["thermalSources"][0]["id"] == "landsat-summer-2024-median-composite"
+    assert "does not yet have a local GeoJSON analysis bundle" not in payload["narrative"]

@@ -463,7 +463,7 @@ export function findCityArtifact(cityId: string, roles: string[]): ArtifactSpec 
   const normalizedRoles = roles.map((role) => role.toLowerCase());
   return getCityArtifactSpecs(cityId).find((spec) => {
     const haystack = `${spec.id} ${spec.name} ${spec.relativePath}`.toLowerCase();
-    return normalizedRoles.some((role) => haystack.includes(role));
+    return normalizedRoles.every((role) => haystack.includes(role));
   }) ?? null;
 }
 

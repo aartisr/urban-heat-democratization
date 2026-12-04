@@ -455,10 +455,19 @@ def resolve_city_experience(city_id: str | None) -> CityExperienceSpec:
         return CITY_EXPERIENCES[key]
     bundled = is_bundled_city(key)
     package = next(iter(bundled_package_specs(key).values()), None)
-    thermal_artifact = next(
-        (spec.id for spec in CITY_ARTIFACTS.get(key, ()) if "thermal" in f"{spec.id} {spec.name} {spec.relative_path}".lower()),
-        None,
-    )
+    thermal_specs = [
+        spec for spec in CITY_ARTIFACTS.get(key, ())
+        if "thermal" in f"{spec.id} {spec.name} {spec.relative_path}".lower()
+    ]
+    # A city may register inventories, diagnostics, arrays, and the actual
+    # thermal source manifest. Prefer the manifest deterministically instead
+    # of selecting the first path containing the word "thermal".
+    thermal_specs.sort(key=lambda spec: (
+        0 if spec.relative_path.endswith("/metadata/thermal_sources.json") else 1,
+        0 if "source metadata" in f"{spec.id} {spec.name}".lower() else 1,
+        spec.relative_path,
+    ))
+    thermal_artifact = thermal_specs[0].id if thermal_specs else None
     return CityExperienceSpec(
         city_id=profile.key,
         summary=(
