@@ -1134,7 +1134,17 @@ def _registered_evidence_map(city_key: str, city_name: str) -> dict[str, Any] | 
         )
         for source in thermal_sources
     ]) or boundary_bounds
-    return {
+    candidate_dir = repo_root / "data" / "cities" / city_key / "overlays" / "landsat_summer_2024_componentwise_candidate"
+    candidate_cheeger_path = candidate_dir / "cheeger_candidate.geojson"
+    candidate_cooling_path = candidate_dir / "cooling_candidate.geojson"
+    candidate_action_path = candidate_dir / "action_readiness_candidate.geojson"
+    candidate_layers_available = all(path.exists() for path in (candidate_cheeger_path, candidate_cooling_path, candidate_action_path))
+    candidate_cheeger = _normalize_spectral_properties(_load_json(candidate_cheeger_path), score_key="priority", score_class_key="priority_class", canonical_score_key="priority", canonical_class_key="priority_class") if candidate_layers_available else None
+    candidate_cooling = _normalize_spectral_properties(_load_json(candidate_cooling_path), score_key="coolingAccessScore", score_class_key="cooling_access_class", canonical_score_key="cooling_access", canonical_class_key="access_class", invert_score=False) if candidate_layers_available else None
+    candidate_action = _load_json(candidate_action_path) if candidate_layers_available else None
+    candidate_heat_overlays = _overlay_features(candidate_cheeger_path, "priority", "Candidate priority", boundary_bounds) if candidate_layers_available else []
+    candidate_access_overlays = _overlay_features(candidate_cooling_path, "coolingAccessScore", "Candidate cooling access", boundary_bounds) if candidate_layers_available else []
+    payload = {
         "cityId": city_key,
         "cityName": city_name,
         "viewBox": {"width": 100, "height": 100},
@@ -1190,6 +1200,33 @@ def _registered_evidence_map(city_key: str, city_name: str) -> dict[str, Any] | 
         ],
         "narrative": f"{city_name} has an observed thermal surface available for inspection, but no registered spectral triad.",
     }
+    if candidate_layers_available:
+        payload.update({
+            "heatZones": _bounded_overlay_items(candidate_heat_overlays),
+            "accessZones": _bounded_overlay_items(candidate_access_overlays),
+            "fullHeatZoneCount": len(candidate_heat_overlays),
+            "fullAccessZoneCount": len(candidate_access_overlays),
+            "displayFeatureLimit": _MAX_API_OVERLAY_FEATURES,
+            "heatGeojson": _bounded_geojson(candidate_cheeger, "priority"),
+            "accessGeojson": _bounded_geojson(candidate_cooling, "cooling_access"),
+            "actionReadinessGeojson": _bounded_geojson(candidate_action, "street_intervention_signal"),
+            "artifactPaths": [
+                _public_artifact_path(repo_root, boundary_path),
+                *[source["filePath"] for source in thermal_sources],
+                _public_artifact_path(repo_root, candidate_cheeger_path),
+                _public_artifact_path(repo_root, candidate_cooling_path),
+                _public_artifact_path(repo_root, candidate_action_path),
+            ],
+            "truthMode": {
+                "headline": f"{city_name} displays source-backed thermal and review-only derived candidate layers.",
+                "interpretationStatus": "derived_candidate",
+                "methodology": "Thermal evidence is paired with component-wise Cheeger, cooling-access, and deterministic action-readiness candidates.",
+                "caution": "Candidates are not approved projects, citywide rankings, impact forecasts, or production overlays. Local/domain review is still required.",
+                "notes": ["Candidate layers are boundary-clipped and component-scoped.", "No missing pixels were bridged or filled to create connectivity."],
+            },
+            "narrative": f"{city_name} has thermal evidence plus review-only component-wise spectral and action-readiness candidates; the city remains upload-first.",
+        })
+    return payload
 
 
 def _generic_map(city_key: str, city_name: str) -> dict[str, Any]:

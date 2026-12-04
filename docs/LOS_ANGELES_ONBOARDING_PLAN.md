@@ -21,7 +21,8 @@ Current readiness is:
   automated technical contract passes; local/domain review and promotion gate
   pending.
 - Action readiness: deterministic candidate generated from aligned thermal and
-  cooling candidates; local/domain review and promotion gate pending.
+  cooling candidates; all candidate layers are now visible in the review map;
+  local/domain review and promotion gate pending.
 - Action readiness: pending.
 - Full study readiness: not ready; LA remains upload-first.
 
@@ -161,6 +162,8 @@ Only then may the city directory change from **Needs local data** to **Ready**.
   cooling-access candidates.
 - [x] Surface candidate evidence in the shared onboarding UI without promoting
   it into active production layers.
+- [x] Integrate thermal, Cheeger, cooling-access, and action-readiness
+  candidates into the review-only map payload.
 - [ ] Review and promote the spectral overlays as registered production layers.
 - [ ] Register action readiness and verify aligned geometry.
 - [ ] Run the full release and deployment checks before promotion.

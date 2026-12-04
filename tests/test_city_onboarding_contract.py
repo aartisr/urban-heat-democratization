@@ -62,6 +62,19 @@ def test_los_angeles_map_uses_thermal_source_manifest_not_scene_inventory():
     assert "does not yet have a local GeoJSON analysis bundle" not in payload["narrative"]
 
 
+def test_los_angeles_review_map_integrates_all_candidate_layers_without_promotion():
+    payload = city_map_payload("los-angeles")
+    assert len(payload["thermalSources"]) == 1
+    assert payload["fullHeatZoneCount"] == 8
+    assert payload["fullAccessZoneCount"] == 13548
+    assert payload["heatGeojson"]["features"]
+    assert payload["accessGeojson"]["features"]
+    assert payload["actionReadinessGeojson"]["features"]
+    assert payload["truthMode"]["interpretationStatus"] == "derived_candidate"
+    assert "review-only" in payload["truthMode"]["headline"]
+    assert "not approved" in payload["truthMode"]["caution"]
+
+
 @pytest.mark.parametrize("city_id", ("boston", "new-york-city", "chicago", "los-angeles"))
 def test_every_city_with_thermal_registration_resolves_the_source_manifest(city_id: str):
     experience = city_experience.resolve_city_experience(city_id)
