@@ -871,7 +871,11 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
     overlayAssets: {
       coolingAccessUrl: browserOverlayUrl(coolingRel),
       cheegerUrl: browserOverlayUrl(bottleneckRel),
-      actionReadinessUrl: graphCoolingFc ? `/city-data/${profile.id}/overlays/generated/action_readiness.geojson` : null,
+      actionReadinessUrl: actionReadinessRel
+        ? browserOverlayUrl(actionReadinessRel)
+        : graphCoolingFc && graphCoolingFc.features.length === coolingFc?.features.length
+          ? `/city-data/${profile.id}/overlays/generated/action_readiness.geojson`
+          : null,
     },
     actionReadinessGeojson: derivedActionReadinessFc,
     thermalSources,

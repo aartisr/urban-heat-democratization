@@ -8,14 +8,14 @@ def test_web_dev_starts_api_capable_runner_and_vite_proxies_api():
     root = Path(__file__).parents[1]
     package = json.loads((root / "web/package.json").read_text())
     vite = (root / "web/vite.config.ts").read_text()
-    runner = (root / "scripts/dev-web.mjs").read_text()
+    runner = (root / "scripts/dev-python.mjs").read_text()
 
-    assert package["scripts"]["dev"] == "node ../scripts/dev-web.mjs"
+    assert package["scripts"]["dev"] == "node ../scripts/dev-python.mjs"
     assert '"/api"' in vite
-    assert 'VITE_API_PROXY_TARGET || "http://127.0.0.1:3001"' in vite
-    assert 'PORT: "3000"' in runner
-    assert 'HOST: "0.0.0.0"' in runner
-    assert '"--port", "3000"' not in runner
+    assert 'VITE_API_PROXY_TARGET || "http://127.0.0.1:8000"' in vite
+    assert '"--port", String(apiPort)' in runner
+    assert '"--host", "0.0.0.0"' in runner
+    assert "prepare-pwa.mjs" in runner
 
 
 def test_heat_sink_map_explains_boundary_cells_and_selection_marker():
@@ -71,8 +71,9 @@ def test_observed_heat_lens_hides_thresholded_corridors():
 
 def test_action_readiness_uses_stable_priority_geography_before_fine_access_cells():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
-    assert "const actionReadinessData = data.actionReadinessGeojson" in component
+    assert "const actionReadinessData = renderActionReadinessGeojson" in component
     assert "Action readiness is its own registered planning surface" in component
+    assert "data.overlayAssets?.actionReadinessUrl" in component
 
 
 def test_action_view_is_exclusive_and_has_distinct_amber_encoding():

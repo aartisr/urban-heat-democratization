@@ -205,7 +205,14 @@ def _public_artifact_path(repo_root: Path, path: Path) -> str:
         return path.name
 
 
-def _static_overlay_assets(repo_root: Path, city_key: str, cooling_path: Path, bottleneck_path: Path, graph_cooling_path: Path | None = None) -> dict[str, str | None]:
+def _static_overlay_assets(
+    repo_root: Path,
+    city_key: str,
+    cooling_path: Path,
+    bottleneck_path: Path,
+    action_readiness_path: Path | None = None,
+    graph_cooling_path: Path | None = None,
+) -> dict[str, str | None]:
     """Return CDN paths for large GeoJSON overlays copied into the web build.
 
     The API keeps a bounded preview for fast metadata loads. The browser then
@@ -224,7 +231,13 @@ def _static_overlay_assets(repo_root: Path, city_key: str, cooling_path: Path, b
     return {
         "coolingAccessUrl": public_url(cooling_path),
         "cheegerUrl": public_url(bottleneck_path),
-        "actionReadinessUrl": f"/city-data/{city_key}/overlays/generated/action_readiness.geojson" if graph_cooling_path and graph_cooling_path.exists() else None,
+        "actionReadinessUrl": (
+            public_url(action_readiness_path)
+            if action_readiness_path and action_readiness_path.exists()
+            else f"/city-data/{city_key}/overlays/generated/action_readiness.geojson"
+            if graph_cooling_path and graph_cooling_path.exists()
+            else None
+        ),
     }
 
 
@@ -980,7 +993,7 @@ def _bundled_map(city_key: str, city_name: str) -> dict[str, Any]:
         "boundaryGeojson": boundary_payload,
         "heatGeojson": display_bottleneck_payload,
         "accessGeojson": display_cooling_payload,
-        "overlayAssets": _static_overlay_assets(repo_root, city_key, cooling_path, bottleneck_path, graph_cooling_path),
+        "overlayAssets": _static_overlay_assets(repo_root, city_key, cooling_path, bottleneck_path, action_readiness_path, graph_cooling_path),
         "actionReadinessGeojson": _bounded_geojson(action_readiness_payload, "street_intervention_signal") if action_readiness_payload else None,
         "thermalSources": thermal_sources,
         "advancedLayers": advanced_layers,
