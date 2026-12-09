@@ -9,9 +9,6 @@ from pathlib import Path
 import tempfile
 from typing import Any
 
-from shapely.geometry import shape
-from shapely.ops import unary_union
-
 from .cities import normalize_city_key, resolve_boundary_path
 from .ecostress_acquisition import file_sha256
 from .independent_sensor_comparison import validate_independent_sensor_comparison
@@ -65,6 +62,11 @@ def _daypart(hour: float) -> str:
 
 
 def _boundary_longitude(repo_root: Path, city_id: str) -> tuple[Path, float]:
+    try:
+        from shapely.geometry import shape
+        from shapely.ops import unary_union
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("Independent sensor review requires the research shapely dependency.") from exc
     boundary = resolve_boundary_path(city_id, repo_root=repo_root)
     if boundary is None:
         raise ValueError("A registered city boundary is required for local-solar-time review.")

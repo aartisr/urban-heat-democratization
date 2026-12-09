@@ -10,10 +10,6 @@ import urllib.request
 from datetime import datetime
 
 from .cities import normalize_city_key, resolve_boundary_path
-from shapely.geometry import shape
-from shapely.ops import unary_union
-
-
 POWER_ENDPOINT = "https://power.larc.nasa.gov/api/temporal/hourly/point"
 PARAMETERS = ("T2M", "ALLSKY_SFC_SW_DWN", "CLOUD_AMT", "PRECTOTCORR")
 
@@ -73,6 +69,11 @@ def capture_power_context(
     repo_root: Path, city_id: str, *, start: str, end: str,
     fetched_at: str, output: Path,
 ) -> dict[str, object]:
+    try:
+        from shapely.geometry import shape
+        from shapely.ops import unary_union
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("NASA POWER context capture requires the research shapely dependency.") from exc
     repo_root = repo_root.resolve()
     key = normalize_city_key(city_id)
     output = (repo_root / output).resolve() if not output.is_absolute() else output.resolve()

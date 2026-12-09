@@ -5,10 +5,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from shapely.geometry import shape
-from shapely.ops import unary_union
-
-
 def _load_feature_collection(path: Path) -> dict[str, object]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict) or payload.get("type") != "FeatureCollection":
@@ -20,6 +16,15 @@ def _load_feature_collection(path: Path) -> dict[str, object]:
 
 
 def validate_candidates(city_id: str, candidate_dir: Path, boundary_path: Path) -> dict[str, object]:
+    try:
+        from shapely.geometry import shape
+        from shapely.ops import unary_union
+    except ModuleNotFoundError as exc:
+        return {
+            "cityId": city_id,
+            "valid": False,
+            "errors": ["Component-wise overlay validation requires the research shapely dependency."],
+        }
     errors: list[str] = []
     metadata_path = candidate_dir / "overlay_candidate_metadata.json"
     try:

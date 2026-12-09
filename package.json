@@ -25,6 +25,7 @@
     "clean": "rm -rf dist web/dist",
     "lint": "cd web && ./node_modules/.bin/tsc -p tsconfig.json --noEmit && cd .. && npm run lint:server",
     "lint:server": "./node_modules/.bin/tsc -p tsconfig.server.json --noEmit",
+    "check:runtime-imports": "python3 scripts/check_runtime_imports.py",
     "validate:vercel": "node scripts/validate_vercel_runtime_assets.mjs",
     "test:server": "node --import tsx --test tests/server-contract.test.mjs"
   },
