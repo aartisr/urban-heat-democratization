@@ -4,7 +4,7 @@
   "status": "approved",
   "truthStatus": "scoped_spectral_review_not_released_evidence",
   "preflight": "data/cities/london/metadata/scoped_spectral_preflight.json",
-  "preflightSha256": "4137851187ba0421116760280e915e27583c1309990cbdb750ef8fafbbac519d",
+  "preflightSha256": "0c6785858efb07310d99a795be990b4086ad326640444686675596de128fe91e",
   "featureCounts": {
     "heatmap": 12888,
     "cooling": 12888,
@@ -26,7 +26,7 @@
     },
     {
       "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/action_readiness_candidate.geojson",
-      "sha256": "a693645f3e00e06cd9a2d363b2c296f53d2be6ec95ad06ffb41705d3b7cc353c"
+      "sha256": "826e247e59520839072fb934081ea19d9908a4cce9578c1dff19c866fe46375a"
     },
     {
       "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/cheeger_candidate.geojson",
@@ -61,21 +61,21 @@
       "decision": "approved",
       "reviewer": "project-owner",
       "reviewedAt": "2026-12-09",
-      "evidence": "Project owner approved the London scoped spectral technical_graph_and_sensitivity gate after scale-aware persistence passed. Release remains component-scoped, not citywide; resolution sensitivity, thermal-versus-derived meanings, and missing coverage remain explicit."
+      "evidence": "Project owner approved the London scoped spectral technical_graph_and_sensitivity gate after the generic Action Readiness derivation was corrected to use normalized thermal need plus cooling-access constraint. Release remains component-scoped and non-citywide."
     },
     {
       "id": "local_spatial_interpretation",
       "decision": "approved",
       "reviewer": "project-owner",
       "reviewedAt": "2026-12-09",
-      "evidence": "Project owner approved the London scoped spectral local_spatial_interpretation gate after scale-aware persistence passed. Release remains component-scoped, not citywide; resolution sensitivity, thermal-versus-derived meanings, and missing coverage remain explicit."
+      "evidence": "Project owner approved the London scoped spectral local_spatial_interpretation gate after the generic Action Readiness derivation was corrected to use normalized thermal need plus cooling-access constraint. Release remains component-scoped and non-citywide."
     },
     {
       "id": "release_scope_and_limitations",
       "decision": "approved",
       "reviewer": "project-owner",
       "reviewedAt": "2026-12-09",
-      "evidence": "Project owner approved the London scoped spectral release_scope_and_limitations gate after scale-aware persistence passed. Release remains component-scoped, not citywide; resolution sensitivity, thermal-versus-derived meanings, and missing coverage remain explicit."
+      "evidence": "Project owner approved the London scoped spectral release_scope_and_limitations gate after the generic Action Readiness derivation was corrected to use normalized thermal need plus cooling-access constraint. Release remains component-scoped and non-citywide."
     }
   ],
   "reviewComplete": true,

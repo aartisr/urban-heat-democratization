@@ -30,7 +30,7 @@
     },
     {
       "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/action_readiness_candidate.geojson",
-      "sha256": "a693645f3e00e06cd9a2d363b2c296f53d2be6ec95ad06ffb41705d3b7cc353c"
+      "sha256": "826e247e59520839072fb934081ea19d9908a4cce9578c1dff19c866fe46375a"
     },
     {
       "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/cheeger_candidate.geojson",

@@ -100,3 +100,13 @@ def test_london_scoped_review_release_is_valid_and_not_citywide():
     )
     assert manifest["reviewOnly"] is True
     assert manifest["contract"]["promotionException"]["citywide"] is False
+
+
+def test_london_action_readiness_values_are_derived_for_valid_cells():
+    payload = json.loads(
+        (ROOT / "data/cities/london/overlays/landsat_2025_componentwise_candidate/action_readiness_candidate.geojson").read_text(encoding="utf-8")
+    )
+    values = [feature["properties"]["street_intervention_signal"] for feature in payload["features"]]
+    assert max(values) > 0
+    assert sum(value != 0 for value in values) > len(values) * 0.9
+    assert all(0 <= value <= 100 for value in values)

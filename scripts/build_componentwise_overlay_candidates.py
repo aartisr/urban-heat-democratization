@@ -184,14 +184,22 @@ def build_candidates(metadata_path: Path, boundary_path: Path, output_dir: Path,
                     output_features["heatmap"].append(heat_feature)
                 if cooling_feature:
                     output_features["cooling"].append(cooling_feature)
+                action_signal = float(np.clip(
+                    0.6 * np.nan_to_num(normalized[row, col], nan=0.0) * 100.0
+                    + 0.4 * (100.0 - access_score),
+                    0.0,
+                    100.0,
+                ))
                 action_feature = _feature(
                     cell_transform,
                     row,
                     col,
                     {
                         "overlayType": "action-readiness-component-candidate",
-                        "street_intervention_signal": props["priority"],
-                        "actionReadinessScore": props["priority"],
+                        "street_intervention_signal": action_signal,
+                        "actionReadinessScore": action_signal,
+                        "temperatureNeedScore": float(np.clip(np.nan_to_num(normalized[row, col], nan=0.0) * 100.0, 0.0, 100.0)),
+                        "coolingAccessConstraint": float(np.clip(100.0 - access_score, 0.0, 100.0)),
                         "componentId": component_id,
                         "spectralComponentId": spectral_id,
                         "truthStatus": "derived_candidate",

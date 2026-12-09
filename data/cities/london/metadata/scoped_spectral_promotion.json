@@ -14,11 +14,11 @@
   "mapManifestSha256": "b30efcdd5dc2b6780d4a7f48a4292e0148b248d81dbb9bb6c84ccc7d057b7d9c",
   "outputsPromoted": true,
   "preflight": "data/cities/london/metadata/scoped_spectral_preflight.json",
-  "preflightSha256": "4137851187ba0421116760280e915e27583c1309990cbdb750ef8fafbbac519d",
+  "preflightSha256": "0c6785858efb07310d99a795be990b4086ad326640444686675596de128fe91e",
   "promotedAt": "2026-12-09",
   "promotedBy": "project-owner",
   "review": "data/cities/london/metadata/scoped_spectral_review.json",
-  "reviewSha256": "4ff7641303164483e210694f913a860100721b562d2f74f7aed705dac522ebb0",
+  "reviewSha256": "91768683369500d2a41e6cfc1f57285c39cd29fe43e50d1312ca2a71f16b10bb",
   "schemaVersion": 1,
   "status": "promoted_review_only",
   "truthStatus": "reviewed_componentwise_candidates_not_citywide"

@@ -161,6 +161,10 @@ they are not being weakened to make London pass.
 3. Promoted the reviewed componentwise layers atomically as a review-only
    surface. They are usable for scoped investigation, not citywide ranking or
    project recommendation.
+4. Corrected the generic Action Readiness builder: signals now use normalized
+   thermal need plus cooling-access constraint, rather than the Cheeger-boundary
+   priority alone. London now has nonzero signals on **12,630 of 12,888** valid
+   cells, with values bounded to 0–100.
 
 ## Step 8 — next sequential slice
 
