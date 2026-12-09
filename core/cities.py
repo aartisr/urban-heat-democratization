@@ -157,10 +157,14 @@ def city_release_stage(city_id: str | None, repo_root: Path | None = None) -> st
     if not isinstance(manifest, dict):
         return "upload_first"
     layers = manifest.get("layers")
+    if isinstance(layers, list):
+        # Legacy manifests remain readable, but only the observed heatmap is
+        # considered an active capability until the manifest is migrated.
+        layers = {"observedHeat": item.get("path") for item in layers if isinstance(item, dict) and item.get("id") == "heatmap"}
+    thermal_only_shape = isinstance(layers, dict) and (not layers or set(layers) <= {"observedHeat"})
     if (
         manifest.get("reviewOnly") is False
-        and isinstance(layers, dict)
-        and not layers
+        and thermal_only_shape
         and isinstance(manifest.get("thermalMetadata"), str)
     ):
         # Lazy import avoids a module cycle: thermal promotion normalization
@@ -169,7 +173,7 @@ def city_release_stage(city_id: str | None, repo_root: Path | None = None) -> st
         from .thermal_promotion import validate_thermal_promotion
 
         if validate_thermal_promotion(root, key).get("promotionEligible") is True:
-            return "thermal_only"
+            return "thermal_only" if not layers else "thermal_only_legacy"
     if manifest.get("reviewOnly") is not True:
         return "upload_first"
     if isinstance(layers, dict) and any(

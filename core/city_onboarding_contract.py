@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 
 from .cities import get_city_profile, normalize_city_key, resolve_boundary_path
+from .city_artifact_contract import load_manifest
 from .city_activation_sla import build_city_activation_sla
 from .city_experience import artifact_path, artifact_specs_for_city, bundled_package_specs, resolve_city_experience
 from .city_package_contract import validate_bundled_package
@@ -134,10 +135,10 @@ def _validate_action_readiness_contract(repo_root: Path, city_key: str) -> tuple
     if not manifest_path.exists():
         return False, "No city map-layer manifest declares an action-readiness surface."
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-        layers = manifest.get("layers", {}) if isinstance(manifest, dict) else {}
-        if not isinstance(layers, dict):
-            return False, "The city map-layer manifest has no valid layers object."
+        manifest, manifest_errors = load_manifest(repo_root, city_key)
+        if manifest is None:
+            return False, "; ".join(manifest_errors)
+        layers = manifest.layers
         explicit = layers.get("actionReadiness")
         if isinstance(explicit, str):
             payload = json.loads((repo_root / explicit).read_text(encoding="utf-8"))

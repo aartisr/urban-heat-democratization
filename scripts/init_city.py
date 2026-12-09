@@ -160,16 +160,23 @@ def init_city(repo_root: Path, city_id: str, city_name: str, region: str) -> dic
     
     # Create map_layers.json (MANDATORY - EMPTY INITIALLY)
     map_layers = {
+        "schemaVersion": 1,
         "cityId": city_id,
         "releaseStage": "research",
         "reviewOnly": False,
         "lastUpdated": datetime.utcnow().isoformat() + "Z",
-        "layers": [],
-        "boundary": {
-            "path": None,
-            "checksum": None,
-            "featureId": "geometry"
-        }
+        "layers": {},
+        "boundary": f"data/cities/{city_id}/boundary/municipal_boundary.geojson",
+        "thermalMetadata": f"data/cities/{city_id}/metadata/thermal_sources.json",
+        "contract": {
+            "analysisScope": "not released",
+            "capabilities": {
+                "boundary": False,
+                "thermal": False,
+                "spectral": False,
+                "actionReadiness": False,
+            },
+        },
     }
     
     map_layers_path = city_root / "metadata" / "map_layers.json"

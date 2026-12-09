@@ -49,6 +49,7 @@ from core.city_experience import (
     city_experience_payload,
     resolve_city_experience,
 )
+from core.city_artifact_contract import load_manifest
 from core.city_maps import city_map_payload
 from core.city_package_contract import validate_bundled_package
 from core.city_onboarding_contract import validate_city_onboarding
@@ -1549,14 +1550,9 @@ def _heat_sink_artifact_version(city_id: str) -> tuple[tuple[str, int, int], ...
         artifact_path(repo_root, bundle.cooling_artifact_id),
         map_manifest_path,
     ]
-    try:
-        map_manifest = json.loads(map_manifest_path.read_text())
-        layers = map_manifest.get("layers", {})
-        graph_access = layers.get("graphCoolingAccess") if isinstance(layers, dict) else None
-        if isinstance(graph_access, str):
-            candidates.append(repo_root / graph_access)
-    except (OSError, json.JSONDecodeError):
-        pass
+    normalized_manifest, _ = load_manifest(repo_root, city_key)
+    if normalized_manifest and normalized_manifest.layers.get("graphCoolingAccess"):
+        candidates.append(repo_root / normalized_manifest.layers["graphCoolingAccess"])
     versions: list[tuple[str, int, int]] = []
     for path in sorted({candidate for candidate in candidates if candidate is not None}, key=str):
         try:
@@ -1629,14 +1625,9 @@ def _compute_heat_sink_analysis_payload(city_id: str, tau: float = 1.2, fiedler_
     # use the manifest-declared graph input so the Python and Node runtimes
     # cannot silently build different graphs from different resolutions.
     map_manifest_path = repo_root / "data" / "cities" / city_key / "metadata" / "map_layers.json"
-    try:
-        map_manifest = json.loads(map_manifest_path.read_text())
-        layers = map_manifest.get("layers", {})
-        graph_access = layers.get("graphCoolingAccess") if isinstance(layers, dict) else None
-        if isinstance(graph_access, str):
-            access_path = repo_root / graph_access
-    except (OSError, json.JSONDecodeError):
-        pass
+    normalized_manifest, _ = load_manifest(repo_root, city_key)
+    if normalized_manifest and normalized_manifest.layers.get("graphCoolingAccess"):
+        access_path = repo_root / normalized_manifest.layers["graphCoolingAccess"]
     if boundary_path is None or bottleneck_path is None or access_path is None:
         return _empty_heat_sink_payload(city_key, profile.name, parameters, f"{profile.name} has a spectral bundle, but one or more artifact files are unavailable.")
 

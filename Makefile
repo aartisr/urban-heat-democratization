@@ -13,7 +13,7 @@ PYTHON_IN_VENV := $(VENV)/bin/python
 PIP_IN_VENV := $(VENV)/bin/pip
 UVICORN_IN_VENV := $(VENV)/bin/uvicorn
 
-.PHONY: help check-python install-python setup web-install api run-api web build performance quality quality-fast check-workflows test test-web test-server test-python validate-packages validate-deploy-assets validate-city-catalog validate-all-city-release-states validate-city-onboarding validate-city-fast-path select-city-jurisdiction validate-city-boundary capture-city-source validate-city-boundary-promotion prepare-city-boundary-review prepare-city-boundary-review-from-receipt build-city-boundary-crosscheck build-city-boundary-review-evidence record-city-boundary-review finalize-city-boundary-promotion promote-city-boundary validate-city-thermal-plan activate-city-thermal-research build-city-thermal-inventory-requests fetch-city-thermal-inventory fetch-city-thermal-weather-context prepare-city-thermal-replication validate-city-thermal-replication compare-city-thermal-replication compare-city-independent-thermal prepare-city-independent-sensor-review validate-city-independent-sensor-review build-city-independent-sensor-review-packet validate-city-independent-sensor-review-packet record-city-independent-sensor-review build-city-scoped-spectral-preflight validate-city-scoped-spectral-preflight validate-city-provenance validate-city-thermal validate-city-thermal-candidate prepare-city-thermal-candidate-review validate-city-thermal-candidate-review validate-city-graph validate-city-package validate-city-component-policy validate-city-overlay-candidates build-city-action-readiness run-city-componentwise-graph build-city-componentwise-overlays build-city-landsat-composite diagnose-city-landsat-coverage scan-city-landsat-windows process-city-landsat-candidate plan-city-ecostress-acquisition validate-city-ecostress-acquisition download-city-ecostress-assets process-city-ecostress-candidate build-city-observed-thermal-union analyze-city-sensor-harmonization check-landsat-scene check-ecostress-access analyze-city-thermal-components assess-city-component-graphs quick-reference live-landsat live-ecostress
+.PHONY: help check-python install-python setup web-install api run-api web build performance quality quality-fast check-workflows test test-web test-server test-python validate-packages validate-deploy-assets validate-city-catalog validate-all-city-release-states validate-city-artifacts validate-city-onboarding validate-city-fast-path select-city-jurisdiction validate-city-boundary capture-city-source validate-city-boundary-promotion prepare-city-boundary-review prepare-city-boundary-review-from-receipt build-city-boundary-crosscheck build-city-boundary-review-evidence record-city-boundary-review finalize-city-boundary-promotion promote-city-boundary validate-city-thermal-plan activate-city-thermal-research build-city-thermal-inventory-requests fetch-city-thermal-inventory fetch-city-thermal-weather-context prepare-city-thermal-replication validate-city-thermal-replication compare-city-thermal-replication compare-city-independent-thermal prepare-city-independent-sensor-review validate-city-independent-sensor-review build-city-independent-sensor-review-packet validate-city-independent-sensor-review-packet record-city-independent-sensor-review build-city-scoped-spectral-preflight validate-city-scoped-spectral-preflight validate-city-provenance validate-city-thermal validate-city-thermal-candidate prepare-city-thermal-candidate-review validate-city-thermal-candidate-review validate-city-graph validate-city-package validate-city-component-policy validate-city-overlay-candidates build-city-action-readiness run-city-componentwise-graph build-city-landsat-composite diagnose-city-landsat-coverage scan-city-landsat-windows process-city-landsat-candidate plan-city-ecostress-acquisition validate-city-ecostress-acquisition download-city-ecostress-assets process-city-ecostress-candidate build-city-observed-thermal-union analyze-city-sensor-harmonization check-landsat-scene check-ecostress-access analyze-city-thermal-components assess-city-component-graphs quick-reference live-landsat live-ecostress
 
 help:
 	@echo "Available targets:"
@@ -121,7 +121,7 @@ build:
 performance: build
 	npm --prefix $(WEB_DIR) run check:performance
 
-quality: test validate-city-catalog validate-all-city-release-states validate-packages validate-deploy-assets validate-city-onboarding check-workflows
+quality: test validate-city-catalog validate-all-city-release-states validate-city-artifacts validate-packages validate-deploy-assets validate-city-onboarding check-workflows
 	python3 scripts/check_repository_hygiene.py
 	npm run lint
 	npm --prefix $(WEB_DIR) run check:contrast
@@ -169,6 +169,10 @@ validate-city-catalog:
 validate-all-city-release-states:
 	@test -x "$(PYTHON_IN_VENV)" || (echo "Virtualenv is missing. Run 'make setup' first."; exit 1)
 	PYTHONPATH=. $(PYTHON_IN_VENV) scripts/validate_all_city_release_states.py
+
+validate-city-artifacts:
+	@test -x "$(PYTHON_IN_VENV)" || (echo "Virtualenv is missing. Run 'make setup' first."; exit 1)
+	PYTHONPATH=. $(PYTHON_IN_VENV) scripts/validate_city_artifact_matrix.py
 
 validate-city-onboarding:
 	@test -x "$(PYTHON_IN_VENV)" || (echo "Virtualenv is missing. Run 'make setup' first."; exit 1)

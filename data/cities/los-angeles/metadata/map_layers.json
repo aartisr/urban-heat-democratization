@@ -4,17 +4,7 @@
   "reviewOnly": false,
   "releaseStatus": "promoted with coverage and component-wise graph limitations; 99.765% observed composite coverage",
   "boundary": "data/cities/los-angeles/boundary/municipal_boundary.geojson",
-  "layers": [
-    {
-      "id": "heatmap",
-      "type": "overlay",
-      "label": "Surface Temperature",
-      "source": "Landsat 8",
-      "path": "overlays/promoted/heatmap.geojson",
-      "checksum": null,
-      "opacity": 0.7
-    }
-  ],
+  "layers": {},
   "thermalMetadata": "data/cities/los-angeles/metadata/thermal_sources.json",
   "contract": {
     "cheegerScore": "cheeger_priority",
@@ -32,5 +22,7 @@
     }
   },
   "releaseStage": "thermal_only",
+  "legacyMigration": "Stale legacy overlay reference removed; thermal evidence remains available through thermal_sources.json.",
+  "compatibilityMode": "legacy_thermal_evidence",
   "lastUpdated": "2026-12-09T02:06:47.748851Z"
 }

@@ -11,6 +11,7 @@ from typing import Any
 import numpy as np
 
 from .advanced_thermal_math import AnalysisLayer, array_fingerprint, moran_lisa, validate_layer
+from .city_artifact_contract import load_manifest
 from .city_experience import artifact_path, resolve_city_experience
 from .cities import get_city_profile, normalize_city_key, resolve_boundary_path, validate_boundary_bounds
 
@@ -1101,14 +1102,10 @@ def _bundled_map_cached(
         return _generic_map(city_key, city_name)
 
     manifest = _load_json(repo_root / "data" / "cities" / city_key / "metadata" / "map_layers.json")
-    review_only = bool(manifest.get("reviewOnly")) if isinstance(manifest, dict) else False
+    normalized_manifest, _ = load_manifest(repo_root, city_key)
+    review_only = normalized_manifest.review_only if normalized_manifest else False
     release_status = str(manifest.get("releaseStatus", "review-only")) if isinstance(manifest, dict) else "review-only"
-    manifest_layers = manifest.get("layers", {}) if isinstance(manifest, dict) else {}
-    # Older manifests used a list of layer descriptors. The shared runtime
-    # contract is now a keyed object; treat the legacy form as absent here and
-    # fall back to the registered experience artifacts.
-    if not isinstance(manifest_layers, dict):
-        manifest_layers = {}
+    manifest_layers = normalized_manifest.layers if normalized_manifest else {}
     manifest_path = lambda key, fallback: (repo_root / str(manifest_layers[key])) if isinstance(manifest_layers.get(key), str) else fallback
     boundary_path = manifest_path("boundary", artifact_path(repo_root, spectral_bundle.boundary_artifact_id)) if isinstance(manifest, dict) else artifact_path(repo_root, spectral_bundle.boundary_artifact_id)
     bottleneck_path = manifest_path("cheeger", artifact_path(repo_root, spectral_bundle.bottleneck_artifact_id)) if isinstance(manifest, dict) else artifact_path(repo_root, spectral_bundle.bottleneck_artifact_id)

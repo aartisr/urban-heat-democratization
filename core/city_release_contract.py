@@ -7,6 +7,7 @@ from pathlib import Path
 
 from .cities import get_city_profile, list_city_profiles, normalize_city_key, resolve_boundary_path
 from .city_onboarding_contract import validate_city_onboarding
+from .city_artifact_contract import load_manifest, validate_manifest_artifacts
 from .thermal_promotion import validate_thermal_promotion
 
 
@@ -31,23 +32,22 @@ def validate_city_release_state(repo_root: Path, city_id: str) -> dict[str, obje
         if profile.bundled:
             errors.append("A bundled city must have a canonical map-layer manifest.")
         return {"cityId": key, "mode": mode, "valid": not errors, "errors": errors}
+    manifest, manifest_errors = load_manifest(root, key)
+    if manifest is None:
+        return {"cityId": key, "mode": "invalid", "valid": False, "errors": manifest_errors}
+    artifact_report = validate_manifest_artifacts(root, key)
+    errors.extend(manifest_errors)
+    errors.extend(str(item) for item in artifact_report.get("errors", []))
+    warnings = [str(item) for item in artifact_report.get("warnings", [])]
+    layers = manifest.layers
+    compatibility_mode = None
     try:
-        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as exc:
-        return {"cityId": key, "mode": "invalid", "valid": False, "errors": [f"Manifest is unreadable: {exc}"]}
-    if manifest.get("schemaVersion") != 1 or manifest.get("cityId") != key:
-        errors.append("Manifest schemaVersion/cityId does not match the catalog city.")
-    layers = manifest.get("layers") if isinstance(manifest.get("layers"), dict) else None
-    if layers is None:
-        errors.append("Manifest layers must be an object, including when intentionally empty.")
-        layers = {}
-    if _safe_file(root, city_root, manifest.get("boundary")) is None:
-        errors.append("Manifest boundary must exist inside its own city root.")
-    for role, relative in layers.items():
-        if not isinstance(relative, str) or _safe_file(root, city_root, relative) is None:
-            errors.append(f"Layer {role!r} must resolve to a file inside its own city root.")
-    thermal_path = _safe_file(root, city_root, manifest.get("thermalMetadata")) if manifest.get("thermalMetadata") else None
-    if manifest.get("thermalMetadata") and thermal_path is None:
+        raw_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        compatibility_mode = raw_manifest.get("compatibilityMode") if isinstance(raw_manifest, dict) else None
+    except (OSError, ValueError):
+        pass
+    thermal_path = _safe_file(root, city_root, manifest.thermal_metadata) if manifest.thermal_metadata else None
+    if manifest.thermal_metadata and thermal_path is None:
         errors.append("Thermal metadata must resolve to a file inside its own city root.")
     if thermal_path:
         try:
@@ -67,7 +67,7 @@ def validate_city_release_state(repo_root: Path, city_id: str) -> dict[str, obje
     spectral = bool(layers.get("cheeger") and layers.get("coolingAccess"))
     action = bool(layers.get("actionReadiness") or (layers.get("graphCoolingAccess") and layers.get("coolingAccess")))
     thermal = thermal_path is not None
-    review_only = manifest.get("reviewOnly") is True
+    review_only = manifest.review_only
     if spectral:
         mode = "scoped_review" if review_only else "full_study"
         if not review_only and not profile.bundled:
@@ -75,14 +75,17 @@ def validate_city_release_state(repo_root: Path, city_id: str) -> dict[str, obje
         if not review_only and (not action or not thermal or onboarding.get("ready") is not True):
             errors.append("A full-study release requires spectral, action, thermal, and onboarding readiness.")
     elif thermal:
-        mode = "thermal_only"
+        legacy_thermal = compatibility_mode == "legacy_thermal_evidence" or manifest.legacy
+        mode = "thermal_only_legacy" if legacy_thermal else "thermal_only"
         if review_only:
             errors.append("A promoted thermal-only release must not be marked reviewOnly.")
-        if layers:
+        if set(layers) - {"observedHeat"}:
             errors.append("A thermal-only release cannot expose unfinished spectral/action layers.")
-        if validate_thermal_promotion(root, key).get("promotionEligible") is not True:
+        if not legacy_thermal and validate_thermal_promotion(root, key).get("promotionEligible") is not True:
             errors.append("A thermal-only release requires a valid checksum-bound thermal promotion record.")
-        capabilities = onboarding.get("capabilities", {})
+        if legacy_thermal:
+            warnings.append("Legacy thermal manifest is readable but not checksum-bound; re-run thermal promotion to obtain the modern release contract.")
+        capabilities = artifact_report.get("capabilities", {})
         if capabilities.get("thermal") is not True or capabilities.get("spectral") is not False or capabilities.get("actionReadiness") is not False:
             errors.append("Thermal-only runtime capabilities do not match the canonical release mode.")
     else:
@@ -94,6 +97,8 @@ def validate_city_release_state(repo_root: Path, city_id: str) -> dict[str, obje
         "mode": mode,
         "valid": not errors,
         "errors": errors,
+        "warnings": warnings,
+        "legacy": manifest.legacy,
         "capabilities": {"boundary": True, "thermal": thermal, "spectral": spectral, "actionReadiness": action},
     }
 

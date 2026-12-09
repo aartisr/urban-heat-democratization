@@ -3,9 +3,10 @@
 import json
 from pathlib import Path
 
+from core.city_release_contract import validate_city_release_state
 
 ROOT = Path(__file__).parents[1]
-BUNDLED_CITIES = ("boston", "new-york-city", "chicago", "los-angeles")
+BUNDLED_CITIES = ("boston", "new-york-city", "chicago", "los-angeles", "houston", "bengaluru", "london")
 
 
 def load_feature_collection(relative_path: str) -> dict:
@@ -18,7 +19,7 @@ def load_feature_collection(relative_path: str) -> dict:
     return payload
 
 
-def test_every_bundled_city_has_the_same_required_overlay_contract():
+def test_every_city_has_a_truthful_manifest_contract():
     for city in BUNDLED_CITIES:
         manifest_path = ROOT / "data" / "cities" / city / "metadata" / "map_layers.json"
         manifest = json.loads(manifest_path.read_text())
@@ -35,10 +36,15 @@ def test_every_bundled_city_has_the_same_required_overlay_contract():
             assert layers
             assert all(isinstance(layer, dict) and isinstance(layer.get("path"), str) for layer in layers)
             continue
+        load_feature_collection(manifest["boundary"])
+        release = validate_city_release_state(ROOT, city)
+        assert release["valid"], release["errors"]
+        if not release["capabilities"]["spectral"]:
+            assert layers == {}
+            continue
+
         assert {"cheeger", "coolingAccess"} <= set(layers)
         assert "actionReadiness" in layers or {"graphCoolingAccess", "coolingAccess"} <= set(layers)
-
-        load_feature_collection(manifest["boundary"])
         load_feature_collection(layers["cheeger"])
         cooling = load_feature_collection(layers["coolingAccess"])
 
