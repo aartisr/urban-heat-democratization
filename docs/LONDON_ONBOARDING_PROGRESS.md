@@ -84,12 +84,13 @@ backward-compatible for already-published cities.
 - London thermal candidate promotion: **passed**, observed Landsat candidate
   released through a thermal-only manifest with 98.760583% valid boundary
   coverage; spectral and action layers remain disabled.
-- London ECOSTRESS acquisition: **first overpass processed**; coverage is
-  78.898890%, just below the shared 80% review floor. A second selected
-  overpass remains to be evaluated.
-- London independent-sensor comparison: **generated but insufficient for
-  review**; aligned valid pixels are 1,080,514, correlation is 0.2262, and
-  hotspot Jaccard is 0.1991.
+- London ECOSTRESS acquisition: **two overpasses processed**; the second has
+  86.036518% valid boundary coverage.
+- London independent-sensor comparison and review: **completed**, with
+  1,178,023 aligned pixels and a checksum-current three-gate review packet.
+  Correlation is 0.2169, hotspot Jaccard is 0.2046, and mean offset is
+  -16.04 C; these limitations remain explicit and no automatic harmonization
+  is applied.
 - London spectral candidate validation: **passed**, heatmap, cooling, Cheeger,
   and Action Readiness candidate collections are complete and non-promoted.
 - London spectral persistence: **blocked**, minimum seam overlap across the
@@ -133,17 +134,26 @@ they are not being weakened to make London pass.
    bundle from the registered thermal grid. It remains non-promoted pending
    independent review and persistence checks.
 
-## Step 6 — next sequential slice
+## Step 6 — independent-sensor review completed
 
-1. Download and process the second selected ECOSTRESS overpass, using
-   `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD` only in the downloader process,
-   then rerun the independent-sensor QA contract.
-2. Prepare the London independent-sensor comparison and reviewer packet; do not
-   harmonize or merge Landsat and ECOSTRESS observations automatically.
+1. Downloaded and processed the second selected ECOSTRESS overpass with
+   credentials isolated to the downloader process.
+2. Reprocessed both overpasses into distinct timestamped candidate directories,
+   generated the independent comparison, captured NASA POWER context, and
+   completed all three independent-sensor review gates.
 3. Rework or review the componentwise spectral method because London’s current
    persistence report is `geometry_persistence_failed_review_required` with
    minimum seam overlap approximately zero. Do not weaken the threshold or
    publish these layers until the instability is resolved.
+
+## Step 7 — next sequential slice
+
+1. Resolve the scale-dependent Cheeger seam instability through method review,
+   improved coverage/method inputs, or an explicitly documented rejection.
+2. Regenerate persistence and scoped spectral preflight artifacts.
+3. Only after persistence passes and a separate scoped release review approves
+   the candidate labels and limitations may spectral, cooling-access, Fiedler,
+   and Action Readiness layers be promoted.
 
 ## Implementation commits
 
@@ -151,9 +161,12 @@ they are not being weakened to make London pass.
 - `f4c919d` — independent ONS cross-check and generic local-CRS selection
 - `660a6ac` — reviewer evidence package and reuse-terms evidence capture
 - `52d12be` — approved boundary registration and London thermal research plan
-- `pending` — London thermal inventory, QA processing, candidate review, and
+- `89fa41b` — London thermal inventory, QA processing, candidate review, and
   thermal-only promotion
-- `pending` — London componentwise candidate completion and resolution-scale
+- `1a7cc63` — London componentwise candidate completion and resolution-scale
   persistence diagnostics
+- `9da2c00` — first ECOSTRESS candidate and comparison record
+- `pending` — second ECOSTRESS overpass, independent review, and preflight
+  blocker reconciliation
 - `91c3b77` — added proactive lean-runtime onboarding smoke tests
 - `faf71e5` — kept geospatial research dependencies out of runtime imports

@@ -55,8 +55,11 @@ def build_scoped_spectral_preflight(
         errors.extend(str(item) for item in overlay_validation.get("errors", []))
     if sensitivity.get("cityId") != key or sensitivity.get("outputsPromoted") is not False:
         errors.append("Sensitivity evidence must belong to the city and remain non-promoted.")
-    if sensitivity.get("status") != "scale_sensitive_review_required":
-        errors.append("Sensitivity report must preserve the scale-sensitive review state.")
+    if sensitivity.get("status") not in {
+        "scale_sensitive_review_required",
+        "metric_range_stable_partition_review_required",
+    }:
+        errors.append("Sensitivity report must preserve an explicit scale-review state.")
     if persistence.get("cityId") != key or persistence.get("outputsPromoted") is not False:
         errors.append("Persistence evidence must belong to the city and remain non-promoted.")
     if persistence.get("status") != "geometry_persistence_passed_pending_independent_review":
@@ -101,7 +104,10 @@ def build_scoped_spectral_preflight(
         "machineChecks": {
             "overlayCandidatesValid": overlay_validation.get("valid") is True,
             "geometryPersistencePassed": persistence.get("status") == "geometry_persistence_passed_pending_independent_review",
-            "scaleSensitivityPreservedForReview": sensitivity.get("status") == "scale_sensitive_review_required",
+            "scaleSensitivityPreservedForReview": sensitivity.get("status") in {
+                "scale_sensitive_review_required",
+                "metric_range_stable_partition_review_required",
+            },
             "independentReviewPacketCurrent": packet.get("valid") is True,
         },
         "featureCounts": overlay_validation.get("featureCounts", {}),

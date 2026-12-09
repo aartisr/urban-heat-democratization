@@ -1,0 +1,144 @@
+{
+  "cityId": "london",
+  "source": "NASA ECOSTRESS ECO_L2T_LSTE.002",
+  "sensor": "ECOSTRESS",
+  "capturedAt": "2025-06-15T08:14:14.680Z",
+  "downloadManifest": "data/cities/london/thermal/ecostress-20250615-081414/download_manifest.json",
+  "downloadManifestSha256": "30b25265702f694a9d0feb746b392341bbf887e13ea572573891c956b7f43f64",
+  "crs": "EPSG:4326",
+  "transform_wgs84": [
+    0.0008365306530533988,
+    0.0,
+    -1.5912717690152247,
+    0.0,
+    -0.0008365306530533988,
+    52.426458092622475,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "bounds_wgs84": [
+    -1.5912717690152247,
+    50.368592686111114,
+    1.9263396270743174,
+    52.426458092622475
+  ],
+  "shape": [
+    2460,
+    4205
+  ],
+  "validPixelCount": 253880,
+  "totalPixelCount": 10344300,
+  "studyAreaPixelCount": 295084,
+  "coverageFraction": 0.8603651841509536,
+  "units": "degrees Celsius",
+  "conversion": "LST Kelvin - 273.15",
+  "sourceReports": [
+    {
+      "granuleId": "ECOv002_L2T_LSTE_39357_004_30UXB_20250615T081414_0713_01",
+      "validPixelCount": 1482802,
+      "totalPixelCount": 2458624,
+      "validFraction": 0.6031023857246981,
+      "crs": "EPSG:32630",
+      "bounds": [
+        600000.0,
+        5590240.0,
+        709760.0,
+        5700000.0
+      ],
+      "qcRule": "(QC & 3) == 0",
+      "cloudRule": "cloud == 0",
+      "waterRule": "water == 0"
+    },
+    {
+      "granuleId": "ECOv002_L2T_LSTE_39357_004_30UXC_20250615T081414_0713_01",
+      "validPixelCount": 1710751,
+      "totalPixelCount": 2458624,
+      "validFraction": 0.6958164404154519,
+      "crs": "EPSG:32630",
+      "bounds": [
+        600000.0,
+        5690260.0,
+        709760.0,
+        5800020.0
+      ],
+      "qcRule": "(QC & 3) == 0",
+      "cloudRule": "cloud == 0",
+      "waterRule": "water == 0"
+    },
+    {
+      "granuleId": "ECOv002_L2T_LSTE_39357_004_30UYB_20250615T081414_0713_01",
+      "validPixelCount": 1069838,
+      "totalPixelCount": 2458624,
+      "validFraction": 0.4351368895772595,
+      "crs": "EPSG:32630",
+      "bounds": [
+        699960.0,
+        5590240.0,
+        809720.0,
+        5700000.0
+      ],
+      "qcRule": "(QC & 3) == 0",
+      "cloudRule": "cloud == 0",
+      "waterRule": "water == 0"
+    },
+    {
+      "granuleId": "ECOv002_L2T_LSTE_39357_004_30UYC_20250615T081414_0713_01",
+      "validPixelCount": 1682056,
+      "totalPixelCount": 2458624,
+      "validFraction": 0.6841452780091628,
+      "crs": "EPSG:32630",
+      "bounds": [
+        699960.0,
+        5690260.0,
+        809720.0,
+        5800020.0
+      ],
+      "qcRule": "(QC & 3) == 0",
+      "cloudRule": "cloud == 0",
+      "waterRule": "water == 0"
+    },
+    {
+      "granuleId": "ECOv002_L2T_LSTE_39357_004_31UCS_20250615T081414_0713_01",
+      "validPixelCount": 931961,
+      "totalPixelCount": 2458624,
+      "validFraction": 0.3790579608756768,
+      "crs": "EPSG:32631",
+      "bounds": [
+        300000.0,
+        5590240.0,
+        409760.0,
+        5700000.0
+      ],
+      "qcRule": "(QC & 3) == 0",
+      "cloudRule": "cloud == 0",
+      "waterRule": "water == 0"
+    },
+    {
+      "granuleId": "ECOv002_L2T_LSTE_39357_004_31UCT_20250615T081414_0713_01",
+      "validPixelCount": 1473543,
+      "totalPixelCount": 2458624,
+      "validFraction": 0.5993364581164098,
+      "crs": "EPSG:32631",
+      "bounds": [
+        300000.0,
+        5690260.0,
+        409760.0,
+        5800020.0
+      ],
+      "qcRule": "(QC & 3) == 0",
+      "cloudRule": "cloud == 0",
+      "waterRule": "water == 0"
+    }
+  ],
+  "arrayPath": "data/cities/london/thermal/candidates/ecostress-20250615-081414/ecostress_london_candidate_lst_celsius.npy",
+  "validMaskPath": "data/cities/london/thermal/candidates/ecostress-20250615-081414/ecostress_london_candidate_valid_mask.npy",
+  "truthStatus": "observed_candidate",
+  "outputsPromoted": false,
+  "limitations": [
+    "Instantaneous ECOSTRESS land-surface temperature, not air temperature or personal exposure.",
+    "Candidate contains exactly one selected overpass and uses strict QC/cloud/water masking.",
+    "Coverage fraction is computed within the london boundary, not across the full tile mosaic.",
+    "Not yet harmonized with Landsat or registered as a production london source."
+  ]
+}

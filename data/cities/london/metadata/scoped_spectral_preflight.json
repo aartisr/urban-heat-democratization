@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 1,
+  "cityId": "london",
+  "status": "invalid",
+  "truthStatus": "scoped_spectral_preflight_not_released_evidence",
+  "machineChecks": {
+    "overlayCandidatesValid": true,
+    "geometryPersistencePassed": false,
+    "scaleSensitivityPreservedForReview": true,
+    "independentReviewPacketCurrent": true
+  },
+  "featureCounts": {
+    "heatmap": 12888,
+    "cooling": 12888,
+    "cheeger": 363,
+    "action": 12888
+  },
+  "artifacts": [
+    {
+      "path": "data/cities/london/boundary/municipal_boundary.geojson",
+      "sha256": "89ef42c3edd205452b25f21d979f5aa4ba1d5d56e5243ab23cd4f4c7ba61d411"
+    },
+    {
+      "path": "data/cities/london/metadata/componentwise_graph_sensitivity.json",
+      "sha256": "574c0248d5dbf5ee7f6c5702ca912945d9a4a14a25508300d9b56e5b658cef34"
+    },
+    {
+      "path": "data/cities/london/metadata/componentwise_partition_persistence.json",
+      "sha256": "680c3ec3852bf457ec65a52cc62f7f652edfd1ee27e5f379a0987f38bab87f13"
+    },
+    {
+      "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/action_readiness_candidate.geojson",
+      "sha256": "a693645f3e00e06cd9a2d363b2c296f53d2be6ec95ad06ffb41705d3b7cc353c"
+    },
+    {
+      "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/cheeger_candidate.geojson",
+      "sha256": "f02c299229b244909c0c93814d23a3b99d73c5182081b7d2b15deccb10a76dae"
+    },
+    {
+      "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/cooling_candidate.geojson",
+      "sha256": "2de15aae6bfddd5f38e11e78a5816e76baceffea3a7b276f6c226ed8ad411782"
+    },
+    {
+      "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/fiedler_partition_candidate.geojson",
+      "sha256": "1b2f80b84b926a2e15a3c82f8a1e2f028983af040f97f7a12fce0f390b080531"
+    },
+    {
+      "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/heatmap_candidate.geojson",
+      "sha256": "c6ccb898216e8d12faba884018fb3c5b3f3d7238a183b4ea23bc5358674b0f99"
+    },
+    {
+      "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/overlay_candidate_metadata.json",
+      "sha256": "5f570fbd1c2182d7a5142c478f80bfe9e7e0f7ec33519bd2954819435eb458e3"
+    }
+  ],
+  "blockers": [
+    {
+      "id": "scale_sensitivity_interpretation",
+      "detail": "A technical reviewer must accept or reject the observed resolution sensitivity without converting component metrics into citywide claims."
+    },
+    {
+      "id": "scoped_spectral_release_review",
+      "detail": "A separate explicit review must approve the candidate layer scope, labels, limitations, and rollback boundary before publication."
+    }
+  ],
+  "errors": [
+    "Geometry persistence has not passed its non-promoting contract."
+  ],
+  "outputsPromoted": false,
+  "releaseEligible": false,
+  "nextStep": "Resolve blockers in order, then create a separate scoped spectral release review; never edit the active map manifest from this preflight."
+}

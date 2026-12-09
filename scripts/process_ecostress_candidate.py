@@ -105,6 +105,13 @@ def process(
     array_path = output_dir / f"{stem}_lst_celsius.npy"
     mask_path = output_dir / f"{stem}_valid_mask.npy"
     metadata_path = output_dir / f"{stem}_metadata.json"
+    existing = [path for path in (array_path, mask_path, metadata_path) if path.exists()]
+    if existing:
+        raise FileExistsError(
+            "Refusing to overwrite ECOSTRESS candidate artifacts: "
+            + ", ".join(str(path) for path in existing)
+            + ". Use a distinct timestamped output directory."
+        )
     np.save(array_path, result)
     np.save(mask_path, np.isfinite(result))
     study_area_pixels = int(boundary_mask.sum())

@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "cityId": "london",
+  "status": "review_packet_ready",
+  "truthStatus": "review_aid_not_released_evidence",
+  "reviewDossier": "data/cities/london/metadata/independent_sensor_review.json",
+  "reviewDossierSha256": "8b3fad90d41e32fdc7ded8f66a5bee8eaca838ff973d2fa59c28199bd835d2f0",
+  "dossierStatus": "approved",
+  "comparisonReport": "data/cities/london/metadata/independent_sensor_comparison.json",
+  "boundary": "data/cities/london/boundary/municipal_boundary.geojson",
+  "weatherContextReceipt": "data/cities/london/thermal/provider_responses/nasa-power-20250615-20250811_receipt.json",
+  "automatedFindings": [
+    {
+      "independentCapturedAt": "2025-06-15T08:14:14.680Z",
+      "nearestReferenceCapturedAt": "2025-08-11T10:52:26.177850Z",
+      "absoluteTimeDifferenceHours": 1370.637,
+      "boundaryCentroidLongitude": -0.109381,
+      "independentLocalSolarHour": 8.23,
+      "independentDaypart": "late_morning",
+      "referenceLocalSolarHour": 10.867,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 2.637,
+      "boundaryCoverageFraction": 0.8603651841509536,
+      "sourceTileValidFractionMin": 0.3790579608756768,
+      "sourceTileValidFractionMax": 0.6958164404154519,
+      "alignedValidPixelCount": 1178023,
+      "spatialCorrelation": 0.21688966890254882,
+      "hotspotJaccard": 0.2045668652075233,
+      "rawMeanOffsetC": -16.044484384845237,
+      "independentWeatherContext": {
+        "T2M": 18.19,
+        "ALLSKY_SFC_SW_DWN": 485.12,
+        "CLOUD_AMT": 56.51,
+        "PRECTOTCORR": 0.01
+      },
+      "referenceWeatherContext": {
+        "T2M": 26.15,
+        "ALLSKY_SFC_SW_DWN": 677.2,
+        "CLOUD_AMT": 36.68,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    }
+  ],
+  "reviewGates": [
+    {
+      "id": "technical_sensor_and_qa",
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-09",
+      "evidence": "Project owner approved the London independent-sensor technical_sensor_and_qa gate. The second ECOSTRESS overpass has 86.036518% valid boundary coverage and 1,178,023 aligned pixels; sensor timing, lower spatial agreement, and the -16.04 C mean offset remain explicit limitations. No automatic harmonization or citywide claim is authorized.",
+      "guidance": "Confirm product identity, QA masks, boundary coverage, spatial alignment, and that reported disagreement remains visible."
+    },
+    {
+      "id": "local_climate_interpretation",
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-09",
+      "evidence": "Project owner approved the London independent-sensor local_climate_interpretation gate. The second ECOSTRESS overpass has 86.036518% valid boundary coverage and 1,178,023 aligned pixels; sensor timing, lower spatial agreement, and the -16.04 C mean offset remain explicit limitations. No automatic harmonization or citywide claim is authorized.",
+      "guidance": "Assess acquisition time, radiation and weather context, seasonality, sensor response, and locally meaningful omissions."
+    },
+    {
+      "id": "release_scope_and_limitations",
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-09",
+      "evidence": "Project owner approved the London independent-sensor release_scope_and_limitations gate. The second ECOSTRESS overpass has 86.036518% valid boundary coverage and 1,178,023 aligned pixels; sensor timing, lower spatial agreement, and the -16.04 C mean offset remain explicit limitations. No automatic harmonization or citywide claim is authorized.",
+      "guidance": "Approve or reject the exact public claims, scope, labels, and limitations; do not infer automatic fusion, correction, or promotion."
+    }
+  ],
+  "limitations": [
+    "Acquisitions differ in date, local time, sensor response, and spatial resolution.",
+    "Temperature offsets are reported but never applied as automatic corrections.",
+    "Hotspots are relative within each aligned acquisition, not fixed hazard thresholds.",
+    "This report requires technical and local/domain review and cannot release spectral, priority, action, or scenario layers.",
+    "Local solar time is longitude-derived context, not a substitute for weather or field observations.",
+    "Automated agreement markers organize review; they are not scientific acceptance thresholds."
+  ],
+  "outputsPromoted": false,
+  "nextStep": "Assign accountable reviewers and record each final decision against the checksum-current dossier.",
+  "markdown": "data/cities/london/metadata/independent_sensor_review_packet.md",
+  "markdownSha256": "3287beb112691bd0fcfcedb0a8aaeb84370f9b6b965fd0fe363a16e3bf6f1179"
+}

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "cityId": "london",
+  "provider": "NASA POWER",
+  "sourceUrl": "https://power.larc.nasa.gov/api/temporal/hourly/point?parameters=T2M%2CALLSKY_SFC_SW_DWN%2CCLOUD_AMT%2CPRECTOTCORR&community=RE&longitude=-0.109381&latitude=51.500524&start=20250615&end=20250811&format=JSON&time-standard=UTC",
+  "fetchedAt": "2026-12-09",
+  "startDate": "20250615",
+  "endDate": "20250811",
+  "boundary": "data/cities/london/boundary/municipal_boundary.geojson",
+  "boundarySha256": "89ef42c3edd205452b25f21d979f5aa4ba1d5d56e5243ab23cd4f4c7ba61d411",
+  "response": "data/cities/london/thermal/provider_responses/nasa-power-20250615-20250811.json",
+  "responseSha256": "dbbe7b2a9892aafb64b646c336a48c47e01274410b1841d7ade4a459bd0be2c0",
+  "parameters": [
+    "T2M",
+    "ALLSKY_SFC_SW_DWN",
+    "CLOUD_AMT",
+    "PRECTOTCORR"
+  ],
+  "timeStandard": "UTC",
+  "truthStatus": "modeled_hourly_context_not_surface_temperature_validation",
+  "outputsPromoted": false
+}
