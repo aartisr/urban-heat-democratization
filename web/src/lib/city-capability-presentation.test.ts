@@ -90,6 +90,17 @@ describe("city capability presentation contract", () => {
     expect(result.state).toBe("released");
   });
 
+  it("does not blank released evidence when onboarding is temporarily unavailable", () => {
+    const result = deriveCityCapabilityPresentation({
+      cityName: "Chicago",
+      profile: { ...profile("Chicago", true), bundled: true, status: "Ready" },
+    });
+    expect(result.hasBoundary).toBe(true);
+    expect(result.hasReleasedEvidence).toBe(true);
+    expect(result.canOpenAtlas).toBe(true);
+    expect(result.canPlanScenarios).toBe(false);
+  });
+
   it("shows promoted thermal evidence without unlocking priority claims or scenarios", () => {
     const result = deriveCityCapabilityPresentation({
       cityName: "Bengaluru",

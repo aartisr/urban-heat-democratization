@@ -41,10 +41,11 @@ export function deriveCityCapabilityPresentation(input: Input): CityCapabilityPr
   const { cityName, profile, onboarding, experience, spectral, scenarios, runs } = input;
   const capabilities = onboarding?.capabilities;
   const hasBoundary = Boolean(profile?.bundled || capabilities?.boundary || profile?.boundaryAvailable);
+  // A bundled catalog entry is itself a release contract. A transient or
+  // stale onboarding response must not downgrade every released city card;
+  // its individual capabilities still gate planning below.
   const hasReleasedEvidence = Boolean(
-    onboarding
-      ? capabilities?.spectral || capabilities?.thermal
-      : Boolean(profile?.bundled || experience?.bundled && spectral),
+    profile?.bundled || capabilities?.spectral || capabilities?.thermal || (!onboarding && experience?.bundled && spectral),
   );
   const scopedReview = hasReleasedEvidence && onboarding?.evidenceScope === "coverage_constrained_review";
   const hasCandidate = !hasReleasedEvidence && Boolean(onboarding?.candidateEvidence.length);
