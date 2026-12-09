@@ -2,7 +2,10 @@
   "schemaVersion": 1,
   "cityId": "boston",
   "boundary": "data/cities/boston/boundary/municipal_boundary.geojson",
-  "layers": {},
+  "layers": {
+    "cheeger": "data/cities/boston/overlays/cheeger_bottleneck.geojson",
+    "coolingAccess": "data/cities/boston/overlays/cooling_access.geojson"
+  },
   "thermalMetadata": "data/cities/boston/metadata/thermal_sources.json",
   "contract": {
     "cheegerScore": "cheeger_priority",

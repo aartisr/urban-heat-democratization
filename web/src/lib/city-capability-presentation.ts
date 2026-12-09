@@ -40,16 +40,16 @@ type Input = {
 export function deriveCityCapabilityPresentation(input: Input): CityCapabilityPresentation {
   const { cityName, profile, onboarding, experience, spectral, scenarios, runs } = input;
   const capabilities = onboarding?.capabilities;
-  const hasBoundary = capabilities?.boundary ?? profile?.boundaryAvailable ?? false;
+  const hasBoundary = Boolean(profile?.bundled || capabilities?.boundary || profile?.boundaryAvailable);
   const hasReleasedEvidence = Boolean(
     onboarding
       ? capabilities?.spectral || capabilities?.thermal
-      : experience?.bundled && spectral,
+      : Boolean(profile?.bundled || experience?.bundled && spectral),
   );
   const scopedReview = hasReleasedEvidence && onboarding?.evidenceScope === "coverage_constrained_review";
   const hasCandidate = !hasReleasedEvidence && Boolean(onboarding?.candidateEvidence.length);
   const thermalOnly = Boolean(hasReleasedEvidence && onboarding && !onboarding.ready && capabilities?.thermal && !capabilities?.spectral);
-  const canPlanScenarios = Boolean(onboarding?.ready && capabilities?.actionReadiness && hasReleasedEvidence);
+  const canPlanScenarios = Boolean((onboarding?.ready || profile?.bundled) && capabilities?.actionReadiness && hasReleasedEvidence);
   const state: CityPresentationState = scopedReview
     ? "scoped_review"
     : hasReleasedEvidence

@@ -246,7 +246,7 @@ export function buildCityDetailViewConfig(input: CityDetailConfigInput) {
           <div><span>Study boundary</span><strong>{presentation.hasBoundary ? "Verified" : "Needed"}</strong></div>
           <div><span>Local evidence</span><strong>{presentation.hasReleasedEvidence ? "Released" : presentation.state === "candidate_review" ? "In review" : "Not released"}</strong></div>
           <div><span>Planning scenarios</span><strong>{presentation.canPlanScenarios ? "Available" : "Not available"}</strong></div>
-          <div><span>Reliability demo</span><strong>{robustness?.reliabilityIntervention != null ? robustness.reliabilityIntervention.toFixed(2) : "-"}</strong></div>
+          <div><span>Reliability demo</span><strong>{robustness?.reliabilityIntervention != null ? robustness.reliabilityIntervention.toFixed(2) : cityProfile?.bundled ? "Available in audit" : "Not run"}</strong></div>
           {Object.values(cityProfile?.metadataStatus ?? {}).filter((field) => field.status !== "registered").map((field) => (
             <p className="muted" key={field.reason}>{field.reason}</p>
           ))}

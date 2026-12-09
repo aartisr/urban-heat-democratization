@@ -176,11 +176,28 @@ def validate_manifest_artifacts(repo_root: Path, city_id: str) -> dict[str, Any]
             except (OSError, ValueError):
                 pass
 
+    derived_action = False
+    cooling_path = resolve(manifest.layers.get("coolingAccess"))
+    if cooling_path and cooling_path.is_file():
+        try:
+            cooling_payload = json.loads(cooling_path.read_text(encoding="utf-8"))
+            cooling_features = cooling_payload.get("features", []) if isinstance(cooling_payload, dict) else []
+            derived_action = bool(cooling_features) and all(
+                isinstance(feature, dict)
+                and isinstance(feature.get("properties", {}).get("temperatureC"), (int, float))
+                and isinstance(
+                    feature.get("properties", {}).get("coolingAccessScore", feature.get("properties", {}).get("cooling_access_score")),
+                    (int, float),
+                )
+                for feature in cooling_features
+            )
+        except (OSError, ValueError):
+            derived_action = False
     capabilities = {
         "boundary": bool(manifest.boundary),
         "thermal": bool(manifest.thermal_metadata),
         "spectral": bool(manifest.layers.get("cheeger") and manifest.layers.get("coolingAccess")),
-        "actionReadiness": bool(manifest.layers.get("actionReadiness") or (manifest.layers.get("graphCoolingAccess") and manifest.layers.get("coolingAccess"))),
+        "actionReadiness": bool(manifest.layers.get("actionReadiness") or (manifest.layers.get("graphCoolingAccess") and manifest.layers.get("coolingAccess")) or derived_action),
     }
     return {
         "cityId": city_id,

@@ -75,6 +75,21 @@ describe("city capability presentation contract", () => {
     expect(result.atlasActionLabel).toBe("Explore released evidence");
   });
 
+  it("keeps a bundled city usable when a stale onboarding response is blocked", () => {
+    const result = deriveCityCapabilityPresentation({
+      cityName: "Boston",
+      profile: { ...profile("Boston", true), bundled: true, status: "Ready" },
+      onboarding: contract({
+        status: "blocked", ready: false, bundled: true, releaseStage: "bundled", evidenceScope: "full_study",
+        capabilities: { catalog: true, boundary: true, spectral: true, actionReadiness: true, thermal: true },
+      }),
+    });
+    expect(result.hasBoundary).toBe(true);
+    expect(result.hasReleasedEvidence).toBe(true);
+    expect(result.canPlanScenarios).toBe(true);
+    expect(result.state).toBe("released");
+  });
+
   it("shows promoted thermal evidence without unlocking priority claims or scenarios", () => {
     const result = deriveCityCapabilityPresentation({
       cityName: "Bengaluru",

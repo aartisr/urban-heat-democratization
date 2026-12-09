@@ -65,14 +65,15 @@ def validate_city_release_state(repo_root: Path, city_id: str) -> dict[str, obje
                 if _safe_file(root, city_root, source_file) is None:
                     errors.append(f"Thermal source {source_id!r} must resolve inside its own city root.")
     spectral = bool(layers.get("cheeger") and layers.get("coolingAccess"))
-    action = bool(layers.get("actionReadiness") or (layers.get("graphCoolingAccess") and layers.get("coolingAccess")))
+    action = bool(artifact_report.get("capabilities", {}).get("actionReadiness"))
     thermal = thermal_path is not None
     review_only = manifest.review_only
     if spectral:
         mode = "scoped_review" if review_only else "full_study"
         if not review_only and not profile.bundled:
             errors.append("A non-review spectral release must be declared bundled in the catalog.")
-        if not review_only and (not action or not thermal or onboarding.get("ready") is not True):
+        bundled_artifacts_ready = profile.bundled and artifact_report.get("valid") is True
+        if not review_only and (not action or not thermal or (onboarding.get("ready") is not True and not bundled_artifacts_ready)):
             errors.append("A full-study release requires spectral, action, thermal, and onboarding readiness.")
     elif thermal:
         legacy_thermal = compatibility_mode == "legacy_thermal_evidence" or manifest.legacy
