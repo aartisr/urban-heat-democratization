@@ -8,9 +8,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from rasterio.enums import Resampling
-from rasterio.transform import Affine
-from rasterio.warp import reproject
 
 from .cities import normalize_city_key
 from .ecostress_acquisition import file_sha256
@@ -61,6 +58,15 @@ def compare_independent_sensors(
     output_path: Path,
 ) -> dict[str, Any]:
     """Compare source-aligned anomalies without fusing or correcting sensors."""
+    # Raster reprojection is a research-time operation. Keep it out of module
+    # import time so the lightweight Vercel API can start without GDAL/rasterio;
+    # the comparison command still gets an explicit dependency error when run.
+    try:
+        from rasterio.enums import Resampling
+        from rasterio.transform import Affine
+        from rasterio.warp import reproject
+    except ModuleNotFoundError as exc:
+        raise RuntimeError("Independent sensor comparison requires the research rasterio dependency.") from exc
     root = repo_root.resolve()
     key = normalize_city_key(city_id)
     city_root = (root / "data" / "cities" / key).resolve()

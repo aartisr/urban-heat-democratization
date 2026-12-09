@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 from core.city_maps import city_map_payload
@@ -76,3 +78,11 @@ def test_nyc_uses_the_generic_derived_action_readiness_contract(nyc_payload: dic
     assert all("street_intervention_signal" in feature["properties"] for feature in action["features"])
     assert all(feature["properties"]["truthStatus"] == "derived" for feature in action["features"])
     assert action["features"][0]["id"] != heat["features"][0]["id"]
+
+
+@pytest.mark.parametrize("city_id", ("boston", "new-york-city", "chicago", "los-angeles", "houston", "bengaluru"))
+def test_every_bundled_city_map_response_stays_under_serverless_limit(city_id: str) -> None:
+    """The API preview must stay small; full layers are lazy-loaded as static assets."""
+    payload = city_map_payload(city_id)
+    response_bytes = len(json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode("utf-8"))
+    assert response_bytes < 4 * 1024 * 1024

@@ -26,6 +26,10 @@ except (OSError, ValueError):
     _RENDER_CONTRACT = {}
 
 _MAX_API_OVERLAY_FEATURES = int(_RENDER_CONTRACT.get("maxApiOverlayFeatures", 1_200))
+_MAX_API_INTERACTIVE_PREVIEW_FEATURES = int(_RENDER_CONTRACT.get("maxApiInteractivePreviewFeatures", 300))
+_MAX_API_BOUNDARY_POINTS = int(_RENDER_CONTRACT.get("maxApiBoundaryPoints", 6_000))
+_MAX_API_THERMAL_FEATURES = int(_RENDER_CONTRACT.get("maxApiThermalFeatures", 400))
+_MAX_API_ADVANCED_FEATURES = int(_RENDER_CONTRACT.get("maxApiAdvancedFeatures", 300))
 _MAX_THERMAL_DISPLAY_CELLS = int(_RENDER_CONTRACT.get("maxThermalDisplayCells", 1_600))
 # LISA is an optional diagnostic, not an authoritative map layer. Keep its
 # bounded preview small enough that a base-map request cannot be dominated by
@@ -476,14 +480,8 @@ def _load_thermal_surfaces(
                     "maxLng": clipped_bounds[2],
                     "maxLat": clipped_bounds[3],
                 },
-                "surfaceGeojson": {
-                    "type": "FeatureCollection",
-                    "features": surface_features,
-                },
-                "corridorGeojson": {
-                    "type": "FeatureCollection",
-                    "features": corridor_features,
-                },
+                "surfaceGeojson": _bounded_geojson({"type": "FeatureCollection", "features": surface_features}, "temp_c", _MAX_API_THERMAL_FEATURES),
+                "corridorGeojson": _bounded_geojson({"type": "FeatureCollection", "features": corridor_features}, "temp_c", _MAX_API_THERMAL_FEATURES),
             }
         )
     return sources
@@ -656,7 +654,7 @@ def _spatial_pattern_layers(thermal_sources: list[dict[str, Any]]) -> list[dict[
             continue
         layers.append({
             **layer.to_dict(),
-            "geojson": {"type": "FeatureCollection", "features": derived_features},
+            "geojson": _bounded_geojson({"type": "FeatureCollection", "features": derived_features}, "temp_c", _MAX_API_ADVANCED_FEATURES),
             "legend": [{"key": key, "label": key.replace("-", " "), "color": color} for key, color in palette.items()],
         })
     return layers
@@ -761,6 +759,59 @@ def _feature_collection(payload: dict[str, Any] | None) -> list[dict[str, Any]]:
     if payload.get("type") == "Feature":
         return [payload]
     return []
+
+
+def _sample_coordinate_ring(ring: list[Any], stride: int) -> list[Any]:
+    if len(ring) <= 2 or stride <= 1:
+        return ring
+    sampled = ring[::stride]
+    if sampled[-1] != ring[-1]:
+        sampled.append(ring[-1])
+    if sampled[0] != sampled[-1]:
+        sampled.append(sampled[0])
+    return sampled
+
+
+def _bounded_boundary_geojson(payload: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Keep boundary context small enough for serverless response limits."""
+    features = _feature_collection(payload)
+    if not features:
+        return payload
+    total_points = 0
+    for feature in features:
+        geometry = feature.get("geometry") if isinstance(feature, dict) else None
+        if not isinstance(geometry, dict):
+            continue
+        coordinates = geometry.get("coordinates")
+        if geometry.get("type") == "Polygon":
+            total_points += sum(len(ring) for ring in coordinates or [] if isinstance(ring, list))
+        elif geometry.get("type") == "MultiPolygon":
+            total_points += sum(len(ring) for polygon in coordinates or [] if isinstance(polygon, list) for ring in polygon if isinstance(ring, list))
+    stride = max(1, math.ceil(total_points / _MAX_API_BOUNDARY_POINTS))
+    if stride == 1:
+        return payload
+    bounded_features = []
+    for feature in features:
+        geometry = feature.get("geometry")
+        if not isinstance(geometry, dict):
+            bounded_features.append(feature)
+            continue
+        geometry_copy = dict(geometry)
+        coordinates = geometry.get("coordinates")
+        if geometry.get("type") == "Polygon":
+            geometry_copy["coordinates"] = [_sample_coordinate_ring(ring, stride) for ring in coordinates or []]
+        elif geometry.get("type") == "MultiPolygon":
+            geometry_copy["coordinates"] = [[_sample_coordinate_ring(ring, stride) for ring in polygon] for polygon in coordinates or []]
+        bounded_features.append({**feature, "geometry": geometry_copy})
+    return {"type": "FeatureCollection", "features": bounded_features}
+
+
+def _bounded_boundary_points(points: list[dict[str, float]]) -> list[dict[str, float]]:
+    if len(points) <= _MAX_API_BOUNDARY_POINTS:
+        return points
+    stride = max(1, math.ceil(len(points) / _MAX_API_BOUNDARY_POINTS))
+    sampled = points[::stride]
+    return [*sampled, points[-1]] if sampled[-1] != points[-1] else sampled
 
 
 def _bounded_overlay_items(items: list[dict[str, Any]], limit: int = _MAX_API_OVERLAY_FEATURES) -> list[dict[str, Any]]:
@@ -1082,6 +1133,7 @@ def _bundled_map_cached(
     if raw_boundary_payload:
         validate_boundary_bounds(city_key, raw_boundary_payload)
     boundary_payload = _with_stable_feature_ids(raw_boundary_payload, "boundary")
+    display_boundary_payload = _bounded_boundary_geojson(boundary_payload)
     bottleneck_payload = _with_stable_feature_ids(
         _normalize_spectral_properties(
             _load_json(bottleneck_path),
@@ -1110,15 +1162,32 @@ def _bundled_map_cached(
         graph_payload = _load_json(graph_cooling_path) if graph_cooling_path and graph_cooling_path.exists() else cooling_payload
         graph_features = graph_payload.get("features", []) if isinstance(graph_payload, dict) else []
         cooling_features = cooling_payload.get("features", []) if isinstance(cooling_payload, dict) else []
+        # Older city packages keep temperature on the Cheeger export rather
+        # than the cooling export. Use that aligned registered surface when
+        # the explicit graph-cooling layer is absent.
+        bottleneck_features = bottleneck_payload.get("features", []) if isinstance(bottleneck_payload, dict) else []
+        if (
+            not any(isinstance(feature.get("properties", {}).get("temperatureC"), (int, float)) for feature in graph_features if isinstance(feature, dict))
+            and len(bottleneck_features) == len(cooling_features)
+        ):
+            graph_payload = bottleneck_payload
+            graph_features = bottleneck_features
         # If the legacy graph and promoted cooling surface are not aligned,
         # derive from the promoted cooling surface itself when it carries the
         # required temperature/access fields. Never paint an unrelated legacy
         # grid as action readiness.
         aligned_graph_payload = graph_payload if len(graph_features) == len(cooling_features) else cooling_payload
         action_readiness_payload = _derive_action_readiness(aligned_graph_payload, cooling_payload)
+        if action_readiness_payload is None and bottleneck_features:
+            # Some legacy packages publish a sparse Cheeger export carrying
+            # both temperature and cooling scores alongside a denser cooling
+            # surface. Derive the bounded planning preview from that aligned
+            # registered export rather than failing the entire atlas.
+            action_readiness_payload = _derive_action_readiness(bottleneck_payload, bottleneck_payload)
     boundary, boundary_bounds = _load_boundary_bundle(boundary_path)
     if boundary is None:
         return _generic_map(city_key, city_name)
+    boundary = _bounded_boundary_points(boundary)
 
     heat_overlays = []
     for index, feature in enumerate(_feature_collection(bottleneck_payload)):
@@ -1194,10 +1263,10 @@ def _bundled_map_cached(
         f"{len(thermal_sources)} full thermal source surfaces available for study."
     )
 
-    display_heat_overlays = _bounded_overlay_items(heat_overlays)
-    display_access_overlays = _bounded_overlay_items(access_overlays)
-    display_bottleneck_payload = _bounded_geojson(bottleneck_payload, "priority")
-    display_cooling_payload = _bounded_geojson(cooling_payload, "cooling_access")
+    display_heat_overlays = _bounded_overlay_items(heat_overlays, _MAX_API_INTERACTIVE_PREVIEW_FEATURES)
+    display_access_overlays = _bounded_overlay_items(access_overlays, _MAX_API_INTERACTIVE_PREVIEW_FEATURES)
+    display_bottleneck_payload = _bounded_geojson(bottleneck_payload, "priority", _MAX_API_INTERACTIVE_PREVIEW_FEATURES)
+    display_cooling_payload = _bounded_geojson(cooling_payload, "cooling_access", _MAX_API_INTERACTIVE_PREVIEW_FEATURES)
     return {
         "cityId": city_key,
         "cityName": city_name,
@@ -1240,13 +1309,13 @@ def _bundled_map_cached(
             "maxLng": display_bounds[2],
             "maxLat": display_bounds[3],
         },
-        "studyAreaGeojson": boundary_payload if boundary_payload is not None else _bounds_polygon(display_bounds),
-        "boundaryGeojson": boundary_payload,
+        "studyAreaGeojson": display_boundary_payload if display_boundary_payload is not None else _bounds_polygon(display_bounds),
+        "boundaryGeojson": display_boundary_payload,
         "heatGeojson": display_bottleneck_payload,
         "accessGeojson": display_cooling_payload,
         "overlayAssets": _static_overlay_assets(repo_root, city_key, cooling_path, bottleneck_path, action_readiness_path, graph_cooling_path, fiedler_partition_path),
-        "fiedlerPartitionGeojson": _bounded_geojson(fiedler_partition_payload, "fiedlerSide") if fiedler_partition_payload else None,
-        "actionReadinessGeojson": _bounded_geojson(action_readiness_payload, "street_intervention_signal") if action_readiness_payload else None,
+        "fiedlerPartitionGeojson": _bounded_geojson(fiedler_partition_payload, "fiedlerSide", _MAX_API_INTERACTIVE_PREVIEW_FEATURES) if fiedler_partition_payload else None,
+        "actionReadinessGeojson": _bounded_geojson(action_readiness_payload, "street_intervention_signal", _MAX_API_INTERACTIVE_PREVIEW_FEATURES) if action_readiness_payload else None,
         "thermalSources": thermal_sources,
         "advancedLayers": advanced_layers,
         "liveThermalAdapter": _live_thermal_adapter_payload(enabled=bool(thermal_sources)),
@@ -1369,6 +1438,8 @@ def _registered_evidence_map_cached(
     boundary, boundary_bounds = _load_boundary_bundle(boundary_path)
     if boundary is None:
         return None
+    boundary = _bounded_boundary_points(boundary)
+    display_boundary_payload = _bounded_boundary_geojson(boundary_payload)
     thermal_sources = _load_thermal_surfaces(repo_root, city_key, boundary_payload=boundary_payload)
     has_thermal = bool(thermal_sources)
     thermal_bounds = _merge_bounds(*[
@@ -1431,8 +1502,8 @@ def _registered_evidence_map_cached(
         "highlights": [],
         "artifactPaths": [_public_artifact_path(repo_root, boundary_path), *[source["filePath"] for source in thermal_sources]],
         "bounds": {"minLng": thermal_bounds[0], "minLat": thermal_bounds[1], "maxLng": thermal_bounds[2], "maxLat": thermal_bounds[3]},
-        "studyAreaGeojson": boundary_payload,
-        "boundaryGeojson": boundary_payload,
+        "studyAreaGeojson": display_boundary_payload,
+        "boundaryGeojson": display_boundary_payload,
         "heatGeojson": None,
         "accessGeojson": None,
         "actionReadinessGeojson": None,
@@ -1475,16 +1546,16 @@ def _registered_evidence_map_cached(
     }
     if candidate_layers_available:
         payload.update({
-            "heatZones": _bounded_overlay_items(candidate_heat_overlays),
-            "accessZones": _bounded_overlay_items(candidate_access_overlays),
+            "heatZones": _bounded_overlay_items(candidate_heat_overlays, _MAX_API_INTERACTIVE_PREVIEW_FEATURES),
+            "accessZones": _bounded_overlay_items(candidate_access_overlays, _MAX_API_INTERACTIVE_PREVIEW_FEATURES),
             "fullHeatZoneCount": len(candidate_heat_overlays),
             "fullAccessZoneCount": len(candidate_access_overlays),
             "displayFeatureLimit": _MAX_API_OVERLAY_FEATURES,
-            "heatGeojson": _bounded_geojson(candidate_cheeger, "priority"),
-            "observedHeatGeojson": _bounded_geojson(candidate_observed_heat, "temperatureC"),
-            "accessGeojson": _bounded_geojson(candidate_cooling, "cooling_access"),
-            "actionReadinessGeojson": _bounded_geojson(candidate_action, "street_intervention_signal"),
-            "fiedlerPartitionGeojson": _bounded_geojson(_with_stable_feature_ids(candidate_fiedler, "candidate-fiedler"), "fiedlerSide"),
+            "heatGeojson": _bounded_geojson(candidate_cheeger, "priority", _MAX_API_INTERACTIVE_PREVIEW_FEATURES),
+            "observedHeatGeojson": _bounded_geojson(candidate_observed_heat, "temperatureC", _MAX_API_INTERACTIVE_PREVIEW_FEATURES),
+            "accessGeojson": _bounded_geojson(candidate_cooling, "cooling_access", _MAX_API_INTERACTIVE_PREVIEW_FEATURES),
+            "actionReadinessGeojson": _bounded_geojson(candidate_action, "street_intervention_signal", _MAX_API_INTERACTIVE_PREVIEW_FEATURES),
+            "fiedlerPartitionGeojson": _bounded_geojson(_with_stable_feature_ids(candidate_fiedler, "candidate-fiedler"), "fiedlerSide", _MAX_API_INTERACTIVE_PREVIEW_FEATURES),
             "overlayAssets": _static_overlay_assets(
                 repo_root,
                 city_key,
