@@ -1,0 +1,4730 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0350623901432654,
+              51.67032841839559
+            ],
+            [
+              -0.0350623901432654,
+              51.65952550393914
+            ],
+            [
+              -0.04586530459971744,
+              51.65952550393914
+            ],
+            [
+              -0.04586530459971744,
+              51.67032841839559
+            ],
+            [
+              -0.0350623901432654,
+              51.67032841839559
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-1-41",
+        "temperatureC": 39.683990478515625,
+        "lst": 39.683990478515625,
+        "coolingAccessScore": 49.44797456264496,
+        "cooling_access_score": 49.44797456264496,
+        "cooling_access": 49.44797456264496,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 50.55202543735504,
+        "cheegerPriority": 82.14926719665527,
+        "cheeger_priority": 82.14926719665527,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 82.14926719665527,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.01456996368634849,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.67032841839559
+            ],
+            [
+              -0.02425947568681336,
+              51.65952550393914
+            ],
+            [
+              -0.0350623901432654,
+              51.65952550393914
+            ],
+            [
+              -0.0350623901432654,
+              51.67032841839559
+            ],
+            [
+              -0.02425947568681336,
+              51.67032841839559
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-1-42",
+        "temperatureC": 39.449180603027344,
+        "lst": 39.449180603027344,
+        "coolingAccessScore": 47.903162240982056,
+        "cooling_access_score": 47.903162240982056,
+        "cooling_access": 47.903162240982056,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 52.096837759017944,
+        "cheegerPriority": 80.49830198287964,
+        "cheeger_priority": 80.49830198287964,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 80.49830198287964,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.010347824636389022,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.04586530459971744,
+              51.65952550393914
+            ],
+            [
+              -0.04586530459971744,
+              51.64872258948269
+            ],
+            [
+              -0.05666821905616948,
+              51.64872258948269
+            ],
+            [
+              -0.05666821905616948,
+              51.65952550393914
+            ],
+            [
+              -0.04586530459971744,
+              51.65952550393914
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-2-40",
+        "temperatureC": 39.49468994140625,
+        "lst": 39.49468994140625,
+        "coolingAccessScore": 49.22749996185303,
+        "cooling_access_score": 49.22749996185303,
+        "cooling_access": 49.22749996185303,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 50.77250003814697,
+        "cheegerPriority": 80.45955300331116,
+        "cheeger_priority": 80.45955300331116,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 80.45955300331116,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.015521485452069014,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0350623901432654,
+              51.65952550393914
+            ],
+            [
+              -0.0350623901432654,
+              51.64872258948269
+            ],
+            [
+              -0.04586530459971744,
+              51.64872258948269
+            ],
+            [
+              -0.04586530459971744,
+              51.65952550393914
+            ],
+            [
+              -0.0350623901432654,
+              51.65952550393914
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-2-41",
+        "temperatureC": 39.485084533691406,
+        "lst": 39.485084533691406,
+        "coolingAccessScore": 55.86951971054077,
+        "cooling_access_score": 55.86951971054077,
+        "cooling_access": 55.86951971054077,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 44.13048028945923,
+        "cheegerPriority": 78.04519534111023,
+        "cheeger_priority": 78.04519534111023,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 78.04519534111023,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.014195271514354056,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.65952550393914
+            ],
+            [
+              -0.02425947568681336,
+              51.64872258948269
+            ],
+            [
+              -0.0350623901432654,
+              51.64872258948269
+            ],
+            [
+              -0.0350623901432654,
+              51.65952550393914
+            ],
+            [
+              -0.02425947568681336,
+              51.65952550393914
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-2-42",
+        "temperatureC": 39.26701354980469,
+        "lst": 39.26701354980469,
+        "coolingAccessScore": 69.43514943122864,
+        "cooling_access_score": 69.43514943122864,
+        "cooling_access": 69.43514943122864,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 30.564850568771362,
+        "cheegerPriority": 71.26181721687317,
+        "cheeger_priority": 71.26181721687317,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 71.26181721687317,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.00927727856616291,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.04586530459971744,
+              51.64872258948269
+            ],
+            [
+              -0.04586530459971744,
+              51.63791967502624
+            ],
+            [
+              -0.05666821905616948,
+              51.63791967502624
+            ],
+            [
+              -0.05666821905616948,
+              51.64872258948269
+            ],
+            [
+              -0.04586530459971744,
+              51.64872258948269
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-3-40",
+        "temperatureC": 39.740562438964844,
+        "lst": 39.740562438964844,
+        "coolingAccessScore": 56.07202649116516,
+        "cooling_access_score": 56.07202649116516,
+        "cooling_access": 56.07202649116516,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 43.92797350883484,
+        "cheegerPriority": 80.35887479782104,
+        "cheeger_priority": 80.35887479782104,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 80.35887479782104,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.015081164794941905,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0350623901432654,
+              51.64872258948269
+            ],
+            [
+              -0.0350623901432654,
+              51.63791967502624
+            ],
+            [
+              -0.04586530459971744,
+              51.63791967502624
+            ],
+            [
+              -0.04586530459971744,
+              51.64872258948269
+            ],
+            [
+              -0.0350623901432654,
+              51.64872258948269
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-3-41",
+        "temperatureC": 39.1085319519043,
+        "lst": 39.1085319519043,
+        "coolingAccessScore": 69.62215304374695,
+        "cooling_access_score": 69.62215304374695,
+        "cooling_access": 69.62215304374695,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 30.37784695625305,
+        "cheegerPriority": 69.71714496612549,
+        "cheeger_priority": 69.71714496612549,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 69.71714496612549,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.009842353479908887,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.64872258948269
+            ],
+            [
+              -0.02425947568681336,
+              51.63791967502624
+            ],
+            [
+              -0.0350623901432654,
+              51.63791967502624
+            ],
+            [
+              -0.0350623901432654,
+              51.64872258948269
+            ],
+            [
+              -0.02425947568681336,
+              51.64872258948269
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-3-42",
+        "temperatureC": 34.55506134033203,
+        "lst": 34.55506134033203,
+        "coolingAccessScore": 69.23641562461853,
+        "cooling_access_score": 69.23641562461853,
+        "cooling_access": 69.23641562461853,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 30.76358437538147,
+        "cheegerPriority": 27.35142707824707,
+        "cheeger_priority": 27.35142707824707,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 27.35142707824707,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.005692330181610568,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013456561230361319,
+              51.64872258948269
+            ],
+            [
+              -0.013456561230361319,
+              51.63791967502624
+            ],
+            [
+              -0.02425947568681336,
+              51.63791967502624
+            ],
+            [
+              -0.02425947568681336,
+              51.64872258948269
+            ],
+            [
+              -0.013456561230361319,
+              51.64872258948269
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-3-43",
+        "temperatureC": 25.362274169921875,
+        "lst": 25.362274169921875,
+        "coolingAccessScore": 100.0,
+        "cooling_access_score": 100.0,
+        "cooling_access": 100.0,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 0.0,
+        "cheegerPriority": 0.0,
+        "cheeger_priority": 0.0,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 0.0,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0045586127636852115,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.63791967502624
+            ],
+            [
+              -0.02425947568681336,
+              51.627116760569784
+            ],
+            [
+              -0.0350623901432654,
+              51.627116760569784
+            ],
+            [
+              -0.0350623901432654,
+              51.63791967502624
+            ],
+            [
+              -0.02425947568681336,
+              51.63791967502624
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-4-42",
+        "temperatureC": 29.489810943603516,
+        "lst": 29.489810943603516,
+        "coolingAccessScore": 100.0,
+        "cooling_access_score": 100.0,
+        "cooling_access": 100.0,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 0.0,
+        "cheegerPriority": 0.0,
+        "cheeger_priority": 0.0,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 0.0,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.005054137564796165,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013456561230361319,
+              51.63791967502624
+            ],
+            [
+              -0.013456561230361319,
+              51.627116760569784
+            ],
+            [
+              -0.02425947568681336,
+              51.627116760569784
+            ],
+            [
+              -0.02425947568681336,
+              51.63791967502624
+            ],
+            [
+              -0.013456561230361319,
+              51.63791967502624
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-4-43",
+        "temperatureC": 30.297727584838867,
+        "lst": 30.297727584838867,
+        "coolingAccessScore": 100.0,
+        "cooling_access_score": 100.0,
+        "cooling_access": 100.0,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 0.0,
+        "cheegerPriority": 0.0,
+        "cheeger_priority": 0.0,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 0.0,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004162577496751352,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.627116760569784
+            ],
+            [
+              -0.02425947568681336,
+              51.616313846113336
+            ],
+            [
+              -0.0350623901432654,
+              51.616313846113336
+            ],
+            [
+              -0.0350623901432654,
+              51.627116760569784
+            ],
+            [
+              -0.02425947568681336,
+              51.627116760569784
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-5-42",
+        "temperatureC": 31.330427169799805,
+        "lst": 31.330427169799805,
+        "coolingAccessScore": 100.0,
+        "cooling_access_score": 100.0,
+        "cooling_access": 100.0,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 0.0,
+        "cheegerPriority": 0.0,
+        "cheeger_priority": 0.0,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 0.0,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004624914841867963,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013456561230361319,
+              51.627116760569784
+            ],
+            [
+              -0.013456561230361319,
+              51.616313846113336
+            ],
+            [
+              -0.02425947568681336,
+              51.616313846113336
+            ],
+            [
+              -0.02425947568681336,
+              51.627116760569784
+            ],
+            [
+              -0.013456561230361319,
+              51.627116760569784
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-5-43",
+        "temperatureC": 37.3846321105957,
+        "lst": 37.3846321105957,
+        "coolingAccessScore": 76.70998573303223,
+        "cooling_access_score": 76.70998573303223,
+        "cooling_access": 76.70998573303223,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 23.290014266967773,
+        "cheegerPriority": 51.146042346954346,
+        "cheeger_priority": 51.146042346954346,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 51.146042346954346,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.003663405154163393,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.04586530459971744,
+              51.616313846113336
+            ],
+            [
+              -0.04586530459971744,
+              51.60551093165688
+            ],
+            [
+              -0.05666821905616948,
+              51.60551093165688
+            ],
+            [
+              -0.05666821905616948,
+              51.616313846113336
+            ],
+            [
+              -0.04586530459971744,
+              51.616313846113336
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-6-40",
+        "temperatureC": 39.63620376586914,
+        "lst": 39.63620376586914,
+        "coolingAccessScore": 59.49483513832092,
+        "cooling_access_score": 59.49483513832092,
+        "cooling_access": 59.49483513832092,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 40.50516486167908,
+        "cheegerPriority": 78.18683385848999,
+        "cheeger_priority": 78.18683385848999,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 78.18683385848999,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.009283758989657312,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0350623901432654,
+              51.616313846113336
+            ],
+            [
+              -0.0350623901432654,
+              51.60551093165688
+            ],
+            [
+              -0.04586530459971744,
+              51.60551093165688
+            ],
+            [
+              -0.04586530459971744,
+              51.616313846113336
+            ],
+            [
+              -0.0350623901432654,
+              51.616313846113336
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-6-41",
+        "temperatureC": 37.9193000793457,
+        "lst": 37.9193000793457,
+        "coolingAccessScore": 76.03082656860352,
+        "cooling_access_score": 76.03082656860352,
+        "cooling_access": 76.03082656860352,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 23.969173431396484,
+        "cheegerPriority": 56.37418031692505,
+        "cheeger_priority": 56.37418031692505,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 56.37418031692505,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.007518636616629996,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.616313846113336
+            ],
+            [
+              -0.02425947568681336,
+              51.60551093165688
+            ],
+            [
+              -0.0350623901432654,
+              51.60551093165688
+            ],
+            [
+              -0.0350623901432654,
+              51.616313846113336
+            ],
+            [
+              -0.02425947568681336,
+              51.616313846113336
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-6-42",
+        "temperatureC": 36.755123138427734,
+        "lst": 36.755123138427734,
+        "coolingAccessScore": 84.3782126903534,
+        "cooling_access_score": 84.3782126903534,
+        "cooling_access": 84.3782126903534,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 15.621787309646606,
+        "cheegerPriority": 42.586514353752136,
+        "cheeger_priority": 42.586514353752136,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 42.586514353752136,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.005319581234003081,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013456561230361319,
+              51.616313846113336
+            ],
+            [
+              -0.013456561230361319,
+              51.60551093165688
+            ],
+            [
+              -0.02425947568681336,
+              51.60551093165688
+            ],
+            [
+              -0.02425947568681336,
+              51.616313846113336
+            ],
+            [
+              -0.013456561230361319,
+              51.616313846113336
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-6-43",
+        "temperatureC": 38.71586990356445,
+        "lst": 38.71586990356445,
+        "coolingAccessScore": 82.8698992729187,
+        "cooling_access_score": 82.8698992729187,
+        "cooling_access": 82.8698992729187,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 17.1301007270813,
+        "cheegerPriority": 61.41544580459595,
+        "cheeger_priority": 61.41544580459595,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 61.41544580459595,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004504660180418552,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.04586530459971744,
+              51.60551093165688
+            ],
+            [
+              -0.04586530459971744,
+              51.59470801720043
+            ],
+            [
+              -0.05666821905616948,
+              51.59470801720043
+            ],
+            [
+              -0.05666821905616948,
+              51.60551093165688
+            ],
+            [
+              -0.04586530459971744,
+              51.60551093165688
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-7-40",
+        "temperatureC": 35.76484680175781,
+        "lst": 35.76484680175781,
+        "coolingAccessScore": 57.47114419937134,
+        "cooling_access_score": 57.47114419937134,
+        "cooling_access": 57.47114419937134,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 42.52885580062866,
+        "cheegerPriority": 42.761045694351196,
+        "cheeger_priority": 42.761045694351196,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 42.761045694351196,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.008361458082488334,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0350623901432654,
+              51.60551093165688
+            ],
+            [
+              -0.0350623901432654,
+              51.59470801720043
+            ],
+            [
+              -0.04586530459971744,
+              51.59470801720043
+            ],
+            [
+              -0.04586530459971744,
+              51.60551093165688
+            ],
+            [
+              -0.0350623901432654,
+              51.60551093165688
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-7-41",
+        "temperatureC": 34.042724609375,
+        "lst": 34.042724609375,
+        "coolingAccessScore": 71.68363332748413,
+        "cooling_access_score": 71.68363332748413,
+        "cooling_access": 71.68363332748413,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 28.31636667251587,
+        "cheegerPriority": 21.712902188301086,
+        "cheeger_priority": 21.712902188301086,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 21.712902188301086,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.00780031652751914,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.60551093165688
+            ],
+            [
+              -0.02425947568681336,
+              51.59470801720043
+            ],
+            [
+              -0.0350623901432654,
+              51.59470801720043
+            ],
+            [
+              -0.0350623901432654,
+              51.60551093165688
+            ],
+            [
+              -0.02425947568681336,
+              51.60551093165688
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-7-42",
+        "temperatureC": 36.08953857421875,
+        "lst": 36.08953857421875,
+        "coolingAccessScore": 67.22750067710876,
+        "cooling_access_score": 67.22750067710876,
+        "cooling_access": 67.22750067710876,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 32.772499322891235,
+        "cheegerPriority": 42.37689673900604,
+        "cheeger_priority": 42.37689673900604,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 42.37689673900604,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0054916552558542065,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013456561230361319,
+              51.60551093165688
+            ],
+            [
+              -0.013456561230361319,
+              51.59470801720043
+            ],
+            [
+              -0.02425947568681336,
+              51.59470801720043
+            ],
+            [
+              -0.02425947568681336,
+              51.60551093165688
+            ],
+            [
+              -0.013456561230361319,
+              51.60551093165688
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-7-43",
+        "temperatureC": 38.39814758300781,
+        "lst": 38.39814758300781,
+        "coolingAccessScore": 72.55313992500305,
+        "cooling_access_score": 72.55313992500305,
+        "cooling_access": 72.55313992500305,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 27.44686007499695,
+        "cheegerPriority": 62.0607852935791,
+        "cheeger_priority": 62.0607852935791,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 62.0607852935791,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004212573178748329,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0350623901432654,
+              51.59470801720043
+            ],
+            [
+              -0.0350623901432654,
+              51.58390510274398
+            ],
+            [
+              -0.04586530459971744,
+              51.58390510274398
+            ],
+            [
+              -0.04586530459971744,
+              51.59470801720043
+            ],
+            [
+              -0.0350623901432654,
+              51.59470801720043
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-8-41",
+        "temperatureC": 37.45864486694336,
+        "lst": 37.45864486694336,
+        "coolingAccessScore": 82.63336420059204,
+        "cooling_access_score": 82.63336420059204,
+        "cooling_access": 82.63336420059204,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 17.36663579940796,
+        "cheegerPriority": 49.763670563697815,
+        "cheeger_priority": 49.763670563697815,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 49.763670563697815,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0064250186452483255,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.59470801720043
+            ],
+            [
+              -0.02425947568681336,
+              51.58390510274398
+            ],
+            [
+              -0.0350623901432654,
+              51.58390510274398
+            ],
+            [
+              -0.0350623901432654,
+              51.59470801720043
+            ],
+            [
+              -0.02425947568681336,
+              51.59470801720043
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-8-42",
+        "temperatureC": 38.90729904174805,
+        "lst": 38.90729904174805,
+        "coolingAccessScore": 68.3725118637085,
+        "cooling_access_score": 68.3725118637085,
+        "cooling_access": 68.3725118637085,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 31.627488136291504,
+        "cheegerPriority": 68.27627420425415,
+        "cheeger_priority": 68.27627420425415,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 68.27627420425415,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.00526404091825698,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013456561230361319,
+              51.59470801720043
+            ],
+            [
+              -0.013456561230361319,
+              51.58390510274398
+            ],
+            [
+              -0.02425947568681336,
+              51.58390510274398
+            ],
+            [
+              -0.02425947568681336,
+              51.59470801720043
+            ],
+            [
+              -0.013456561230361319,
+              51.59470801720043
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-8-43",
+        "temperatureC": 38.6608772277832,
+        "lst": 38.6608772277832,
+        "coolingAccessScore": 61.81057691574097,
+        "cooling_access_score": 61.81057691574097,
+        "cooling_access": 61.81057691574097,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 38.18942308425903,
+        "cheegerPriority": 68.27292442321777,
+        "cheeger_priority": 68.27292442321777,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 68.27292442321777,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004160547760009193,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.58390510274398
+            ],
+            [
+              -0.02425947568681336,
+              51.57310218828753
+            ],
+            [
+              -0.0350623901432654,
+              51.57310218828753
+            ],
+            [
+              -0.0350623901432654,
+              51.58390510274398
+            ],
+            [
+              -0.02425947568681336,
+              51.58390510274398
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-9-42",
+        "temperatureC": 38.8564453125,
+        "lst": 38.8564453125,
+        "coolingAccessScore": 73.79264831542969,
+        "cooling_access_score": 73.79264831542969,
+        "cooling_access": 73.79264831542969,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 26.207351684570312,
+        "cheegerPriority": 65.90456962585449,
+        "cheeger_priority": 65.90456962585449,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 65.90456962585449,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004973516392017013,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013456561230361319,
+              51.58390510274398
+            ],
+            [
+              -0.013456561230361319,
+              51.57310218828753
+            ],
+            [
+              -0.02425947568681336,
+              51.57310218828753
+            ],
+            [
+              -0.02425947568681336,
+              51.58390510274398
+            ],
+            [
+              -0.013456561230361319,
+              51.58390510274398
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-9-43",
+        "temperatureC": 39.255706787109375,
+        "lst": 39.255706787109375,
+        "coolingAccessScore": 61.87474727630615,
+        "cooling_access_score": 61.87474727630615,
+        "cooling_access": 61.87474727630615,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 38.12525272369385,
+        "cheegerPriority": 73.80242347717285,
+        "cheeger_priority": 73.80242347717285,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 73.80242347717285,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.003304821682378726,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0350623901432654,
+              51.57310218828753
+            ],
+            [
+              -0.0350623901432654,
+              51.56229927383107
+            ],
+            [
+              -0.04586530459971744,
+              51.56229927383107
+            ],
+            [
+              -0.04586530459971744,
+              51.57310218828753
+            ],
+            [
+              -0.0350623901432654,
+              51.57310218828753
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-10-41",
+        "temperatureC": 38.08015441894531,
+        "lst": 38.08015441894531,
+        "coolingAccessScore": 87.78327703475952,
+        "cooling_access_score": 87.78327703475952,
+        "cooling_access": 87.78327703475952,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 12.216722965240479,
+        "cheegerPriority": 53.76218557357788,
+        "cheeger_priority": 53.76218557357788,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 53.76218557357788,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.007147399638727172,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013456561230361319,
+              51.57310218828753
+            ],
+            [
+              -0.013456561230361319,
+              51.56229927383107
+            ],
+            [
+              -0.02425947568681336,
+              51.56229927383107
+            ],
+            [
+              -0.02425947568681336,
+              51.57310218828753
+            ],
+            [
+              -0.013456561230361319,
+              51.57310218828753
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-10-43",
+        "temperatureC": 39.50628662109375,
+        "lst": 39.50628662109375,
+        "coolingAccessScore": 60.615473985672,
+        "cooling_access_score": 60.615473985672,
+        "cooling_access": 60.615473985672,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 39.384526014328,
+        "cheegerPriority": 76.58200263977051,
+        "cheeger_priority": 76.58200263977051,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 76.58200263977051,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0031756282853507554,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0026536467739092795,
+              51.57310218828753
+            ],
+            [
+              -0.0026536467739092795,
+              51.56229927383107
+            ],
+            [
+              -0.013456561230361319,
+              51.56229927383107
+            ],
+            [
+              -0.013456561230361319,
+              51.57310218828753
+            ],
+            [
+              -0.0026536467739092795,
+              51.57310218828753
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-10-44",
+        "temperatureC": 39.37026596069336,
+        "lst": 39.37026596069336,
+        "coolingAccessScore": 49.61532652378082,
+        "cooling_access_score": 49.61532652378082,
+        "cooling_access": 49.61532652378082,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 50.38467347621918,
+        "cheegerPriority": 79.16247844696045,
+        "cheeger_priority": 79.16247844696045,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 79.16247844696045,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0005513438766269723,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0350623901432654,
+              51.56229927383107
+            ],
+            [
+              -0.0350623901432654,
+              51.551496359374624
+            ],
+            [
+              -0.04586530459971744,
+              51.551496359374624
+            ],
+            [
+              -0.04586530459971744,
+              51.56229927383107
+            ],
+            [
+              -0.0350623901432654,
+              51.56229927383107
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-11-41",
+        "temperatureC": 37.3150520324707,
+        "lst": 37.3150520324707,
+        "coolingAccessScore": 79.40258383750916,
+        "cooling_access_score": 79.40258383750916,
+        "cooling_access": 79.40258383750916,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 20.597416162490845,
+        "cheegerPriority": 49.554190039634705,
+        "cheeger_priority": 49.554190039634705,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 49.554190039634705,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.008534966131104311,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.56229927383107
+            ],
+            [
+              -0.02425947568681336,
+              51.551496359374624
+            ],
+            [
+              -0.0350623901432654,
+              51.551496359374624
+            ],
+            [
+              -0.0350623901432654,
+              51.56229927383107
+            ],
+            [
+              -0.02425947568681336,
+              51.56229927383107
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-11-42",
+        "temperatureC": 38.33644485473633,
+        "lst": 38.33644485473633,
+        "coolingAccessScore": 75.72672367095947,
+        "cooling_access_score": 75.72672367095947,
+        "cooling_access": 75.72672367095947,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 24.273276329040527,
+        "cheegerPriority": 60.37411689758301,
+        "cheeger_priority": 60.37411689758301,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 60.37411689758301,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.007391423635876261,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013456561230361319,
+              51.56229927383107
+            ],
+            [
+              -0.013456561230361319,
+              51.551496359374624
+            ],
+            [
+              -0.02425947568681336,
+              51.551496359374624
+            ],
+            [
+              -0.02425947568681336,
+              51.56229927383107
+            ],
+            [
+              -0.013456561230361319,
+              51.56229927383107
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-11-43",
+        "temperatureC": 38.81355667114258,
+        "lst": 38.81355667114258,
+        "coolingAccessScore": 64.90797996520996,
+        "cooling_access_score": 64.90797996520996,
+        "cooling_access": 64.90797996520996,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 35.09202003479004,
+        "cheegerPriority": 68.6138927936554,
+        "cheeger_priority": 68.6138927936554,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 68.6138927936554,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0034424939054653963,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0026536467739092795,
+              51.56229927383107
+            ],
+            [
+              -0.0026536467739092795,
+              51.551496359374624
+            ],
+            [
+              -0.013456561230361319,
+              51.551496359374624
+            ],
+            [
+              -0.013456561230361319,
+              51.56229927383107
+            ],
+            [
+              -0.0026536467739092795,
+              51.56229927383107
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-11-44",
+        "temperatureC": 38.65810012817383,
+        "lst": 38.65810012817383,
+        "coolingAccessScore": 53.062814474105835,
+        "cooling_access_score": 53.062814474105835,
+        "cooling_access": 53.062814474105835,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 46.937185525894165,
+        "cheegerPriority": 71.30872011184692,
+        "cheeger_priority": 71.30872011184692,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 71.30872011184692,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": 0.000504951849369064,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0350623901432654,
+              51.551496359374624
+            ],
+            [
+              -0.0350623901432654,
+              51.54069344491817
+            ],
+            [
+              -0.04586530459971744,
+              51.54069344491817
+            ],
+            [
+              -0.04586530459971744,
+              51.551496359374624
+            ],
+            [
+              -0.0350623901432654,
+              51.551496359374624
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-12-41",
+        "temperatureC": 38.470664978027344,
+        "lst": 38.470664978027344,
+        "coolingAccessScore": 69.74393129348755,
+        "cooling_access_score": 69.74393129348755,
+        "cooling_access": 69.74393129348755,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 30.25606870651245,
+        "cheegerPriority": 63.720864057540894,
+        "cheeger_priority": 63.720864057540894,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 63.720864057540894,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.010647794128717056,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.551496359374624
+            ],
+            [
+              -0.02425947568681336,
+              51.54069344491817
+            ],
+            [
+              -0.0350623901432654,
+              51.54069344491817
+            ],
+            [
+              -0.0350623901432654,
+              51.551496359374624
+            ],
+            [
+              -0.02425947568681336,
+              51.551496359374624
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-12-42",
+        "temperatureC": 37.194705963134766,
+        "lst": 37.194705963134766,
+        "coolingAccessScore": 66.06535911560059,
+        "cooling_access_score": 66.06535911560059,
+        "cooling_access": 66.06535911560059,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 33.934640884399414,
+        "cheegerPriority": 53.09894680976868,
+        "cheeger_priority": 53.09894680976868,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 53.09894680976868,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.009516882443565768,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.54069344491817
+            ],
+            [
+              -0.02425947568681336,
+              51.52989053046172
+            ],
+            [
+              -0.0350623901432654,
+              51.52989053046172
+            ],
+            [
+              -0.0350623901432654,
+              51.54069344491817
+            ],
+            [
+              -0.02425947568681336,
+              51.54069344491817
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-13-42",
+        "temperatureC": 38.20586395263672,
+        "lst": 38.20586395263672,
+        "coolingAccessScore": 57.11742639541626,
+        "cooling_access_score": 57.11742639541626,
+        "cooling_access": 57.11742639541626,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 42.88257360458374,
+        "cheegerPriority": 65.66857099533081,
+        "cheeger_priority": 65.66857099533081,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 65.66857099533081,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.01135902800028559,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.52989053046172
+            ],
+            [
+              -0.02425947568681336,
+              51.519087616005265
+            ],
+            [
+              -0.0350623901432654,
+              51.519087616005265
+            ],
+            [
+              -0.0350623901432654,
+              51.52989053046172
+            ],
+            [
+              -0.02425947568681336,
+              51.52989053046172
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-14-42",
+        "temperatureC": 36.931556701660156,
+        "lst": 36.931556701660156,
+        "coolingAccessScore": 47.771164774894714,
+        "cooling_access_score": 47.771164774894714,
+        "cooling_access": 47.771164774894714,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 52.228835225105286,
+        "cheegerPriority": 57.04575777053833,
+        "cheeger_priority": 57.04575777053833,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 57.04575777053833,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.011263041982182965,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.02425947568681336,
+              51.519087616005265
+            ],
+            [
+              -0.02425947568681336,
+              51.50828470154882
+            ],
+            [
+              -0.0350623901432654,
+              51.50828470154882
+            ],
+            [
+              -0.0350623901432654,
+              51.519087616005265
+            ],
+            [
+              -0.02425947568681336,
+              51.519087616005265
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-15-42",
+        "temperatureC": 36.37804412841797,
+        "lst": 36.37804412841797,
+        "coolingAccessScore": 38.73983323574066,
+        "cooling_access_score": 38.73983323574066,
+        "cooling_access": 38.73983323574066,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 61.26016676425934,
+        "cheegerPriority": 55.04040718078613,
+        "cheeger_priority": 55.04040718078613,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 55.04040718078613,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.010399569174840131,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.013456561230361319,
+              51.519087616005265
+            ],
+            [
+              -0.013456561230361319,
+              51.50828470154882
+            ],
+            [
+              -0.02425947568681336,
+              51.50828470154882
+            ],
+            [
+              -0.02425947568681336,
+              51.519087616005265
+            ],
+            [
+              -0.013456561230361319,
+              51.519087616005265
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-15-43",
+        "temperatureC": 37.50822448730469,
+        "lst": 37.50822448730469,
+        "coolingAccessScore": 37.514713406562805,
+        "cooling_access_score": 37.514713406562805,
+        "cooling_access": 37.514713406562805,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 62.485286593437195,
+        "cheegerPriority": 66.0179615020752,
+        "cheeger_priority": 66.0179615020752,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 66.0179615020752,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.007850065713866705,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.0350623901432654,
+              51.50828470154882
+            ],
+            [
+              -0.0350623901432654,
+              51.49748178709236
+            ],
+            [
+              -0.04586530459971744,
+              51.49748178709236
+            ],
+            [
+              -0.04586530459971744,
+              51.50828470154882
+            ],
+            [
+              -0.0350623901432654,
+              51.50828470154882
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-16-41",
+        "temperatureC": 34.77309036254883,
+        "lst": 34.77309036254883,
+        "coolingAccessScore": 28.25641632080078,
+        "cooling_access_score": 28.25641632080078,
+        "cooling_access": 28.25641632080078,
+        "cooling_access_class": "low",
+        "access_class": "low",
+        "cooling_sink_resistance_proxy": 71.74358367919922,
+        "cheegerPriority": 43.72944235801697,
+        "cheeger_priority": 43.72944235801697,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 43.72944235801697,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004865376453245968,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.15389444916423772,
+              51.49748178709236
+            ],
+            [
+              -0.15389444916423772,
+              51.48667887263591
+            ],
+            [
+              -0.16469736362068976,
+              51.48667887263591
+            ],
+            [
+              -0.16469736362068976,
+              51.49748178709236
+            ],
+            [
+              -0.15389444916423772,
+              51.49748178709236
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-17-30",
+        "temperatureC": 36.83500671386719,
+        "lst": 36.83500671386719,
+        "coolingAccessScore": 89.27876353263855,
+        "cooling_access_score": 89.27876353263855,
+        "cooling_access": 89.27876353263855,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 10.72123646736145,
+        "cheegerPriority": 41.616928577423096,
+        "cheeger_priority": 41.616928577423096,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 41.616928577423096,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.015041542809662302,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.15389444916423772,
+              51.48667887263591
+            ],
+            [
+              -0.15389444916423772,
+              51.47587595817946
+            ],
+            [
+              -0.16469736362068976,
+              51.47587595817946
+            ],
+            [
+              -0.16469736362068976,
+              51.48667887263591
+            ],
+            [
+              -0.15389444916423772,
+              51.48667887263591
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-18-30",
+        "temperatureC": 32.42771530151367,
+        "lst": 32.42771530151367,
+        "coolingAccessScore": 100.0,
+        "cooling_access_score": 100.0,
+        "cooling_access": 100.0,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 0.0,
+        "cheegerPriority": 0.0,
+        "cheeger_priority": 0.0,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 0.0,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.009348482605703683,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.16469736362068976,
+              51.47587595817946
+            ],
+            [
+              -0.16469736362068976,
+              51.46507304372301
+            ],
+            [
+              -0.17550027807714175,
+              51.46507304372301
+            ],
+            [
+              -0.17550027807714175,
+              51.47587595817946
+            ],
+            [
+              -0.16469736362068976,
+              51.47587595817946
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-19-29",
+        "temperatureC": 37.99504089355469,
+        "lst": 37.99504089355469,
+        "coolingAccessScore": 86.96753978729248,
+        "cooling_access_score": 86.96753978729248,
+        "cooling_access": 86.96753978729248,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 13.03246021270752,
+        "cheegerPriority": 53.25326919555664,
+        "cheeger_priority": 53.25326919555664,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 53.25326919555664,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0018993351990343533,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.15389444916423772,
+              51.47587595817946
+            ],
+            [
+              -0.15389444916423772,
+              51.46507304372301
+            ],
+            [
+              -0.16469736362068976,
+              51.46507304372301
+            ],
+            [
+              -0.16469736362068976,
+              51.47587595817946
+            ],
+            [
+              -0.15389444916423772,
+              51.47587595817946
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-19-30",
+        "temperatureC": 38.01023864746094,
+        "lst": 38.01023864746094,
+        "coolingAccessScore": 84.03912782669067,
+        "cooling_access_score": 84.03912782669067,
+        "cooling_access": 84.03912782669067,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 15.960872173309326,
+        "cheegerPriority": 54.42006587982178,
+        "cheeger_priority": 54.42006587982178,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 54.42006587982178,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0009957871740732317,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.20790902144649787,
+              51.46507304372301
+            ],
+            [
+              -0.20790902144649787,
+              51.454270129266554
+            ],
+            [
+              -0.2187119359029499,
+              51.454270129266554
+            ],
+            [
+              -0.2187119359029499,
+              51.46507304372301
+            ],
+            [
+              -0.20790902144649787,
+              51.46507304372301
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-20-25",
+        "temperatureC": 37.189456939697266,
+        "lst": 37.189456939697266,
+        "coolingAccessScore": 82.69134163856506,
+        "cooling_access_score": 82.69134163856506,
+        "cooling_access": 82.69134163856506,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 17.308658361434937,
+        "cheegerPriority": 47.23086059093475,
+        "cheeger_priority": 47.23086059093475,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 47.23086059093475,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.011627295922040554,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.16469736362068976,
+              51.46507304372301
+            ],
+            [
+              -0.16469736362068976,
+              51.454270129266554
+            ],
+            [
+              -0.17550027807714175,
+              51.454270129266554
+            ],
+            [
+              -0.17550027807714175,
+              51.46507304372301
+            ],
+            [
+              -0.16469736362068976,
+              51.46507304372301
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-20-29",
+        "temperatureC": 37.951629638671875,
+        "lst": 37.951629638671875,
+        "coolingAccessScore": 75.8432686328888,
+        "cooling_access_score": 75.8432686328888,
+        "cooling_access": 75.8432686328888,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 24.156731367111206,
+        "cheegerPriority": 56.74157738685608,
+        "cheeger_priority": 56.74157738685608,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 56.74157738685608,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": 0.0003965829555063901,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.15389444916423772,
+              51.46507304372301
+            ],
+            [
+              -0.15389444916423772,
+              51.454270129266554
+            ],
+            [
+              -0.16469736362068976,
+              51.454270129266554
+            ],
+            [
+              -0.16469736362068976,
+              51.46507304372301
+            ],
+            [
+              -0.15389444916423772,
+              51.46507304372301
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-20-30",
+        "temperatureC": 39.128990173339844,
+        "lst": 39.128990173339844,
+        "coolingAccessScore": 74.42166805267334,
+        "cooling_access_score": 74.42166805267334,
+        "cooling_access": 74.42166805267334,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 25.57833194732666,
+        "cheegerPriority": 68.22826266288757,
+        "cheeger_priority": 68.22826266288757,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 68.22826266288757,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": 0.0018984637527279338,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2187119359029499,
+              51.454270129266554
+            ],
+            [
+              -0.2187119359029499,
+              51.443467214810106
+            ],
+            [
+              -0.2295148503594019,
+              51.443467214810106
+            ],
+            [
+              -0.2295148503594019,
+              51.454270129266554
+            ],
+            [
+              -0.2187119359029499,
+              51.454270129266554
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-21-24",
+        "temperatureC": 33.21553039550781,
+        "lst": 33.21553039550781,
+        "coolingAccessScore": 100.0,
+        "cooling_access_score": 100.0,
+        "cooling_access": 100.0,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 0.0,
+        "cheegerPriority": 4.0813930332660675,
+        "cheeger_priority": 4.0813930332660675,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 4.0813930332660675,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.01290423995635956,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.20790902144649787,
+              51.454270129266554
+            ],
+            [
+              -0.20790902144649787,
+              51.443467214810106
+            ],
+            [
+              -0.2187119359029499,
+              51.443467214810106
+            ],
+            [
+              -0.2187119359029499,
+              51.454270129266554
+            ],
+            [
+              -0.20790902144649787,
+              51.454270129266554
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-21-25",
+        "temperatureC": 36.69234085083008,
+        "lst": 36.69234085083008,
+        "coolingAccessScore": 82.62003064155579,
+        "cooling_access_score": 82.62003064155579,
+        "cooling_access": 82.62003064155579,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 17.379969358444214,
+        "cheegerPriority": 42.61589050292969,
+        "cheeger_priority": 42.61589050292969,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 42.61589050292969,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0100311188013274,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2187119359029499,
+              51.443467214810106
+            ],
+            [
+              -0.2187119359029499,
+              51.43266430035365
+            ],
+            [
+              -0.2295148503594019,
+              51.43266430035365
+            ],
+            [
+              -0.2295148503594019,
+              51.443467214810106
+            ],
+            [
+              -0.2187119359029499,
+              51.443467214810106
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-22-24",
+        "temperatureC": 33.804786682128906,
+        "lst": 33.804786682128906,
+        "coolingAccessScore": 100.0,
+        "cooling_access_score": 100.0,
+        "cooling_access": 100.0,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 0.0,
+        "cheegerPriority": 9.58133414387703,
+        "cheeger_priority": 9.58133414387703,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 9.58133414387703,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.01079310710217258,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.20790902144649787,
+              51.443467214810106
+            ],
+            [
+              -0.20790902144649787,
+              51.43266430035365
+            ],
+            [
+              -0.2187119359029499,
+              51.43266430035365
+            ],
+            [
+              -0.2187119359029499,
+              51.443467214810106
+            ],
+            [
+              -0.20790902144649787,
+              51.443467214810106
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-22-25",
+        "temperatureC": 36.69707489013672,
+        "lst": 36.69707489013672,
+        "coolingAccessScore": 83.25965404510498,
+        "cooling_access_score": 83.25965404510498,
+        "cooling_access": 83.25965404510498,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 16.74034595489502,
+        "cheegerPriority": 42.436203360557556,
+        "cheeger_priority": 42.436203360557556,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 42.436203360557556,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.008118159115893255,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.19710610699004583,
+              51.443467214810106
+            ],
+            [
+              -0.19710610699004583,
+              51.43266430035365
+            ],
+            [
+              -0.20790902144649787,
+              51.43266430035365
+            ],
+            [
+              -0.20790902144649787,
+              51.443467214810106
+            ],
+            [
+              -0.19710610699004583,
+              51.443467214810106
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-22-26",
+        "temperatureC": 37.36067581176758,
+        "lst": 37.36067581176758,
+        "coolingAccessScore": 70.28388977050781,
+        "cooling_access_score": 70.28388977050781,
+        "cooling_access": 70.28388977050781,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 29.716110229492188,
+        "cheegerPriority": 53.17157506942749,
+        "cheeger_priority": 53.17157506942749,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 53.17157506942749,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.005698128362769704,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.1863031925335938,
+              51.443467214810106
+            ],
+            [
+              -0.1863031925335938,
+              51.43266430035365
+            ],
+            [
+              -0.19710610699004583,
+              51.43266430035365
+            ],
+            [
+              -0.19710610699004583,
+              51.443467214810106
+            ],
+            [
+              -0.1863031925335938,
+              51.443467214810106
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-22-27",
+        "temperatureC": 38.75492858886719,
+        "lst": 38.75492858886719,
+        "coolingAccessScore": 60.101914405822754,
+        "cooling_access_score": 60.101914405822754,
+        "cooling_access": 60.101914405822754,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 39.898085594177246,
+        "cheegerPriority": 69.7488009929657,
+        "cheeger_priority": 69.7488009929657,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 69.7488009929657,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0035660532944291226,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2295148503594019,
+              51.43266430035365
+            ],
+            [
+              -0.2295148503594019,
+              51.421861385897195
+            ],
+            [
+              -0.24031776481585396,
+              51.421861385897195
+            ],
+            [
+              -0.24031776481585396,
+              51.43266430035365
+            ],
+            [
+              -0.2295148503594019,
+              51.43266430035365
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-23-23",
+        "temperatureC": 33.94001770019531,
+        "lst": 33.94001770019531,
+        "coolingAccessScore": 87.4519944190979,
+        "cooling_access_score": 87.4519944190979,
+        "cooling_access": 87.4519944190979,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 12.5480055809021,
+        "cheegerPriority": 15.23534208536148,
+        "cheeger_priority": 15.23534208536148,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 15.23534208536148,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.011579044768076854,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2187119359029499,
+              51.43266430035365
+            ],
+            [
+              -0.2187119359029499,
+              51.421861385897195
+            ],
+            [
+              -0.2295148503594019,
+              51.421861385897195
+            ],
+            [
+              -0.2295148503594019,
+              51.43266430035365
+            ],
+            [
+              -0.2187119359029499,
+              51.43266430035365
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-23-24",
+        "temperatureC": 35.35634231567383,
+        "lst": 35.35634231567383,
+        "coolingAccessScore": 81.84407949447632,
+        "cooling_access_score": 81.84407949447632,
+        "cooling_access": 81.84407949447632,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 18.15592050552368,
+        "cheegerPriority": 30.417662858963013,
+        "cheeger_priority": 30.417662858963013,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 30.417662858963013,
+        "priority_class": "watch",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.008946214743242163,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.19710610699004583,
+              51.43266430035365
+            ],
+            [
+              -0.19710610699004583,
+              51.421861385897195
+            ],
+            [
+              -0.20790902144649787,
+              51.421861385897195
+            ],
+            [
+              -0.20790902144649787,
+              51.43266430035365
+            ],
+            [
+              -0.19710610699004583,
+              51.43266430035365
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-23-26",
+        "temperatureC": 37.46657180786133,
+        "lst": 37.46657180786133,
+        "coolingAccessScore": 65.9337043762207,
+        "cooling_access_score": 65.9337043762207,
+        "cooling_access": 65.9337043762207,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 34.0662956237793,
+        "cheegerPriority": 55.68253993988037,
+        "cheeger_priority": 55.68253993988037,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 55.68253993988037,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.005437481819332355,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.1863031925335938,
+              51.43266430035365
+            ],
+            [
+              -0.1863031925335938,
+              51.421861385897195
+            ],
+            [
+              -0.19710610699004583,
+              51.421861385897195
+            ],
+            [
+              -0.19710610699004583,
+              51.43266430035365
+            ],
+            [
+              -0.1863031925335938,
+              51.43266430035365
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-23-27",
+        "temperatureC": 38.33195114135742,
+        "lst": 38.33195114135742,
+        "coolingAccessScore": 56.876230239868164,
+        "cooling_access_score": 56.876230239868164,
+        "cooling_access": 56.876230239868164,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 43.123769760131836,
+        "cheegerPriority": 66.92984700202942,
+        "cheeger_priority": 66.92984700202942,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 66.92984700202942,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004083697243842539,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.20790902144649787,
+              51.421861385897195
+            ],
+            [
+              -0.20790902144649787,
+              51.41105847144075
+            ],
+            [
+              -0.2187119359029499,
+              51.41105847144075
+            ],
+            [
+              -0.2187119359029499,
+              51.421861385897195
+            ],
+            [
+              -0.20790902144649787,
+              51.421861385897195
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-24-25",
+        "temperatureC": 38.086456298828125,
+        "lst": 38.086456298828125,
+        "coolingAccessScore": 62.38278150558472,
+        "cooling_access_score": 62.38278150558472,
+        "cooling_access": 62.38278150558472,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 37.61721849441528,
+        "cheegerPriority": 62.71117925643921,
+        "cheeger_priority": 62.71117925643921,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 62.71117925643921,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.005633375461298985,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.19710610699004583,
+              51.421861385897195
+            ],
+            [
+              -0.19710610699004583,
+              51.41105847144075
+            ],
+            [
+              -0.20790902144649787,
+              51.41105847144075
+            ],
+            [
+              -0.20790902144649787,
+              51.421861385897195
+            ],
+            [
+              -0.19710610699004583,
+              51.421861385897195
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-24-26",
+        "temperatureC": 38.25751876831055,
+        "lst": 38.25751876831055,
+        "coolingAccessScore": 56.248539686203,
+        "cooling_access_score": 56.248539686203,
+        "cooling_access": 56.248539686203,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 43.751460313797,
+        "cheegerPriority": 66.45480990409851,
+        "cheeger_priority": 66.45480990409851,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 66.45480990409851,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004279462167295472,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2295148503594019,
+              51.41105847144075
+            ],
+            [
+              -0.2295148503594019,
+              51.40025555698429
+            ],
+            [
+              -0.24031776481585396,
+              51.40025555698429
+            ],
+            [
+              -0.24031776481585396,
+              51.41105847144075
+            ],
+            [
+              -0.2295148503594019,
+              51.41105847144075
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-25-23",
+        "temperatureC": 37.86887741088867,
+        "lst": 37.86887741088867,
+        "coolingAccessScore": 68.58456134796143,
+        "cooling_access_score": 68.58456134796143,
+        "cooling_access": 68.58456134796143,
+        "cooling_access_class": "good",
+        "access_class": "good",
+        "cooling_sink_resistance_proxy": 31.415438652038574,
+        "cheegerPriority": 58.509743213653564,
+        "cheeger_priority": 58.509743213653564,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 58.509743213653564,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.010615367028465895,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2187119359029499,
+              51.41105847144075
+            ],
+            [
+              -0.2187119359029499,
+              51.40025555698429
+            ],
+            [
+              -0.2295148503594019,
+              51.40025555698429
+            ],
+            [
+              -0.2295148503594019,
+              51.41105847144075
+            ],
+            [
+              -0.2187119359029499,
+              51.41105847144075
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-25-24",
+        "temperatureC": 37.96554183959961,
+        "lst": 37.96554183959961,
+        "coolingAccessScore": 64.49781060218811,
+        "cooling_access_score": 64.49781060218811,
+        "cooling_access": 64.49781060218811,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 35.50218939781189,
+        "cheegerPriority": 60.84234118461609,
+        "cheeger_priority": 60.84234118461609,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 60.84234118461609,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.00822059743558215,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.20790902144649787,
+              51.41105847144075
+            ],
+            [
+              -0.20790902144649787,
+              51.40025555698429
+            ],
+            [
+              -0.2187119359029499,
+              51.40025555698429
+            ],
+            [
+              -0.2187119359029499,
+              51.41105847144075
+            ],
+            [
+              -0.20790902144649787,
+              51.41105847144075
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-25-25",
+        "temperatureC": 38.281280517578125,
+        "lst": 38.281280517578125,
+        "coolingAccessScore": 56.115615367889404,
+        "cooling_access_score": 56.115615367889404,
+        "cooling_access": 56.115615367889404,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 43.884384632110596,
+        "cheegerPriority": 66.72311425209045,
+        "cheeger_priority": 66.72311425209045,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 66.72311425209045,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.005550259380979128,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.19710610699004583,
+              51.41105847144075
+            ],
+            [
+              -0.19710610699004583,
+              51.40025555698429
+            ],
+            [
+              -0.20790902144649787,
+              51.40025555698429
+            ],
+            [
+              -0.20790902144649787,
+              51.41105847144075
+            ],
+            [
+              -0.19710610699004583,
+              51.41105847144075
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-25-26",
+        "temperatureC": 37.382240295410156,
+        "lst": 37.382240295410156,
+        "coolingAccessScore": 48.47465753555298,
+        "cooling_access_score": 48.47465753555298,
+        "cooling_access": 48.47465753555298,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 51.52534246444702,
+        "cheegerPriority": 61.006081104278564,
+        "cheeger_priority": 61.006081104278564,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 61.006081104278564,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.00407947091608391,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.24031776481585396,
+              51.40025555698429
+            ],
+            [
+              -0.24031776481585396,
+              51.38945264252784
+            ],
+            [
+              -0.25112067927230597,
+              51.38945264252784
+            ],
+            [
+              -0.25112067927230597,
+              51.40025555698429
+            ],
+            [
+              -0.24031776481585396,
+              51.40025555698429
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-26-22",
+        "temperatureC": 38.0080680847168,
+        "lst": 38.0080680847168,
+        "coolingAccessScore": 61.11847758293152,
+        "cooling_access_score": 61.11847758293152,
+        "cooling_access": 61.11847758293152,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 38.88152241706848,
+        "cheegerPriority": 62.42203712463379,
+        "cheeger_priority": 62.42203712463379,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 62.42203712463379,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.01158078531947358,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2295148503594019,
+              51.40025555698429
+            ],
+            [
+              -0.2295148503594019,
+              51.38945264252784
+            ],
+            [
+              -0.24031776481585396,
+              51.38945264252784
+            ],
+            [
+              -0.24031776481585396,
+              51.40025555698429
+            ],
+            [
+              -0.2295148503594019,
+              51.40025555698429
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-26-23",
+        "temperatureC": 37.32728958129883,
+        "lst": 37.32728958129883,
+        "coolingAccessScore": 60.12464165687561,
+        "cooling_access_score": 60.12464165687561,
+        "cooling_access": 60.12464165687561,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 39.87535834312439,
+        "cheegerPriority": 56.41569495201111,
+        "cheeger_priority": 56.41569495201111,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 56.41569495201111,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.009774867501763975,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2187119359029499,
+              51.40025555698429
+            ],
+            [
+              -0.2187119359029499,
+              51.38945264252784
+            ],
+            [
+              -0.2295148503594019,
+              51.38945264252784
+            ],
+            [
+              -0.2295148503594019,
+              51.40025555698429
+            ],
+            [
+              -0.2187119359029499,
+              51.40025555698429
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-26-24",
+        "temperatureC": 37.51560974121094,
+        "lst": 37.51560974121094,
+        "coolingAccessScore": 56.124913692474365,
+        "cooling_access_score": 56.124913692474365,
+        "cooling_access": 56.124913692474365,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 43.875086307525635,
+        "cheegerPriority": 59.57332253456116,
+        "cheeger_priority": 59.57332253456116,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 59.57332253456116,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.007779360316461863,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.20790902144649787,
+              51.40025555698429
+            ],
+            [
+              -0.20790902144649787,
+              51.38945264252784
+            ],
+            [
+              -0.2187119359029499,
+              51.38945264252784
+            ],
+            [
+              -0.2187119359029499,
+              51.40025555698429
+            ],
+            [
+              -0.20790902144649787,
+              51.40025555698429
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-26-25",
+        "temperatureC": 37.28371047973633,
+        "lst": 37.28371047973633,
+        "coolingAccessScore": 53.26235294342041,
+        "cooling_access_score": 53.26235294342041,
+        "cooling_access": 53.26235294342041,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 46.73764705657959,
+        "cheegerPriority": 58.41073989868164,
+        "cheeger_priority": 58.41073989868164,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 58.41073989868164,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.00561861202521581,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.19710610699004583,
+              51.40025555698429
+            ],
+            [
+              -0.19710610699004583,
+              51.38945264252784
+            ],
+            [
+              -0.20790902144649787,
+              51.38945264252784
+            ],
+            [
+              -0.20790902144649787,
+              51.40025555698429
+            ],
+            [
+              -0.19710610699004583,
+              51.40025555698429
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-26-26",
+        "temperatureC": 37.59633255004883,
+        "lst": 37.59633255004883,
+        "coolingAccessScore": 44.793930649757385,
+        "cooling_access_score": 44.793930649757385,
+        "cooling_access": 44.793930649757385,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 55.206069350242615,
+        "cheegerPriority": 64.29260969161987,
+        "cheeger_priority": 64.29260969161987,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 64.29260969161987,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0033527790949760203,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2295148503594019,
+              51.38945264252784
+            ],
+            [
+              -0.2295148503594019,
+              51.37864972807139
+            ],
+            [
+              -0.24031776481585396,
+              51.37864972807139
+            ],
+            [
+              -0.24031776481585396,
+              51.38945264252784
+            ],
+            [
+              -0.2295148503594019,
+              51.38945264252784
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-27-23",
+        "temperatureC": 37.718719482421875,
+        "lst": 37.718719482421875,
+        "coolingAccessScore": 50.85909962654114,
+        "cooling_access_score": 50.85909962654114,
+        "cooling_access": 50.85909962654114,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 49.14090037345886,
+        "cheegerPriority": 63.31212520599365,
+        "cheeger_priority": 63.31212520599365,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 63.31212520599365,
+        "priority_class": "moderate",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0069197203824753395,
+        "fiedlerSide": 1
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2187119359029499,
+              51.38945264252784
+            ],
+            [
+              -0.2187119359029499,
+              51.37864972807139
+            ],
+            [
+              -0.2295148503594019,
+              51.37864972807139
+            ],
+            [
+              -0.2295148503594019,
+              51.38945264252784
+            ],
+            [
+              -0.2187119359029499,
+              51.38945264252784
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-27-24",
+        "temperatureC": 38.94655990600586,
+        "lst": 38.94655990600586,
+        "coolingAccessScore": 47.59657680988312,
+        "cooling_access_score": 47.59657680988312,
+        "cooling_access": 47.59657680988312,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 52.40342319011688,
+        "cheegerPriority": 75.91429948806763,
+        "cheeger_priority": 75.91429948806763,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 75.91429948806763,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.00626566374385491,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.20790902144649787,
+              51.38945264252784
+            ],
+            [
+              -0.20790902144649787,
+              51.37864972807139
+            ],
+            [
+              -0.2187119359029499,
+              51.37864972807139
+            ],
+            [
+              -0.2187119359029499,
+              51.38945264252784
+            ],
+            [
+              -0.20790902144649787,
+              51.38945264252784
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-27-25",
+        "temperatureC": 38.7691650390625,
+        "lst": 38.7691650390625,
+        "coolingAccessScore": 43.9301073551178,
+        "cooling_access_score": 43.9301073551178,
+        "cooling_access": 43.9301073551178,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 56.0698926448822,
+        "cheegerPriority": 75.54181814193726,
+        "cheeger_priority": 75.54181814193726,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 75.54181814193726,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004235699284422624,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.19710610699004583,
+              51.38945264252784
+            ],
+            [
+              -0.19710610699004583,
+              51.37864972807139
+            ],
+            [
+              -0.20790902144649787,
+              51.37864972807139
+            ],
+            [
+              -0.20790902144649787,
+              51.38945264252784
+            ],
+            [
+              -0.19710610699004583,
+              51.38945264252784
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-27-26",
+        "temperatureC": 38.14885711669922,
+        "lst": 38.14885711669922,
+        "coolingAccessScore": 41.51793420314789,
+        "cooling_access_score": 41.51793420314789,
+        "cooling_access": 41.51793420314789,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 58.48206579685211,
+        "cheegerPriority": 70.59630751609802,
+        "cheeger_priority": 70.59630751609802,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 70.59630751609802,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0025736841120411248,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2295148503594019,
+              51.37864972807139
+            ],
+            [
+              -0.2295148503594019,
+              51.36784681361494
+            ],
+            [
+              -0.24031776481585396,
+              51.36784681361494
+            ],
+            [
+              -0.24031776481585396,
+              51.37864972807139
+            ],
+            [
+              -0.2295148503594019,
+              51.37864972807139
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-28-23",
+        "temperatureC": 38.04910659790039,
+        "lst": 38.04910659790039,
+        "coolingAccessScore": 40.192076563835144,
+        "cooling_access_score": 40.192076563835144,
+        "cooling_access": 40.192076563835144,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 59.807923436164856,
+        "cheegerPriority": 70.12931108474731,
+        "cheeger_priority": 70.12931108474731,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 70.12931108474731,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0038270953654984934,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.2187119359029499,
+              51.37864972807139
+            ],
+            [
+              -0.2187119359029499,
+              51.36784681361494
+            ],
+            [
+              -0.2295148503594019,
+              51.36784681361494
+            ],
+            [
+              -0.2295148503594019,
+              51.37864972807139
+            ],
+            [
+              -0.2187119359029499,
+              51.37864972807139
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-28-24",
+        "temperatureC": 38.74198913574219,
+        "lst": 38.74198913574219,
+        "coolingAccessScore": 36.92333996295929,
+        "cooling_access_score": 36.92333996295929,
+        "cooling_access": 36.92333996295929,
+        "cooling_access_class": "limited",
+        "access_class": "limited",
+        "cooling_sink_resistance_proxy": 63.07666003704071,
+        "cheegerPriority": 77.7405321598053,
+        "cheeger_priority": 77.7405321598053,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 77.7405321598053,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.004170687072837494,
+        "fiedlerSide": 0
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -0.20790902144649787,
+              51.37864972807139
+            ],
+            [
+              -0.20790902144649787,
+              51.36784681361494
+            ],
+            [
+              -0.2187119359029499,
+              51.36784681361494
+            ],
+            [
+              -0.2187119359029499,
+              51.37864972807139
+            ],
+            [
+              -0.20790902144649787,
+              51.37864972807139
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "componentId": "source-1",
+        "spectralComponentId": "source-1-reduced-1",
+        "sourcePixelCount": 1369745,
+        "reducedCellCount": 1390,
+        "lambda2": 0.0008630731507116525,
+        "cheegerConductance": 0.007401479169338191,
+        "fiedlerCutSize": 660,
+        "fiedlerSetSize": 660,
+        "cheegerCutEdgeCount": 36,
+        "factor": 28,
+        "cell_id": "source-1-reduced-1-28-25",
+        "temperatureC": 39.24644088745117,
+        "lst": 39.24644088745117,
+        "coolingAccessScore": 34.059128165245056,
+        "cooling_access_score": 34.059128165245056,
+        "cooling_access": 34.059128165245056,
+        "cooling_access_class": "low",
+        "access_class": "low",
+        "cooling_sink_resistance_proxy": 65.94087183475494,
+        "cheegerPriority": 83.45140814781189,
+        "cheeger_priority": 83.45140814781189,
+        "cheeger_boundary": true,
+        "isCheegerBoundary": true,
+        "priority": 83.45140814781189,
+        "priority_class": "high",
+        "truthStatus": "observed_derived_candidate",
+        "component_level": true,
+        "data_scope": "connected_component_only",
+        "citywide": false,
+        "fiedlerValue": -0.0030104742613517622,
+        "fiedlerSide": 0
+      }
+    }
+  ]
+}

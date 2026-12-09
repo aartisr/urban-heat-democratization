@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "cityId": "london",
+  "status": "metric_range_stable_partition_review_required",
+  "sourceArray": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_lst_celsius.npy",
+  "runs": [
+    {
+      "report": "data/cities/london/metadata/componentwise_sensitivity_size80.json",
+      "maxAnalyzedDimension": 80,
+      "analyzedCellCount": 1390,
+      "lambda2": 0.0008681111442338162,
+      "cheegerConductance": 0.007653626659472587,
+      "fiedlerCutSize": 660,
+      "reducedComponentCount": 1
+    },
+    {
+      "report": "data/cities/london/metadata/componentwise_graph_pilot.json",
+      "maxAnalyzedDimension": 120,
+      "analyzedCellCount": 3290,
+      "lambda2": 0.0004496233257592036,
+      "cheegerConductance": 0.006674808785084747,
+      "fiedlerCutSize": 1649,
+      "reducedComponentCount": 1
+    },
+    {
+      "report": "data/cities/london/metadata/componentwise_sensitivity_size160.json",
+      "maxAnalyzedDimension": 160,
+      "analyzedCellCount": 6372,
+      "lambda2": 0.0002549384159912135,
+      "cheegerConductance": 0.0075790833381952786,
+      "fiedlerCutSize": 3081,
+      "reducedComponentCount": 2
+    }
+  ],
+  "conductanceMaxMinRatio": 1.1466435827457808,
+  "partitionPersistenceAssessed": false,
+  "outputsPromoted": false,
+  "interpretation": "Metric magnitude changes with conservative graph resolution. Spatial partition persistence requires a separate geometry-aligned comparison before release.",
+  "nextStep": "Compare aligned Fiedler partitions and Cheeger seams across scales; do not promote from metric similarity alone."
+}

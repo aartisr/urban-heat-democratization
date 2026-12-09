@@ -27,6 +27,7 @@
     "heatmap": "data/cities/london/overlays/landsat_2025_componentwise_candidate/heatmap_candidate.geojson",
     "cheeger": "data/cities/london/overlays/landsat_2025_componentwise_candidate/cheeger_candidate.geojson",
     "cooling": "data/cities/london/overlays/landsat_2025_componentwise_candidate/cooling_candidate.geojson",
+    "action_readiness": "data/cities/london/overlays/landsat_2025_componentwise_candidate/action_readiness_candidate.geojson",
     "fiedler_partition": "data/cities/london/overlays/landsat_2025_componentwise_candidate/fiedler_partition_candidate.geojson"
   },
   "outputsPromoted": false,

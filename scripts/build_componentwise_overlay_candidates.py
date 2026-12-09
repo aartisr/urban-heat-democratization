@@ -65,7 +65,7 @@ def build_candidates(metadata_path: Path, boundary_path: Path, output_dir: Path,
     boundary_payload = json.loads(boundary_path.read_text(encoding="utf-8"))
     boundary_features = boundary_payload.get("features", [boundary_payload])
     boundary = unary_union([shape(feature["geometry"]) for feature in boundary_features if feature.get("geometry")])
-    output_features: dict[str, list[dict[str, object]]] = {"heatmap": [], "cheeger": [], "cooling": [], "fiedler_partition": []}
+    output_features: dict[str, list[dict[str, object]]] = {"heatmap": [], "cheeger": [], "cooling": [], "action_readiness": [], "fiedler_partition": []}
     metrics: list[dict[str, object]] = []
     candidates = sorted(((int((labels == label).sum()), label) for label in range(1, count + 1) if int((labels == label).sum()) >= minimum_pixels), reverse=True)[:max_components]
     for source_pixels, source_label in candidates:
@@ -184,6 +184,24 @@ def build_candidates(metadata_path: Path, boundary_path: Path, output_dir: Path,
                     output_features["heatmap"].append(heat_feature)
                 if cooling_feature:
                     output_features["cooling"].append(cooling_feature)
+                action_feature = _feature(
+                    cell_transform,
+                    row,
+                    col,
+                    {
+                        "overlayType": "action-readiness-component-candidate",
+                        "street_intervention_signal": props["priority"],
+                        "actionReadinessScore": props["priority"],
+                        "componentId": component_id,
+                        "spectralComponentId": spectral_id,
+                        "truthStatus": "derived_candidate",
+                        "data_scope": "connected_component_only",
+                        "citywide": False,
+                    },
+                    boundary,
+                )
+                if action_feature:
+                    output_features["action_readiness"].append(action_feature)
                 partition_feature = _feature(
                     cell_transform,
                     row,

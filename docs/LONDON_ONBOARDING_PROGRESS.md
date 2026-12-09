@@ -2,7 +2,7 @@
 
 Last updated: **2026-12-09**  
 Current release state: **upload-first; boundary workspace enabled; thermal-only evidence released**
-Current active stage: **Step 6 — independent-sensor and scoped spectral review**
+Current active stage: **Step 6 — resolve independent-sensor and spectral release blockers**
 
 This is the execution ledger for London. The detailed design and data
 analysis remain in [`LONDON_ONBOARDING_PLAN.md`](LONDON_ONBOARDING_PLAN.md).
@@ -84,9 +84,17 @@ backward-compatible for already-published cities.
 - London thermal candidate promotion: **passed**, observed Landsat candidate
   released through a thermal-only manifest with 98.760583% valid boundary
   coverage; spectral and action layers remain disabled.
+- London ECOSTRESS acquisition: **blocked pending Earthdata login**; public
+  granule metadata and the selected overpass plan are present, but raw assets
+  require credentials that are not available in this environment.
+- London spectral candidate validation: **passed**, heatmap, cooling, Cheeger,
+  and Action Readiness candidate collections are complete and non-promoted.
+- London spectral persistence: **blocked**, minimum seam overlap across the
+  80/120/160 resolution runs is approximately zero; no spectral release is
+  eligible.
 - London onboarding contract: **passed**, top-level status `upload_first`,
   release stage `thermal_only`, with no errors.
-- London-specific Python tests: **5 passed**.
+- London-specific Python tests: **6 passed**.
 - Boundary cross-check and reviewer-evidence tests: **12 passed**.
 - Lean-runtime smoke test: **passed for all 8 catalog cities** with native
   research dependencies blocked.
@@ -118,18 +126,21 @@ they are not being weakened to make London pass.
 4. Processed the selected scene with QA_PIXEL and QA_RADSAT masking, completed
    the three thermal candidate review gates, and promoted a thermal-only map
    manifest. Missing pixels remain unavailable; no citywide average is inferred.
-5. Generated a component-wise spectral/action candidate bundle from the
-   registered thermal grid. It remains non-promoted pending independent review.
+5. Generated and validated a complete component-wise spectral/action candidate
+   bundle from the registered thermal grid. It remains non-promoted pending
+   independent review and persistence checks.
 
 ## Step 6 — next sequential slice
 
-1. Authenticate only if an Earthdata session is available, download the selected
-   ECOSTRESS overpass plan, and run its independent-sensor QA contract.
+1. Provide `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD` only in the downloader
+   process, download the selected ECOSTRESS overpass, and run independent-sensor
+   QA. Current status: `blocked_pending_earthdata_login`.
 2. Prepare the London independent-sensor comparison and reviewer packet; do not
    harmonize or merge Landsat and ECOSTRESS observations automatically.
-3. Complete the scale-sensitivity and scoped spectral release reviews before
-   adding cheeger, cooling-access, fiedler, or action-readiness layers to the
-   active map manifest.
+3. Rework or review the componentwise spectral method because London’s current
+   persistence report is `geometry_persistence_failed_review_required` with
+   minimum seam overlap approximately zero. Do not weaken the threshold or
+   publish these layers until the instability is resolved.
 
 ## Implementation commits
 
@@ -139,5 +150,7 @@ they are not being weakened to make London pass.
 - `52d12be` — approved boundary registration and London thermal research plan
 - `pending` — London thermal inventory, QA processing, candidate review, and
   thermal-only promotion
+- `pending` — London componentwise candidate completion and resolution-scale
+  persistence diagnostics
 - `91c3b77` — added proactive lean-runtime onboarding smoke tests
 - `faf71e5` — kept geospatial research dependencies out of runtime imports

@@ -3,6 +3,7 @@ from pathlib import Path
 
 from core.boundary_review_evidence import validate_boundary_review_evidence
 from core.city_onboarding_contract import validate_city_onboarding
+from core.componentwise_overlay_validation import validate_candidates
 from core.cities import get_city_profile
 
 
@@ -71,3 +72,14 @@ def test_london_thermal_release_is_checksum_bound_and_spectral_layers_remain_gat
     assert manifest["layers"] == {}
     assert manifest["contract"]["promotionException"]["spectralLayersReleased"] is False
     assert manifest["contract"]["promotionException"]["actionReadinessReleased"] is False
+
+
+def test_london_componentwise_candidates_are_complete_but_not_promoted():
+    result = validate_candidates(
+        "london",
+        ROOT / "data/cities/london/overlays/landsat_2025_componentwise_candidate",
+        ROOT / "data/cities/london/boundary/municipal_boundary.geojson",
+    )
+    assert result["valid"] is True
+    assert result["outputsPromoted"] is False
+    assert set(result["featureCounts"]) == {"heatmap", "cooling", "cheeger", "action"}

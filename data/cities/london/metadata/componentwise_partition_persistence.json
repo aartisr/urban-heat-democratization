@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "cityId": "london",
+  "status": "geometry_persistence_failed_review_required",
+  "sourceMetadata": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_metadata.json",
+  "sourceMetadataSha256": "a13b8ad636312fb29d9184bd8cc45b7523932e1cd2ab533a3a951926d663026c",
+  "thresholds": {
+    "partitionAreaAgreement": 0.75,
+    "seamOverlapCoefficient": 0.35
+  },
+  "minimumPartitionAreaAgreement": 0.9046762342657534,
+  "minimumSeamOverlapCoefficient": 1.6509457141270173e-16,
+  "comparisons": [
+    {
+      "leftDimension": 80,
+      "rightDimension": 120,
+      "partitionAreaAgreement": 0.9568192722645472,
+      "labelInversionApplied": false,
+      "seamOverlapCoefficient": 0.29677835540547154
+    },
+    {
+      "leftDimension": 80,
+      "rightDimension": 160,
+      "partitionAreaAgreement": 0.9046762342657534,
+      "labelInversionApplied": false,
+      "seamOverlapCoefficient": 1.6509457141270173e-16
+    },
+    {
+      "leftDimension": 120,
+      "rightDimension": 160,
+      "partitionAreaAgreement": 0.9479080720572057,
+      "labelInversionApplied": false,
+      "seamOverlapCoefficient": 0.09745166951594735
+    }
+  ],
+  "runs": [
+    {
+      "maxAnalyzedDimension": 80,
+      "fiedlerFeatureCount": 1390,
+      "seamFeatureCount": 75
+    },
+    {
+      "maxAnalyzedDimension": 120,
+      "fiedlerFeatureCount": 3290,
+      "seamFeatureCount": 146
+    },
+    {
+      "maxAnalyzedDimension": 160,
+      "fiedlerFeatureCount": 6377,
+      "seamFeatureCount": 249
+    }
+  ],
+  "outputsPromoted": false,
+  "interpretation": "Fiedler labels are matched with orientation invariance. Cheeger seam persistence uses overlap relative to the smaller seam area; neither metric is a citywide finding.",
+  "nextStep": "Run independent-evidence comparison and accountable domain/release review; this diagnostic cannot promote overlays by itself."
+}
