@@ -11,7 +11,7 @@
   },
   "functions": {
     "api/main.py": {
-      "includeFiles": "{data/city_catalog.json,data/cities/**/boundary/*.geojson,data/cities/**/overlays/**/*.geojson,data/cities/**/metadata/*.json,data/cities/**/thermal/**/*.npy}",
+      "includeFiles": "{data/*.json,data/cities/**/boundary/**/*,data/cities/**/context/**/*,data/cities/**/guides/**/*,data/cities/**/metadata/**/*,data/cities/**/overlays/**/*,data/cities/**/sources/**/*,data/cities/**/thermal/**/*.json,data/cities/**/thermal/**/*.npy,docs/**/*.md}",
       "excludeFiles": "{.venv/**,venv/**,web/**,site/**,tests/**,data/runtime/**,docs/screenshots/**}",
       "maxDuration": 60
     }
