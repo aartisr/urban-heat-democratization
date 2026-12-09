@@ -1,0 +1,40 @@
+{
+  "id": "london",
+  "name": "London",
+  "region": "Greater London, England, UK",
+  "population": "9.1M (ONS mid-2024 estimate)",
+  "timezone": "Europe/London",
+  "baselineTempC": 36.8,
+  "canopyCoverage": "19.6% (2022 imagery, published 2024)",
+  "planningCostMultiplier": 1.0,
+  "description": "Greater London package with observed Landsat thermal reference and scoped component-wise spectral/action evidence.",
+  "releaseStage": "validated_review",
+  "onboardingStage": 5,
+  "lastUpdated": "2026-12-09T00:00:00Z",
+  "keywords": ["urban_heat", "equity", "tree_canopy"],
+  "metadataEvidence": {
+    "population": {
+      "sourceLabel": "Greater London Authority — London in Figures / ONS",
+      "sourceUrl": "https://apps.london.gov.uk/state-of-london/report/london-in-figures",
+      "asOf": "2024",
+      "method": "ONS mid-year population estimate",
+      "scope": "Greater London",
+      "limitation": "Rounded for display; the estimate is revised by ONS and is not a census count."
+    },
+    "baselineTempC": {
+      "sourcePath": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_metadata.json",
+      "asOf": "2025-08-11",
+      "method": "Mean observed Landsat land-surface temperature over valid pixels",
+      "scope": "Registered Greater London thermal candidate",
+      "limitation": "Observed scene reference, not air temperature, personal exposure, or a climatological baseline."
+    },
+    "canopyCoverage": {
+      "sourceLabel": "Greater London Authority — Tree Canopy Cover 2024",
+      "sourceUrl": "https://www.london.gov.uk/who-we-are/what-london-assembly-does/london-assembly-research-unit-publications/tree-canopy-cover-london",
+      "asOf": "2022 imagery / published 2024",
+      "method": "GLA modelled tree-canopy assessment",
+      "scope": "Greater London",
+      "limitation": "Estimate has an approximately ±0.3 percentage-point margin of error and reflects modelled 2022 imagery."
+    }
+  }
+}

@@ -119,10 +119,11 @@ describe("api client", () => {
       "los-angeles",
       "houston",
       "bengaluru",
+      "london",
       "custom",
     ]);
     expect(cities.find((city) => city.id === "boston")?.releaseStage).toBe("bundled");
-    expect(cities.find((city) => city.id === "bengaluru")?.baselineTempC).toBeNull();
+    expect(cities.find((city) => city.id === "bengaluru")?.baselineTempC).toBe(39.5);
     expect(fetchMock).toHaveBeenCalledTimes(3);
   });
 

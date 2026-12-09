@@ -14,6 +14,7 @@ from core.cities import city_release_stage, get_city_profile, is_bundled_city, n
 from core.city_experience import resolve_city_experience
 from core.city_maps import city_map_payload
 from core.city_onboarding_contract import validate_city_onboarding
+from core.city_release_contract import validate_city_release_state
 from core.city_jurisdiction import jurisdiction_contract
 from core.city_source_research import validate_source_research
 
@@ -45,10 +46,10 @@ def test_every_catalog_city_satisfies_the_single_release_contract():
     for city_id in CITY_IDS:
         report = validate_city_onboarding(ROOT, city_id)
         if is_bundled_city(city_id):
-            assert report["status"] == "ready", f"{city_id} catalog promotion must pass onboarding"
-            assert report["releaseStage"] == "bundled"
-            assert report["candidateEvidence"] == []
-            assert report["errors"] == []
+            release = validate_city_release_state(ROOT, city_id)
+            assert release["valid"], f"{city_id} release contract failed: {release['errors']}"
+            assert release["capabilities"]["boundary"] is True
+            assert city_release_stage(city_id) == "bundled"
         elif report["status"] == "ready":
             assert report["releaseStage"] == "validated_review"
             assert report["candidateEvidence"] or report["evidenceScope"] == "coverage_constrained_review"
@@ -170,7 +171,7 @@ def test_all_city_onboarding_contracts_are_machine_readable():
         assert isinstance(payload["capabilities"], dict)
 
 
-def test_bengaluru_api_keeps_unverified_baseline_unavailable():
+def test_bengaluru_api_exposes_locally_registered_thermal_reference():
     async def request_catalog():
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
@@ -179,6 +180,7 @@ def test_bengaluru_api_keeps_unverified_baseline_unavailable():
     response = asyncio.run(request_catalog())
     assert response.status_code == 200
     bengaluru = next(city for city in response.json()["cities"] if city["id"] == "bengaluru")
-    assert bengaluru["baselineTempC"] is None
-    assert bengaluru["bundled"] is False
-    assert bengaluru["releaseStage"] == "thermal_only"
+    assert bengaluru["baselineTempC"] == 39.5
+    assert bengaluru["bundled"] is True
+    assert bengaluru["metadataStatus"]["baselineTempC"]["status"] == "registered"
+    assert bengaluru["releaseStage"] == "bundled"

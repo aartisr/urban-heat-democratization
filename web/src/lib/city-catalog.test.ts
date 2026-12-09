@@ -12,12 +12,13 @@ describe("canonical city catalog", () => {
       "los-angeles",
       "houston",
       "bengaluru",
+      "london",
       "custom",
     ]);
     expect(CITY_CATALOG.find((city) => city.id === "bengaluru")).toMatchObject({
-      status: "Needs boundary",
-      bundled: false,
-      baselineTempC: null,
+      status: "Ready",
+      bundled: true,
+      baselineTempC: 39.5,
     });
   });
 

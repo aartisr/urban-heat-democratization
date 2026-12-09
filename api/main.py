@@ -178,6 +178,7 @@ class CityProfileResponse(BaseModel):
     onboarding: dict[str, object] | None = None
     expectedBounds: tuple[float, float, float, float] | None = None
     metadataStatus: dict[str, object] = Field(default_factory=dict)
+    metadataEvidence: dict[str, object] = Field(default_factory=dict)
 
 
 class AddressAdviceLayerResponse(BaseModel):
@@ -801,8 +802,11 @@ def _profile_to_city_response(profile_dict: dict[str, object]) -> dict[str, obje
     bundled = is_bundled_city(key)
     release_stage = city_release_stage(key)
     boundary_available = resolve_boundary_path(key, repo_root=_repo_root()) is not None
-    def metadata_field(value: object, label: str) -> dict[str, object]:
+    metadata_evidence = profile_dict.get("metadata_evidence", profile_dict.get("metadataEvidence"))
+
+    def metadata_field(value: object, label: str, field_key: str) -> dict[str, object]:
         text = str(value).strip() if value is not None else ""
+        evidence = metadata_evidence.get(field_key) if isinstance(metadata_evidence, dict) else None
         if not text or text.lower() in {"unknown", "not registered", "none", "null"}:
             return {
                 "status": "unavailable",
@@ -815,11 +819,14 @@ def _profile_to_city_response(profile_dict: dict[str, object]) -> dict[str, obje
                 "value": value,
                 "reason": f"{label} must be supplied and verified for this city.",
             }
-        return {
+        result = {
             "status": "registered",
             "value": value,
             "reason": f"{label} is registered in the canonical city catalog; freshness and provenance remain part of the city evidence record.",
         }
+        if isinstance(evidence, dict):
+            result["reason"] = str(evidence.get("limitation") or evidence.get("method") or result["reason"])
+        return result
 
     return {
         "id": key,
@@ -842,10 +849,11 @@ def _profile_to_city_response(profile_dict: dict[str, object]) -> dict[str, obje
         "onboarding": profile_dict.get("onboarding") if isinstance(profile_dict.get("onboarding"), dict) else None,
         "expectedBounds": profile_dict.get("expected_bounds"),
         "metadataStatus": {
-            "population": metadata_field(profile_dict.get("population"), "Population"),
-            "baselineTempC": metadata_field(baseline_value, "Baseline heat"),
-            "canopyCoverage": metadata_field(canopy_value, "Canopy coverage"),
+            "population": metadata_field(profile_dict.get("population"), "Population", "population"),
+            "baselineTempC": metadata_field(baseline_value, "Baseline heat", "baselineTempC"),
+            "canopyCoverage": metadata_field(canopy_value, "Canopy coverage", "canopyCoverage"),
         },
+        "metadataEvidence": metadata_evidence if isinstance(metadata_evidence, dict) else {},
     }
 
 

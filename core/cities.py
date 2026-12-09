@@ -22,6 +22,7 @@ class CityProfile:
     requires_uploaded_boundary: bool = False
     bundled: bool = False
     onboarding: dict[str, object] | None = None
+    metadata_evidence: dict[str, object] | None = None
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -135,6 +136,7 @@ def _load_city_catalog() -> dict[str, CityProfile]:
             requires_uploaded_boundary=bool(record.get("requiresUploadedBoundary", True)),
             bundled=bool(record.get("bundled", False)),
             onboarding=dict(record["onboarding"]) if isinstance(record.get("onboarding"), dict) else None,
+            metadata_evidence=dict(record["metadataEvidence"]) if isinstance(record.get("metadataEvidence"), dict) else None,
         )
     return catalog or _FALLBACK_CITY_REGISTRY
 
