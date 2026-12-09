@@ -287,6 +287,7 @@ def validate_boundary_promotion(repo_root: Path, city_id: str | None) -> dict[st
     if validation.get("boundsCheck") != "passed":
         errors.append("validation.boundsCheck must be 'passed'.")
     crosscheck_value = validation.get("crosscheckReport")
+    research_recomputation_deferred = False
     if crosscheck_value is not None:
         crosscheck_path = _city_file(
             repo_root, key, crosscheck_value, "validation.crosscheckReport", errors,
@@ -294,9 +295,25 @@ def validate_boundary_promotion(repo_root: Path, city_id: str | None) -> dict[st
         if crosscheck_path is not None:
             from .boundary_crosscheck import validate_boundary_crosscheck
 
-            crosscheck = validate_boundary_crosscheck(
-                repo_root, key, crosscheck_path, candidate_sha256=str(source.get("sha256", "")),
-            )
+            try:
+                crosscheck = validate_boundary_crosscheck(
+                    repo_root, key, crosscheck_path, candidate_sha256=str(source.get("sha256", "")),
+                )
+            except ModuleNotFoundError as exc:
+                # The deployable API intentionally omits native GIS packages.
+                # CI/research validation still recomputes the geometry; the
+                # runtime validates the stored, hash-bound report contract.
+                if str(getattr(exc, "name", "")).split(".", 1)[0] not in {
+                    "geopandas", "pandas", "pyproj", "rasterio", "scipy", "shapely",
+                }:
+                    raise
+                crosscheck = validate_boundary_crosscheck(
+                    repo_root, key, crosscheck_path,
+                    candidate_sha256=str(source.get("sha256", "")),
+                    recompute=False,
+                )
+                crosscheck["warning"] = "Spatial cross-check recomputation deferred to CI/research runtime."
+                research_recomputation_deferred = True
             errors.extend(f"Boundary cross-check: {error}" for error in crosscheck["errors"])
     review_evidence_value = validation.get("reviewEvidencePackage")
     if review_evidence_value is not None:
@@ -309,6 +326,7 @@ def validate_boundary_promotion(repo_root: Path, city_id: str | None) -> dict[st
 
             review_evidence = validate_boundary_review_evidence(
                 repo_root, key, review_evidence_path,
+                recompute_crosscheck=not research_recomputation_deferred,
             )
             errors.extend(
                 f"Boundary review evidence: {error}"

@@ -41,6 +41,7 @@ def build_boundary_review_evidence(
     legal_reference_receipts: list[Path],
     review_decisions_at_generation: dict[str, str] | None = None,
     allow_approved_for_recomputation: bool = False,
+    recompute_crosscheck: bool = True,
 ) -> dict[str, object]:
     """Assemble verified facts and unresolved questions without deciding reviews."""
     key = normalize_city_key(city_id)
@@ -68,6 +69,7 @@ def build_boundary_review_evidence(
     crosscheck = _load_object(crosscheck_path, "Cross-check report")
     crosscheck_validation = validate_boundary_crosscheck(
         repo_root, key, crosscheck_path, candidate_sha256=str(source["sha256"]),
+        recompute=recompute_crosscheck,
     )
     if crosscheck_validation["valid"] is not True:
         raise ValueError(f"Cross-check report is invalid: {crosscheck_validation['errors']}")
@@ -152,6 +154,8 @@ def validate_boundary_review_evidence(
     repo_root: Path,
     city_id: str,
     report_path: Path,
+    *,
+    recompute_crosscheck: bool = True,
 ) -> dict[str, object]:
     """Recompute the dossier from its immutable legal-reference receipts."""
     key = normalize_city_key(city_id)
@@ -167,6 +171,7 @@ def validate_boundary_review_evidence(
                 for review_type, decision in payload["reviewDecisions"].items()
             },
             allow_approved_for_recomputation=True,
+            recompute_crosscheck=recompute_crosscheck,
         )
     except (KeyError, TypeError, ValueError) as exc:
         return {"valid": False, "cityId": key, "errors": [str(exc)]}

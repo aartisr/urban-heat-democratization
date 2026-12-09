@@ -47,6 +47,9 @@ jobs:
       - name: Guard lean API import graph
         run: python scripts/check_runtime_imports.py
 
+      - name: Smoke-test lean API without research dependencies
+        run: PYTHONPATH=. python scripts/smoke_lean_runtime.py
+
       - name: Check maintained documentation links
         run: python scripts/check_docs_links.py
 

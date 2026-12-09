@@ -13,7 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME_MODULES = ("api/main.py",)
+RUNTIME_ROOTS = (ROOT / "api", ROOT / "core")
 RESEARCH_ONLY_ROOTS = {"rasterio", "shapely", "geopandas", "scipy", "pandas", "pyproj"}
 
 
@@ -53,7 +53,7 @@ def internal_module_paths(path: Path, node: ast.AST) -> list[Path]:
 def main() -> int:
     violations: list[str] = []
     visited: set[Path] = set()
-    pending = [ROOT / relative for relative in RUNTIME_MODULES]
+    pending = [path for root in RUNTIME_ROOTS for path in root.rglob("*.py")]
     while pending:
         path = pending.pop()
         if path in visited or not path.is_file():
@@ -70,7 +70,7 @@ def main() -> int:
         print("Lean runtime import contract failed:")
         print("\n".join(f"- {item}" for item in violations))
         return 1
-    print(f"Lean runtime import contract passed across {len(visited)} internal modules.")
+    print(f"Lean runtime import contract passed across {len(visited)} API/core modules.")
     return 0
 
 

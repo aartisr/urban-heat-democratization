@@ -194,8 +194,14 @@ def validate_boundary_crosscheck(
     report_path: Path,
     *,
     candidate_sha256: str | None = None,
+    recompute: bool = True,
 ) -> dict[str, object]:
-    """Verify report structure, receipts, hashes, and deterministic recomputation."""
+    """Verify report structure and hashes, optionally recomputing spatially.
+
+    The lean API can validate the immutable report contract without importing
+    native GIS libraries. Research/CI callers retain deterministic geometry
+    recomputation by using the default ``recompute=True``.
+    """
     key = normalize_city_key(city_id)
     errors: list[str] = []
     try:
@@ -220,6 +226,10 @@ def validate_boundary_crosscheck(
         try:
             candidate_receipt = repo_root / str(candidate["receipt"])
             reference_receipt = repo_root / str(reference["receipt"])
+            if not recompute:
+                if not candidate_receipt.is_file() or not reference_receipt.is_file():
+                    errors.append("Cross-check receipts must exist inside the repository.")
+                return {"valid": not errors, "errors": errors, "cityId": key, "recomputed": False}
             rebuilt = build_boundary_crosscheck(
                 repo_root, key, candidate_receipt, reference_receipt,
                 compared_at=str(payload.get("comparedAt")),
@@ -229,4 +239,4 @@ def validate_boundary_crosscheck(
         else:
             if rebuilt != payload:
                 errors.append("Cross-check report does not match deterministic recomputation.")
-    return {"valid": not errors, "errors": errors, "cityId": key}
+    return {"valid": not errors, "errors": errors, "cityId": key, "recomputed": recompute}

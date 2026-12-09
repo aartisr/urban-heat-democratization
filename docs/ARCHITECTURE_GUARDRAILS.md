@@ -12,8 +12,10 @@ This repository has two execution profiles:
 
 1. Runtime modules may import domain contracts and lean dependencies at module
    scope. Research-only dependencies such as `rasterio`, `shapely`, `geopandas`,
-   `scipy`, and `pandas` must be imported inside the command or function that
-   needs them.
+   `scipy`, `pandas`, and `pyproj` must be imported inside the command or
+   function that needs them. Runtime validation may inspect immutable,
+   hash-bound research reports, but spatial recomputation belongs to CI or
+   research jobs.
 2. City capabilities are registered through the canonical data catalogs and
    artifact IDs. Feature code must not add city-specific hard-coded branches
    when a manifest or strategy can express the capability.
@@ -29,6 +31,7 @@ This repository has two execution profiles:
 
 ```text
 python scripts/check_runtime_imports.py
+PYTHONPATH=. python scripts/smoke_lean_runtime.py
 python scripts/validate_deploy_assets.py
 npm run validate:vercel
 npm run build

@@ -3,11 +3,6 @@ import numpy as np
 import networkx as nx
 from .graph import normalized_laplacian
 
-try:
-    from scipy.sparse.linalg import eigsh
-except ImportError:  # The Vercel runtime uses NumPy for compact demo graphs.
-    eigsh = None
-
 def lambda2_and_fiedler(G: nx.Graph):
     """Return the second normalized-Laplacian eigenpair in stable node order.
 
@@ -15,6 +10,10 @@ def lambda2_and_fiedler(G: nx.Graph):
     identify a unique structural bottleneck.  Callers that need a Cheeger-style
     partition must therefore check connectivity before interpreting this result.
     """
+    try:
+        from scipy.sparse.linalg import eigsh
+    except ImportError:  # The Vercel runtime uses NumPy for compact demo graphs.
+        eigsh = None
     L, nodes, deg = normalized_laplacian(G)
     n = L.shape[0]
     if n < 2:

@@ -183,6 +183,20 @@ def validate_independent_sensor_review(repo_root: Path, city_id: str) -> dict[st
         expected = build_independent_sensor_review(root, key)
     except (OSError, ValueError) as exc:
         return {"cityId": key, "valid": False, "status": "invalid", "reviewComplete": False, "errors": [str(exc)]}
+    except RuntimeError as exc:
+        # The dossier remains review-only and checksum-bound. Native GIS
+        # recomputation belongs to CI/research jobs; it must not take down the
+        # lean API or scenario preview for a city that already has a dossier.
+        if "research shapely dependency" in str(exc).lower():
+            return {
+                "cityId": key,
+                "valid": True,
+                "status": "deferred",
+                "reviewComplete": False,
+                "errors": [],
+                "runtimeDeferred": True,
+            }
+        raise
     for field in (
         "schemaVersion", "cityId", "truthStatus", "comparisonReport",
         "comparisonReportSha256", "boundary", "boundarySha256",
