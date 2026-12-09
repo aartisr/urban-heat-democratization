@@ -84,9 +84,12 @@ backward-compatible for already-published cities.
 - London thermal candidate promotion: **passed**, observed Landsat candidate
   released through a thermal-only manifest with 98.760583% valid boundary
   coverage; spectral and action layers remain disabled.
-- London ECOSTRESS acquisition: **blocked pending Earthdata login**; public
-  granule metadata and the selected overpass plan are present, but raw assets
-  require credentials that are not available in this environment.
+- London ECOSTRESS acquisition: **first overpass processed**; coverage is
+  78.898890%, just below the shared 80% review floor. A second selected
+  overpass remains to be evaluated.
+- London independent-sensor comparison: **generated but insufficient for
+  review**; aligned valid pixels are 1,080,514, correlation is 0.2262, and
+  hotspot Jaccard is 0.1991.
 - London spectral candidate validation: **passed**, heatmap, cooling, Cheeger,
   and Action Readiness candidate collections are complete and non-promoted.
 - London spectral persistence: **blocked**, minimum seam overlap across the
@@ -132,9 +135,9 @@ they are not being weakened to make London pass.
 
 ## Step 6 — next sequential slice
 
-1. Provide `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD` only in the downloader
-   process, download the selected ECOSTRESS overpass, and run independent-sensor
-   QA. Current status: `blocked_pending_earthdata_login`.
+1. Download and process the second selected ECOSTRESS overpass, using
+   `EARTHDATA_USERNAME` and `EARTHDATA_PASSWORD` only in the downloader process,
+   then rerun the independent-sensor QA contract.
 2. Prepare the London independent-sensor comparison and reviewer packet; do not
    harmonize or merge Landsat and ECOSTRESS observations automatically.
 3. Rework or review the componentwise spectral method because London’s current

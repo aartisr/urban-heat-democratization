@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "cityId": "london",
+  "status": "independent_sensor_data_insufficient",
+  "validationType": "independent_sensor_spatial_anomaly_comparison",
+  "comparisonCount": 1,
+  "comparisons": [
+    {
+      "referenceCapturedAt": "2025-08-11T10:52:26.177850Z",
+      "independentCapturedAt": "2025-06-15T09:51:02.300Z",
+      "absoluteTimeDifferenceHours": 1369.023,
+      "referenceMetadata": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_metadata.json",
+      "referenceMetadataSha256": "a13b8ad636312fb29d9184bd8cc45b7523932e1cd2ab533a3a951926d663026c",
+      "referenceArray": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_lst_celsius.npy",
+      "referenceArraySha256": "e8b2410566c04d8dca5245f2bc11ac25193d5750cc506a7dd5a7832fbcaa6a05",
+      "independentMetadata": "data/cities/london/thermal/candidates/ecostress_london_candidate_metadata.json",
+      "independentMetadataSha256": "110f6cccc2adba0a11952b9969daa94ac4fbb604b86fb8fa4044d3b5aabb05bc",
+      "independentArray": "data/cities/london/thermal/candidates/ecostress_london_candidate_lst_celsius.npy",
+      "independentArraySha256": "2a1de0469aba386b43391744af457921d272f91fbfb9d049db52fa4c4f8c527c",
+      "independentBoundaryCoverageFraction": 0.7889888980764799,
+      "alignedValidPixelCount": 1080514,
+      "medianCenteredSpatialPearsonCorrelation": 0.22623137705514362,
+      "relativeTopQuintileHotspotJaccard": 0.19906474441244384,
+      "independentMinusReferenceMeanC": -12.431184272946414,
+      "independentMinusReferenceMedianC": -11.134247779846191,
+      "dataSufficientForReview": false
+    }
+  ],
+  "thresholds": {
+    "minimumAlignedValidPixels": 10000,
+    "minimumIndependentBoundaryCoverageFraction": 0.8
+  },
+  "independentSensor": true,
+  "outputsPromoted": false,
+  "automaticPromotionEligible": false,
+  "limitations": [
+    "Acquisitions differ in date, local time, sensor response, and spatial resolution.",
+    "Temperature offsets are reported but never applied as automatic corrections.",
+    "Hotspots are relative within each aligned acquisition, not fixed hazard thresholds.",
+    "This report requires technical and local/domain review and cannot release spectral, priority, action, or scenario layers."
+  ]
+}

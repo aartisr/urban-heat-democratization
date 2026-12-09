@@ -59,6 +59,7 @@ data/cities/**/metadata/componentwise_overlay_candidates/
 # they are referenced by the artifact and runtime contracts.
 data/cities/**/thermal/**/*.hdf
 data/cities/**/thermal/**/*.tif
+data/cities/**/thermal/**/*.tif.sha256
 data/cities/**/thermal/**/*_inventory.json
 data/cities/**/thermal/**/download_manifest*.json
 
