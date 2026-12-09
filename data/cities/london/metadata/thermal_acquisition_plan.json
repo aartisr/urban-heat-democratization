@@ -65,8 +65,23 @@
   },
   "nextStep": "Query the approved window, preserve provider responses and rejected candidates, then process only the top QA-ranked Landsat scene as a non-promoted candidate.",
   "outputsPromoted": false,
-  "sceneInventory": null,
+  "processingReview": {
+    "decision": "approved",
+    "evidence": "Project owner authorized processing of the top QA-ranked London Landsat candidate. The checksum-bound QA report evaluated three accessible scenes and selected the scene with the highest QA-valid coverage; processing remains non-promoted and does not establish a citywide heat claim.",
+    "reviewedAt": "2026-12-09",
+    "reviewer": "project-owner",
+    "sceneQaSha256": "00153a1ddb5758cd534b176fabc7800764785f701542eca1b6590723ae4ff1a6",
+    "selectedSceneId": "LC09_L2SP_201024_20250811_20250815_02_T1_ST"
+  },
+  "sceneInventory": {
+    "path": "data/cities/london/thermal/scene_inventory.json",
+    "sha256": "b24b5aec389d01ac2d6841a1cf6e8b8e79dd9790d4a69b6e3a4f4851415c3ab9"
+  },
+  "sceneQa": {
+    "path": "data/cities/london/thermal/qa/landsat_boundary_qa.json",
+    "sha256": "00153a1ddb5758cd534b176fabc7800764785f701542eca1b6590723ae4ff1a6"
+  },
   "schemaVersion": 1,
-  "status": "research",
+  "status": "processing_approved",
   "truthStatus": "planned_not_observed"
 }

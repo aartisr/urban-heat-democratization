@@ -1,0 +1,144 @@
+{
+  "schemaVersion": 1,
+  "cityId": "london",
+  "status": "diagnostic",
+  "inventory": "data/cities/london/thermal/scene_inventory.json",
+  "inventorySha256": "b24b5aec389d01ac2d6841a1cf6e8b8e79dd9790d4a69b6e3a4f4851415c3ab9",
+  "boundary": "data/cities/london/boundary/municipal_boundary.geojson",
+  "boundarySha256": "89ef42c3edd205452b25f21d979f5aa4ba1d5d56e5243ab23cd4f4c7ba61d411",
+  "truthStatus": "qa_diagnostic_not_observation",
+  "outputsPromoted": false,
+  "maxCloudCover": 25.0,
+  "candidateCount": 3,
+  "scannedCount": 3,
+  "scenes": [
+    {
+      "sceneId": "LC09_L2SP_201024_20250811_20250815_02_T1_ST",
+      "shape": [
+        1509,
+        1965
+      ],
+      "stMaskedPixels": 1192162,
+      "qaMaskedPixels": 1192162,
+      "qaInvalidPixelsAnyBits": 20678,
+      "qaRadsatInvalidPixels": 211,
+      "qaInvalidByBit": {
+        "0": 0,
+        "1": 9377,
+        "2": 1002,
+        "3": 5527,
+        "4": 7324,
+        "5": 0
+      },
+      "validPixelsBeforeReprojection": 1752136,
+      "validFractionBeforeReprojection": 0.5909027598615263,
+      "boundaryPixelsBeforeReprojection": 1773023,
+      "validFractionWithinBoundary": 0.988219554963472,
+      "acquiredAt": "2025-08-11T10:52:26.177850Z",
+      "validRowRangeBeforeReprojection": [
+        1,
+        1507
+      ],
+      "sourceTransform": [
+        30.0,
+        0.0,
+        256185.0,
+        0.0,
+        -30.0,
+        5731365.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "interpretation": "This report describes the clipped source window before reprojection; it does not promote a thermal surface.",
+      "reportedCloudCover": 6.76,
+      "qaRank": 1
+    },
+    {
+      "sceneId": "LC09_L2SP_202024_20250919_20250920_02_T1_ST",
+      "shape": [
+        1504,
+        1943
+      ],
+      "stMaskedPixels": 1168570,
+      "qaMaskedPixels": 1149479,
+      "qaInvalidPixelsAnyBits": 22574,
+      "qaRadsatInvalidPixels": 422,
+      "qaInvalidByBit": {
+        "0": 19091,
+        "1": 1707,
+        "2": 0,
+        "3": 509,
+        "4": 1390,
+        "5": 0
+      },
+      "validPixelsBeforeReprojection": 1749797,
+      "validFractionBeforeReprojection": 0.5987796481641682,
+      "boundaryPixelsBeforeReprojection": 1772793,
+      "validFractionWithinBoundary": 0.9870283783837143,
+      "acquiredAt": "2025-09-19T10:58:47.819124Z",
+      "validRowRangeBeforeReprojection": [
+        0,
+        1502
+      ],
+      "sourceTransform": [
+        30.0,
+        0.0,
+        672915.0,
+        0.0,
+        -30.0,
+        5730735.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "interpretation": "This report describes the clipped source window before reprojection; it does not promote a thermal surface.",
+      "reportedCloudCover": 24.71,
+      "qaRank": 2
+    },
+    {
+      "sceneId": "LC09_L2SP_201024_20250710_20250711_02_T1_ST",
+      "shape": [
+        1509,
+        1965
+      ],
+      "stMaskedPixels": 1192162,
+      "qaMaskedPixels": 1192162,
+      "qaInvalidPixelsAnyBits": 42000,
+      "qaRadsatInvalidPixels": 321,
+      "qaInvalidByBit": {
+        "0": 0,
+        "1": 11807,
+        "2": 0,
+        "3": 9668,
+        "4": 22328,
+        "5": 0
+      },
+      "validPixelsBeforeReprojection": 1730710,
+      "validFractionBeforeReprojection": 0.583676903801955,
+      "boundaryPixelsBeforeReprojection": 1773023,
+      "validFractionWithinBoundary": 0.9761351093584234,
+      "acquiredAt": "2025-07-10T10:52:06.785033Z",
+      "validRowRangeBeforeReprojection": [
+        1,
+        1507
+      ],
+      "sourceTransform": [
+        30.0,
+        0.0,
+        256185.0,
+        0.0,
+        -30.0,
+        5731365.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "interpretation": "This report describes the clipped source window before reprojection; it does not promote a thermal surface.",
+      "reportedCloudCover": 5.94,
+      "qaRank": 3
+    }
+  ],
+  "rankingPolicy": "qa_valid_boundary_coverage_then_recency",
+  "interpretation": "Ranked acquisition-window diagnostics only; metadata cloud cover only limits the scan and no scene is promoted automatically."
+}

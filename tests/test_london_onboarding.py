@@ -22,7 +22,9 @@ def test_london_is_registered_as_a_generic_greater_london_boundary_city():
     assert report["status"] == "upload_first"
     assert report["onboardingGates"]["boundaryPromotionStatus"] == "approved"
     assert report["capabilities"]["boundary"] is True
-    assert report["onboardingGates"]["thermalAcquisitionStatus"] == "research"
+    assert report["onboardingGates"]["thermalAcquisitionStatus"] == "processing_approved"
+    assert report["capabilities"]["thermal"] is True
+    assert report["releaseStage"] == "thermal_only"
 
 
 def test_london_boundary_registration_is_approved_and_checksum_bound():
@@ -55,3 +57,17 @@ def test_london_reviewer_dossier_is_checksum_current_and_non_decisional():
     )
     assert result["valid"] is True
     assert result["errors"] == []
+
+
+def test_london_thermal_release_is_checksum_bound_and_spectral_layers_remain_gated():
+    promotion = json.loads(
+        (ROOT / "data/cities/london/metadata/thermal_promotion.json").read_text(encoding="utf-8")
+    )
+    manifest = json.loads(
+        (ROOT / "data/cities/london/metadata/map_layers.json").read_text(encoding="utf-8")
+    )
+    assert promotion["status"] == "promoted"
+    assert promotion["truthStatus"] == "reviewed_observed_thermal_evidence"
+    assert manifest["layers"] == {}
+    assert manifest["contract"]["promotionException"]["spectralLayersReleased"] is False
+    assert manifest["contract"]["promotionException"]["actionReadinessReleased"] is False

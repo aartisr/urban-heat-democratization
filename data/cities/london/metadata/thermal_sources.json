@@ -1,0 +1,35 @@
+{
+  "landsat-lc09-l2sp-201024-20250811-20250815-02-t1-st": {
+    "enabled": true,
+    "source": "Landsat Collection 2 Level-2 Surface Temperature",
+    "provider": "USGS LandsatLook STAC",
+    "sensor": "Landsat OLI/TIRS",
+    "scene_ids": [
+      "LC09_L2SP_201024_20250811_20250815_02_T1_ST"
+    ],
+    "captured_at": "2025-08-11T10:52:26.177850Z",
+    "resolution_m": 100,
+    "units": "degrees Celsius",
+    "bounds_wgs84": [
+      -0.5269808162852775,
+      51.273943561104474,
+      0.34833570962190236,
+      51.70273716176496
+    ],
+    "coverageFraction": 0.9876058320068286,
+    "file": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_lst_celsius.npy",
+    "displayFile": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_lst_celsius.npy",
+    "validMaskFile": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_valid_mask.npy",
+    "metadataFile": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_metadata.json",
+    "truthStatus": "observed",
+    "outputsPromoted": true,
+    "citywide": false,
+    "promotionException": "98.761% of the registered boundary has valid observations from one daytime scene; missing pixels remain unavailable and interpretation is limited to scoped investigation.",
+    "limitations": [
+      "Land-surface temperature is not near-surface air temperature or personal exposure.",
+      "Cloud, shadow, snow, fill, and related QA pixels were excluded using QA_PIXEL bits.",
+      "Radiometric saturation and terrain occlusion were excluded using QA_RADSAT.",
+      "This is one daytime scene and does not represent a seasonal or citywide average."
+    ]
+  }
+}

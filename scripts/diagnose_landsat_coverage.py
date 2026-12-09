@@ -14,14 +14,15 @@ from rasterio.features import geometry_mask
 from rasterio.mask import mask
 from rasterio.warp import transform_geom
 
-from scripts.process_landsat_surface_temperature import QA_BITS_TO_MASK, load_boundary, load_scene, sign_planetary_computer_href
+from scripts.process_landsat_surface_temperature import QA_BITS_TO_MASK, load_boundary, load_scene, resolve_planetary_computer_assets, sign_planetary_computer_href
 
 
 def diagnose(inventory: Path, scene_id: str, boundary: Path) -> dict[str, object]:
     scene = load_scene(inventory, scene_id)
-    st_href = sign_planetary_computer_href(scene["assets"]["lwir11"]["href"])
-    qa_href = sign_planetary_computer_href(scene["assets"]["qa_pixel"]["href"])
-    radsat_href = sign_planetary_computer_href(scene["assets"]["qa_radsat"]["href"])
+    assets = resolve_planetary_computer_assets(scene)["assets"]
+    st_href = sign_planetary_computer_href(assets["lwir11"])
+    qa_href = sign_planetary_computer_href(assets["qa_pixel"])
+    radsat_href = sign_planetary_computer_href(assets["qa_radsat"])
     geometries = [item["geometry"] for item in load_boundary(boundary) if item.get("geometry")]
     with rasterio.Env(GDAL_DISABLE_READDIR_ON_OPEN="EMPTY_DIR"):
         with rasterio.open(st_href) as st_src:

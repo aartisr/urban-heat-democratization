@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 1,
+  "cityId": "london",
+  "providerAdapter": "ecostress_l2t_lste_v002",
+  "inventoryPath": "data/cities/london/thermal/provider_responses/ecostress-l2t-lste-v002.json",
+  "inventorySha256": "6564e46d3b0c70d7b416b5ea0ff6983ee8fad4b2d6ee7fc437d6b8b525626d58",
+  "referenceObservedAt": "2025-08-11T10:52:26.177850Z",
+  "selectionMethod": "paired adjacent tiles first, then minimum absolute time from the registered reference observation",
+  "selectedOverpasses": [
+    {
+      "capturedAt": "2025-06-15T09:51:02.300Z",
+      "differenceFromReferenceHours": 1369.023,
+      "tileIds": [
+        "30UXB",
+        "30UXC",
+        "30UYB",
+        "30UYC",
+        "31UCS",
+        "31UCT"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_39358_008_30UXB_20250615T095102_0713_01",
+        "ECOv002_L2T_LSTE_39358_008_30UXC_20250615T095102_0713_01",
+        "ECOv002_L2T_LSTE_39358_008_30UYB_20250615T095102_0713_01",
+        "ECOv002_L2T_LSTE_39358_008_30UYC_20250615T095102_0713_01",
+        "ECOv002_L2T_LSTE_39358_008_31UCS_20250615T095102_0713_01",
+        "ECOv002_L2T_LSTE_39358_008_31UCT_20250615T095102_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2025-06-15T08:14:14.680Z",
+      "differenceFromReferenceHours": 1370.637,
+      "tileIds": [
+        "30UXB",
+        "30UXC",
+        "30UYB",
+        "30UYC",
+        "31UCS",
+        "31UCT"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_39357_004_30UXB_20250615T081414_0713_01",
+        "ECOv002_L2T_LSTE_39357_004_30UXC_20250615T081414_0713_01",
+        "ECOv002_L2T_LSTE_39357_004_30UYB_20250615T081414_0713_01",
+        "ECOv002_L2T_LSTE_39357_004_30UYC_20250615T081414_0713_01",
+        "ECOv002_L2T_LSTE_39357_004_31UCS_20250615T081414_0713_01",
+        "ECOv002_L2T_LSTE_39357_004_31UCT_20250615T081414_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    }
+  ],
+  "selectedGranuleIds": [
+    "ECOv002_L2T_LSTE_39358_008_30UXB_20250615T095102_0713_01",
+    "ECOv002_L2T_LSTE_39358_008_30UXC_20250615T095102_0713_01",
+    "ECOv002_L2T_LSTE_39358_008_30UYB_20250615T095102_0713_01",
+    "ECOv002_L2T_LSTE_39358_008_30UYC_20250615T095102_0713_01",
+    "ECOv002_L2T_LSTE_39358_008_31UCS_20250615T095102_0713_01",
+    "ECOv002_L2T_LSTE_39358_008_31UCT_20250615T095102_0713_01",
+    "ECOv002_L2T_LSTE_39357_004_30UXB_20250615T081414_0713_01",
+    "ECOv002_L2T_LSTE_39357_004_30UXC_20250615T081414_0713_01",
+    "ECOv002_L2T_LSTE_39357_004_30UYB_20250615T081414_0713_01",
+    "ECOv002_L2T_LSTE_39357_004_30UYC_20250615T081414_0713_01",
+    "ECOv002_L2T_LSTE_39357_004_31UCS_20250615T081414_0713_01",
+    "ECOv002_L2T_LSTE_39357_004_31UCT_20250615T081414_0713_01"
+  ],
+  "status": "ready_for_authenticated_download",
+  "outputsPromoted": false,
+  "limitations": [
+    "Metadata proximity does not establish cloud-free or boundary-complete coverage.",
+    "Every downloaded tile must pass QC, boundary masking, provenance, and independent-sensor comparison before promotion.",
+    "Earthdata credentials and session cookies are runtime-only and are never written to this plan."
+  ]
+}

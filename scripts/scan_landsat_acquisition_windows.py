@@ -14,6 +14,15 @@ from scripts.process_landsat_surface_temperature import load_scene_inventory
 
 def scan(inventory: Path, boundary: Path, *, max_cloud_cover: float, max_scenes: int, output: Path) -> dict[str, object]:
     payload = load_scene_inventory(inventory)
+    city_id = payload.get("cityId")
+    if not city_id:
+        # Provider FeatureCollections do not carry the city contract identity;
+        # recover it only from the explicitly city-scoped boundary path.
+        parts = boundary.resolve().parts
+        try:
+            city_id = parts[parts.index("cities") + 1]
+        except (ValueError, IndexError):
+            city_id = None
     inventory_hash = hashlib.sha256(inventory.read_bytes()).hexdigest()
     boundary_hash = hashlib.sha256(boundary.read_bytes()).hexdigest()
     candidates = []
@@ -46,7 +55,7 @@ def scan(inventory: Path, boundary: Path, *, max_cloud_cover: float, max_scenes:
         item["qaRank"] = index if item.get("status") != "diagnostic_error" else None
     result = {
         "schemaVersion": 1,
-        "cityId": payload.get("cityId"),
+        "cityId": city_id,
         "status": "diagnostic",
         "inventory": str(inventory),
         "inventorySha256": inventory_hash,

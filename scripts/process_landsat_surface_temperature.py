@@ -12,6 +12,7 @@ import hashlib
 import json
 import urllib.parse
 import urllib.request
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -92,6 +93,39 @@ def sign_planetary_computer_href(href: str) -> str:
     return f"{href}?{token}"
 
 
+def planetary_computer_item_id(scene_id: str) -> str:
+    """Normalize a LandsatLook ST item id to the public PC Level-2 item id."""
+    match = re.match(r"^(?P<base>.+_\d{8})_\d{8}(?P<tail>_\d{2}_T\d)(?:_ST)?$", scene_id)
+    return f"{match.group('base')}{match.group('tail')}" if match else scene_id.removesuffix("_ST")
+
+
+def resolve_planetary_computer_assets(scene: dict[str, Any]) -> dict[str, Any]:
+    """Use the public PC mirror when LandsatLook assets are not directly readable."""
+    assets = scene.get("assets", {})
+    if not isinstance(assets, dict):
+        raise ValueError("Landsat scene assets must be an object.")
+    required = ("lwir11", "qa_pixel", "qa_radsat")
+    if all(isinstance(assets.get(key), dict) and assets[key].get("href") for key in required):
+        direct = {key: str(assets[key]["href"]) for key in required}
+        if not any("landsatlook.usgs.gov" in href for href in direct.values()):
+            return {"assets": direct, "accessMirror": None}
+    scene_id = str(scene.get("id", ""))
+    item_id = planetary_computer_item_id(scene_id)
+    item_url = f"https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/{urllib.parse.quote(item_id)}"
+    request = urllib.request.Request(item_url, headers={"User-Agent": "urban-heat-democratization/1.0"})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        mirror = json.load(response)
+    mirror_assets = mirror.get("assets", {}) if isinstance(mirror, dict) else {}
+    resolved = {
+        key: str(mirror_assets[key]["href"])
+        for key in required
+        if isinstance(mirror_assets.get(key), dict) and mirror_assets[key].get("href")
+    }
+    if set(resolved) != set(required):
+        raise ValueError(f"Planetary Computer mirror lacks required assets for {scene_id!r}.")
+    return {"assets": resolved, "accessMirror": item_url}
+
+
 def process_scene(
     inventory_path: Path,
     scene_id: str,
@@ -102,10 +136,11 @@ def process_scene(
     approval: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     scene = load_scene(inventory_path, scene_id)
-    assets = scene.get("assets", {})
-    st_href = assets.get("lwir11", {}).get("href")
-    qa_href = assets.get("qa_pixel", {}).get("href")
-    radsat_href = assets.get("qa_radsat", {}).get("href")
+    resolved = resolve_planetary_computer_assets(scene)
+    assets = resolved["assets"]
+    st_href = assets["lwir11"]
+    qa_href = assets["qa_pixel"]
+    radsat_href = assets["qa_radsat"]
     if not st_href or not qa_href or not radsat_href:
         raise ValueError("The selected scene must expose lwir11, qa_pixel, and qa_radsat assets.")
 
@@ -206,7 +241,7 @@ def process_scene(
         "sceneAssetUrl": source_st_href,
         "qaAssetUrl": source_qa_href,
         "qaRadsatAssetUrl": source_radsat_href,
-        "accessMirror": "Microsoft Planetary Computer public SAS access for the official USGS/NASA product",
+        "accessMirror": resolved["accessMirror"] or "Microsoft Planetary Computer public SAS access for the official USGS/NASA product",
         "capturedAt": scene.get("properties", {}).get("datetime"),
         "retrievedAt": datetime.now(timezone.utc).isoformat(),
         "crs": output_crs,

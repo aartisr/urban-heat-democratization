@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "cityId": "london",
+  "status": "promoted",
+  "truthStatus": "reviewed_observed_thermal_evidence",
+  "promotedBy": "project-owner",
+  "promotedAt": "2026-12-09",
+  "reviewDossier": "data/cities/london/metadata/thermal_candidate_review.json",
+  "reviewDossierSha256": "d15930c2792308c870c55a7bf313603278afd5aad5b816ffc2d65d52844c55d6",
+  "candidateMetadata": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_metadata.json",
+  "candidateMetadataSha256": "a13b8ad636312fb29d9184bd8cc45b7523932e1cd2ab533a3a951926d663026c",
+  "artifacts": {
+    "temperature": {
+      "path": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_lst_celsius.npy",
+      "sha256": "e8b2410566c04d8dca5245f2bc11ac25193d5750cc506a7dd5a7832fbcaa6a05"
+    },
+    "validMask": {
+      "path": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_valid_mask.npy",
+      "sha256": "7f0e5cea3ea41a6cba21bae51cb21f039e9c6de3d12e8c0f6ab19e4c7698621e"
+    }
+  },
+  "thermalSources": "data/cities/london/metadata/thermal_sources.json",
+  "thermalSourcesSha256": "5dd2d8851db7da998698d7f5d399cc541f0fde7f0f36897cb58f4f970a9c7dc5",
+  "mapManifest": "data/cities/london/metadata/map_layers.json",
+  "mapManifestSha256": "dbd9209a2f0ff0e8e556fac40351a1e67e172791c1c6d46e0f800f49b6c5d317",
+  "limitations": [
+    "Land-surface temperature is not near-surface air temperature or personal exposure.",
+    "Cloud, shadow, snow, fill, and related QA pixels were excluded using QA_PIXEL bits.",
+    "Radiometric saturation and terrain occlusion were excluded using QA_RADSAT.",
+    "This is one daytime scene and does not represent a seasonal or citywide average."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "cityId": "london",
+  "status": "componentwise_candidate_not_promoted",
+  "inputMetadata": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_metadata.json",
+  "minimumSourcePixels": 1000,
+  "maxComponents": 9,
+  "maxAnalyzedDimension": 220,
+  "componentCountInSourceMask": 12,
+  "eligibleSourceComponents": 1,
+  "spectralComponents": [
+    {
+      "componentId": "source-1",
+      "spectralComponentId": "source-1-reduced-1",
+      "sourcePixelCount": 1369745,
+      "reducedCellCount": 12888,
+      "lambda2": 0.0001331941874423114,
+      "cheegerConductance": 0.0056166846604354895,
+      "fiedlerCutSize": 6094,
+      "fiedlerSetSize": 6094,
+      "cheegerCutEdgeCount": 247,
+      "factor": 10,
+      "cheegerBoundaryCellCount": 363
+    }
+  ],
+  "overlayFiles": {
+    "heatmap": "data/cities/london/overlays/landsat_2025_componentwise_candidate/heatmap_candidate.geojson",
+    "cheeger": "data/cities/london/overlays/landsat_2025_componentwise_candidate/cheeger_candidate.geojson",
+    "cooling": "data/cities/london/overlays/landsat_2025_componentwise_candidate/cooling_candidate.geojson",
+    "fiedler_partition": "data/cities/london/overlays/landsat_2025_componentwise_candidate/fiedler_partition_candidate.geojson"
+  },
+  "outputsPromoted": false,
+  "interpretation": "All overlays are component-level candidates. Features carry component IDs and must not be interpreted as a citywide field or ranking."
+}

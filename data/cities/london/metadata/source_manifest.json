@@ -1,0 +1,16 @@
+{
+  "cityId": "london",
+  "sources": [
+    {
+      "path": "data/cities/london/sources/gla-greater-london-boundary-2025-geojson.geojson",
+      "role": "registered_boundary",
+      "sha256": "7f60c939e2d48955c4404e2de127efa9e588a4c0eccdd31fc31668b6b7c0e417"
+    },
+    {
+      "path": "data/cities/london/thermal/provider_responses/landsat-c2-l2-st.json",
+      "role": "thermal_provider_inventory",
+      "sha256": "c36bbe09bd2ed5d7b0de4b4f2c15fa8e6adb268f1e35a82c98ac9ed5ef2cc75e"
+    }
+  ],
+  "lastUpdated": "2026-12-09T17:30:27Z"
+}

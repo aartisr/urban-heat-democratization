@@ -1,0 +1,53 @@
+{
+  "boundaryArtifact": "data/cities/london/boundary/municipal_boundary.geojson",
+  "boundarySha256": "89ef42c3edd205452b25f21d979f5aa4ba1d5d56e5243ab23cd4f4c7ba61d411",
+  "cityId": "london",
+  "dateWindow": {
+    "end": "2025-09-30",
+    "start": "2025-06-01"
+  },
+  "outputsPromoted": false,
+  "rankingPolicy": "qa_valid_boundary_coverage_then_recency",
+  "requests": [
+    {
+      "adapter": "landsat_c2_l2_st",
+      "candidateId": "landsat-c2-l2-st",
+      "request": {
+        "body": {
+          "bbox": [
+            -0.510375069007216,
+            51.28676015652843,
+            0.334015564207272,
+            51.691874110318494
+          ],
+          "collections": [
+            "landsat-c2l2-st"
+          ],
+          "datetime": "2025-06-01T00:00:00Z/2025-09-30T23:59:59Z",
+          "limit": 100
+        },
+        "method": "POST",
+        "url": "https://landsatlook.usgs.gov/stac-server/search"
+      },
+      "role": "primary"
+    },
+    {
+      "adapter": "ecostress_l2t_lste_v002",
+      "candidateId": "ecostress-l2t-lste-v002",
+      "request": {
+        "method": "GET",
+        "query": {
+          "bounding_box": "-0.51037507,51.28676016,0.33401556,51.69187411",
+          "page_size": 200,
+          "short_name": "ECO_L2T_LSTE",
+          "temporal": "2025-06-01T00:00:00Z,2025-09-30T23:59:59Z",
+          "version": "002"
+        },
+        "url": "https://cmr.earthdata.nasa.gov/search/granules.json"
+      },
+      "role": "secondary"
+    }
+  ],
+  "schemaVersion": 1,
+  "truthStatus": "inventory_requests_not_observations"
+}
