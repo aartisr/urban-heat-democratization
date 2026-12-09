@@ -1,0 +1,49 @@
+{
+  "candidate": {
+    "artifact": "data/cities/london/sources/gla-greater-london-boundary-2025-geojson.geojson",
+    "featureCount": 1,
+    "receipt": "data/cities/london/metadata/source_receipts/gla-greater-london-boundary-2025-geojson.json",
+    "repairApplied": false,
+    "repairs": [],
+    "sha256": "7f60c939e2d48955c4404e2de127efa9e588a4c0eccdd31fc31668b6b7c0e417",
+    "sourceId": "gla-greater-london-boundary-2025-geojson",
+    "sourceTopologyValid": true
+  },
+  "candidateOnly": true,
+  "cityId": "london",
+  "comparedAt": "2026-12-09",
+  "interpretation": "Spatial agreement is review evidence only. It does not establish legal scope, license sufficiency, source authority, or promotion eligibility.",
+  "localMetricCrs": "EPSG:32630",
+  "metrics": {
+    "candidateAreaKm2": 1595.198002,
+    "candidateCoveredByReference": 0.986197009316,
+    "candidateInteriorRingAreaM2": 0,
+    "candidateInteriorRingCount": 0,
+    "candidateInteriorRingLengthKm": 0.0,
+    "candidateOnlyAreaKm2": 22.018503,
+    "geometryHausdorffDistanceMeters": 16460.287,
+    "intersectionAreaKm2": 1573.179499,
+    "intersectionOverUnion": 0.985811203947,
+    "outerBoundaryHausdorffDistanceMeters": 16460.287,
+    "referenceAreaKm2": 1573.803793,
+    "referenceCoveredByCandidate": 0.999603321624,
+    "referenceInteriorRingAreaM2": 0,
+    "referenceInteriorRingCount": 0,
+    "referenceInteriorRingLengthKm": 0.0,
+    "referenceOnlyAreaKm2": 0.624294,
+    "symmetricDifferenceAreaKm2": 22.642797
+  },
+  "promotionAllowed": false,
+  "reference": {
+    "artifact": "data/cities/london/sources/ons-london-region-december-2025-bgc.geojson",
+    "featureCount": 1,
+    "receipt": "data/cities/london/metadata/source_receipts/ons-london-region-december-2025-bgc.json",
+    "repairApplied": false,
+    "repairs": [],
+    "sha256": "ee1ed0dcd1d94c16f75e91af079ad8501af3c79c240f5f1449cb00f220191a84",
+    "sourceId": "ons-london-region-december-2025-bgc",
+    "sourceTopologyValid": true
+  },
+  "reviewDecision": "pending",
+  "schemaVersion": 1
+}

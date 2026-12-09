@@ -2,7 +2,7 @@
 
 Last updated: **2026-12-09**  
 Current release state: **upload-first; boundary review required**  
-Current active stage: **Step 1 — identity, scope, source capture, and boundary candidate**
+Current active stage: **Step 2 — independent boundary cross-check and review preparation**
 
 This is the execution ledger for London. The detailed design and data
 analysis remain in [`LONDON_ONBOARDING_PLAN.md`](LONDON_ONBOARDING_PLAN.md).
@@ -21,6 +21,7 @@ promoted city boundary.
 | Candidate geometry QA | Complete | One polygon; WGS84 bounds `[-0.51037507, 51.28676016, 0.33401556, 51.69187411]`; expected area `1594.697 km²`; candidate report | Three accountable reviews |
 | Boundary promotion record | Complete as pending review | `boundary_promotion.json` is contract-valid, `review_required`, three reviews pending, `promotionEligible: false` | Approve jurisdiction, reuse terms, and geometry QA |
 | Runtime/catalog integration | Complete | Generic Python/Node catalog path; no London-specific renderer branch | Boundary promotion before boundary capability |
+| Independent ONS cross-check | Complete as review evidence | ONS December 2025 London-region BGC GeoJSON, immutable receipt, deterministic cross-check report | Resolve material geometry differences through review; do not auto-promote |
 
 ## What is intentionally not enabled
 
@@ -29,6 +30,33 @@ promoted city boundary.
   Action Readiness capability.
 - No scenario or citywide claim is enabled.
 - No data from Boston, Bengaluru, or another city is used as a fallback.
+
+## Step 2 cross-check findings
+
+The independent reference is the ONS `Regions (December 2025) Boundaries EN
+BGC` London feature, retrieved from the official ONS ArcGIS feature service and
+captured under:
+
+`data/cities/london/metadata/source_receipts/ons-london-region-december-2025-bgc.json`
+
+The deterministic report is
+`data/cities/london/metadata/boundary_crosscheck_report.json`. It selects
+`EPSG:32630` automatically from the London geometry centroid; the comparison
+module no longer assumes Bengaluru's UTM zone. Key measurements:
+
+- candidate area: **1,595.198002 km²**;
+- ONS reference area: **1,573.803793 km²**;
+- intersection-over-union: **0.985811203947**;
+- candidate covered by reference: **0.986197009316**;
+- reference covered by candidate: **0.999603321624**;
+- symmetric difference: **22.642797 km²**;
+- outer-boundary Hausdorff distance: **16,460.287 m**.
+
+These results are useful review evidence but are not an automatic approval. The
+area and Hausdorff differences require an accountable geometry review to
+determine whether they arise from coastline/generalisation, source vintage,
+or a jurisdictional mismatch. The promotion record therefore remains
+`review_required` with all three review decisions pending.
 
 ## Verification record
 
@@ -47,19 +75,18 @@ The broader repository still contains pre-existing stale assertions for older
 city release states and legacy manifest shapes. Those are tracked separately;
 they are not being weakened to make London pass.
 
-## Step 2 — next sequential slice
+## Step 3 — next sequential slice
 
-1. Obtain or construct an independent ONS/Open Geography boundary comparison
-   for Greater London and record its exact release/version and checksum.
-2. Complete the three boundary reviews using the existing review-decision
+1. Complete the three boundary reviews using the existing review-decision
    transaction; do not edit the pending promotion record by hand.
-3. Run the promotion validator again. Only an approved record may register
+2. Run the promotion validator again. Only an approved record may register
    `boundary/municipal_boundary.geojson` and unlock the boundary workspace.
-4. Re-run the all-city deployment and cross-runtime contracts before starting
+3. Re-run the all-city deployment and cross-runtime contracts before starting
    thermal acquisition planning.
 
 ## Implementation commits
 
 - `e780767` — staged generic Greater London onboarding package
+- `pending` — independent ONS cross-check and generic local-CRS selection
 - `91c3b77` — added proactive lean-runtime onboarding smoke tests
 - `faf71e5` — kept geospatial research dependencies out of runtime imports

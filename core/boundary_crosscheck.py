@@ -46,6 +46,16 @@ def _outer_boundary(geometry):
     return unary_union([polygon.exterior for polygon in _polygons(geometry)])
 
 
+def _local_metric_epsg(geometry) -> str:
+    """Choose a deterministic local UTM CRS from the geometry centroid."""
+    centroid = geometry.centroid
+    longitude = max(-180.0, min(180.0, float(centroid.x)))
+    latitude = float(centroid.y)
+    zone = min(60, max(1, int((longitude + 180.0) // 6.0) + 1))
+    hemisphere = 326 if latitude >= 0 else 327
+    return f"EPSG:{hemisphere}{zone:02d}"
+
+
 def build_boundary_crosscheck(
     repo_root: Path,
     city_id: str,
@@ -88,7 +98,8 @@ def build_boundary_crosscheck(
     candidate = _union(candidate_geojson)
     reference = _union(reference_geojson)
     equal_area = Transformer.from_crs("EPSG:4326", "EPSG:6933", always_xy=True)
-    local_metric = Transformer.from_crs("EPSG:4326", "EPSG:32643", always_xy=True)
+    local_metric_crs = _local_metric_epsg(candidate)
+    local_metric = Transformer.from_crs("EPSG:4326", local_metric_crs, always_xy=True)
     candidate_area_geometry = transform_geometry(
         candidate, equal_area.transform, interleaved=False,
     )
@@ -125,6 +136,7 @@ def build_boundary_crosscheck(
         "candidateOnly": True,
         "promotionAllowed": False,
         "reviewDecision": "pending",
+        "localMetricCrs": local_metric_crs,
         "interpretation": (
             "Spatial agreement is review evidence only. It does not establish legal scope, "
             "license sufficiency, source authority, or promotion eligibility."

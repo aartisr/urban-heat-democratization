@@ -120,7 +120,7 @@
       "planningCostMultiplier": 1.0,
       "defaultCrs": "EPSG:27700",
       "boundaryCandidates": [],
-      "expectedBounds": [-0.51037507, 51.28676016, 0.33401556, 51.69187411],
+      "expectedBounds": [-0.511, 51.286, 0.335, 51.692],
       "aliases": ["greater-london", "london-uk", "london-england"],
       "description": "Greater London identity registered for evidence-gated onboarding. The City of London and individual boroughs remain distinct jurisdictions; no London evidence is released until the authoritative boundary and local evidence contracts pass.",
       "onboarding": {

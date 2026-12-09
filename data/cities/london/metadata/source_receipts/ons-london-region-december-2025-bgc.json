@@ -1,0 +1,18 @@
+{
+  "acquisitionMethod": "official_ons_arcgis_feature_service",
+  "artifact": "data/cities/london/sources/ons-london-region-december-2025-bgc.geojson",
+  "bytes": 89163,
+  "cityId": "london",
+  "immutable": true,
+  "mediaType": "application/octet-stream",
+  "promotionStatus": "quarantined",
+  "publisher": "Office for National Statistics, Open Geography Portal",
+  "retrievedAt": "2026-12-09",
+  "reuseEvidenceUrl": "https://ckan.publishing.service.gov.uk/dataset/regions-december-2025-boundaries-en-bgc",
+  "reuseTerms": "Open Government Licence v3.0; contains Ordnance Survey and ONS intellectual property rights; retain required attribution",
+  "schemaVersion": 1,
+  "sha256": "ee1ed0dcd1d94c16f75e91af079ad8501af3c79c240f5f1449cb00f220191a84",
+  "sourceId": "ons-london-region-december-2025-bgc",
+  "sourceRole": "boundary_crosscheck",
+  "sourceUrl": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Regions_December_2025_Boundaries_EN_BGC/FeatureServer/0/query?where=RGN25NM%3D%27London%27%26outFields%3D*%26returnGeometry%3Dtrue%26f%3Dgeojson"
+}

@@ -29,3 +29,12 @@ def test_london_pending_boundary_candidate_is_contract_valid_but_not_promoted():
     )
     assert promotion["status"] == "review_required"
     assert all(review["decision"] == "pending" for review in promotion["reviews"])
+
+
+def test_london_uses_a_geometry_selected_metric_crs_for_crosscheck():
+    report = json.loads(
+        (ROOT / "data/cities/london/metadata/boundary_crosscheck_report.json").read_text(encoding="utf-8")
+    )
+    assert report["localMetricCrs"] == "EPSG:32630"
+    assert report["metrics"]["intersectionOverUnion"] > 0.98
+    assert report["metrics"]["referenceCoveredByCandidate"] > 0.99

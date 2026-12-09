@@ -50,6 +50,7 @@
     "areaCheck": "passed",
     "boundsCheck": "passed",
     "candidateReport": "data/cities/london/metadata/boundary_candidate_report.json",
+    "crosscheckReport": "data/cities/london/metadata/boundary_crosscheck_report.json",
     "repairApplied": false,
     "repairDetails": [],
     "sourceTopologyValid": true,
