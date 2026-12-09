@@ -8,7 +8,7 @@ import { CityOnboardingForm } from "../components/city-onboarding-form";
 import { CityOnboardingPipeline } from "../components/city-onboarding-pipeline";
 import { getCity, getCityExperience, getCityReadiness, getCityTrustAudit, listCities, listCityExperiences } from "../lib/api";
 import type { CityProfile } from "../lib/types";
-import { isCityBundled } from "../lib/city-readiness";
+import { isCityAtlasReady, isCityBundled } from "../lib/city-readiness";
 
 const columnHelper = createColumnHelper<CityProfile>();
 const EMPTY_CITY_ROWS: CityProfile[] = [];
@@ -31,7 +31,7 @@ export function CitiesPage() {
   const normalizedSearch = citySearch.trim().toLowerCase();
   const visibleCities = catalogCities.filter((city) => {
     const matchesSearch = !normalizedSearch || [city.name, city.region, city.id].some((value) => value.toLowerCase().includes(normalizedSearch));
-    const isReady = isCityBundled(city);
+    const isReady = isCityAtlasReady(city);
     const matchesFilter = cityFilter === "all" || (cityFilter === "ready" ? isReady : !isReady);
     return matchesSearch && matchesFilter;
   });
@@ -135,14 +135,16 @@ export function CitiesPage() {
           <ul className="city-directory-grid" aria-label="Available study cities">
             {visibleCities.map((city) => {
               const experience = experienceByCityId.get(city.id);
-              const isReady = isCityBundled(city);
+              const isBundled = isCityBundled(city);
+              const isReady = isCityAtlasReady(city);
+              const isScopedReview = !isBundled && isReady;
               const isReviewCandidate = !isReady && (city.releaseStage === "validated_review" || city.reviewCandidateAvailable === true || experience?.reviewCandidateAvailable === true);
               const hasBoundary = isReady || isReviewCandidate || city.boundaryAvailable === true;
               const isCompared = comparisonIds.includes(city.id);
               return (
                 <li key={city.id} className={`city-directory-card ${isCompared ? "is-compared" : ""}`}>
                   <div className="city-directory-card-topline">
-                    <span className={`city-status-pill ${isReady ? "ready" : isReviewCandidate || hasBoundary ? "review" : "needs-data"}`}><span aria-hidden="true">{isReady ? "●" : isReviewCandidate || hasBoundary ? "◐" : "○"}</span>{isReady ? "Ready" : isReviewCandidate ? "Validated review" : hasBoundary ? "Boundary ready" : "Needs boundary"}</span>
+                    <span className={`city-status-pill ${isReady && !isScopedReview ? "ready" : isScopedReview || isReviewCandidate || hasBoundary ? "review" : "needs-data"}`}><span aria-hidden="true">{isReady && !isScopedReview ? "●" : isScopedReview || isReviewCandidate || hasBoundary ? "◐" : "○"}</span>{isScopedReview ? "Validated review" : isReady ? "Ready" : isReviewCandidate ? "Validated review" : hasBoundary ? "Boundary ready" : "Needs boundary"}</span>
                     <button type="button" className="city-compare-toggle" aria-pressed={isCompared} onClick={() => toggleComparison(city.id)}>{isCompared ? "Compared" : "Compare"}</button>
                   </div>
                   <h3>{city.name}</h3>
@@ -150,8 +152,8 @@ export function CitiesPage() {
                   <p>{experience?.summary ?? city.description}</p>
                   <div className="city-evidence-badges" aria-label={`${city.name} evidence availability`}>
                     <span className={hasBoundary ? "available" : "partial"}>{hasBoundary ? "Boundary" : "Identity"}</span>
-                    <span className={isReady ? "available" : isReviewCandidate ? "partial" : "partial"}>{isReady ? "Observed heat" : isReviewCandidate ? "Candidate evidence" : "Evidence staged"}</span>
-                    <span className={isReady || isReviewCandidate ? "available" : "partial"}>{isReady ? "Spectral overlays" : isReviewCandidate ? "Scoped overlays" : "Onboarding path"}</span>
+                    <span className={isReady ? "available" : "partial"}>{isScopedReview ? "Validated heat" : isReady ? "Observed heat" : isReviewCandidate ? "Candidate evidence" : "Evidence staged"}</span>
+                    <span className={isReady || isReviewCandidate ? "available" : "partial"}>{isScopedReview || isReviewCandidate ? "Scoped overlays" : isReady ? "Spectral overlays" : "Onboarding path"}</span>
                   </div>
                   <div className="city-directory-card-actions">
                     <Link to="/cities/$cityId" params={{ cityId: city.id }} className="button-link" onMouseEnter={() => prefetchCityDetail(city.id)} onFocus={() => prefetchCityDetail(city.id)}>Open city</Link>

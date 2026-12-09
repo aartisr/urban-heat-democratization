@@ -15,6 +15,17 @@ export function isCityBundled(city?: CityProfile | null): boolean {
   return isCatalogBundled(city);
 }
 
+/**
+ * A city may be ready to explore without being a full bundled study. Scoped
+ * review releases have verified evidence and a boundary, so they must not be
+ * sent back through the onboarding workflow.
+ */
+export function isCityAtlasReady(city?: CityProfile | null): boolean {
+  return isCityBundled(city) || (
+    city?.releaseStage === "validated_review" && city.boundaryAvailable === true
+  );
+}
+
 export function buildBundledCityIds(cities: CityProfile[]): Set<string> {
   return new Set(cities.filter(isCatalogBundled).map((city) => city.id));
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildBundledCityIds, getFirstBundledExperience, isCatalogBundled, isCityBundled } from "./city-readiness";
+import { buildBundledCityIds, getFirstBundledExperience, isCatalogBundled, isCityAtlasReady, isCityBundled } from "./city-readiness";
 import type { CityExperience, CityProfile } from "./types";
 
 const city = (overrides: Partial<CityProfile> = {}): CityProfile => ({
@@ -51,6 +51,12 @@ describe("city readiness resolution", () => {
 
   it("does not let stale true enrichment upgrade an explicitly non-bundled catalog city", () => {
     expect(isCityBundled(city({ bundled: false, status: "Needs boundary" }))).toBe(false);
+  });
+
+  it("treats a boundary-backed validated review as atlas-ready without calling it fully bundled", () => {
+    const scoped = city({ bundled: false, status: "Validated review", releaseStage: "validated_review", boundaryAvailable: true });
+    expect(isCityAtlasReady(scoped)).toBe(true);
+    expect(isCityBundled(scoped)).toBe(false);
   });
 
   it("builds a stable union of catalog and experience readiness", () => {
