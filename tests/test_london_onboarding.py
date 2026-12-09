@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from core.boundary_review_evidence import validate_boundary_review_evidence
 from core.city_onboarding_contract import validate_city_onboarding
 from core.cities import get_city_profile
 
@@ -38,3 +39,13 @@ def test_london_uses_a_geometry_selected_metric_crs_for_crosscheck():
     assert report["localMetricCrs"] == "EPSG:32630"
     assert report["metrics"]["intersectionOverUnion"] > 0.98
     assert report["metrics"]["referenceCoveredByCandidate"] > 0.99
+
+
+def test_london_reviewer_dossier_is_checksum_current_and_non_decisional():
+    result = validate_boundary_review_evidence(
+        ROOT,
+        "london",
+        ROOT / "data/cities/london/metadata/boundary_review_evidence.json",
+    )
+    assert result["valid"] is True
+    assert result["errors"] == []

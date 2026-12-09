@@ -82,5 +82,6 @@
     "sourceTopologyValid": false
   },
   "reviewDecision": "pending",
+  "localMetricCrs": "EPSG:32643",
   "schemaVersion": 1
 }

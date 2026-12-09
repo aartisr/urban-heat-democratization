@@ -36,6 +36,8 @@
     "reuseEvidenceUrl": "https://data.london.gov.uk/dataset/statistical-gis-boundary-files-for-london-20od9",
     "sha256": "7f60c939e2d48955c4404e2de127efa9e588a4c0eccdd31fc31668b6b7c0e417",
     "sourceReceipt": "data/cities/london/metadata/source_receipts/gla-greater-london-boundary-2025-geojson.json",
+    "reuseEvidenceReceipt": "data/cities/london/metadata/source_receipts/gla-geography-licensing-terms-2025.json",
+    "reuseEvidenceUrl": "https://data.london.gov.uk/download/20od9/48b7b58a-6919-4112-858e-ded852430c71/Geography-licensing.pdf",
     "sourceUrl": "https://data.london.gov.uk/download/20od9/114d1137-e339-4b50-b409-124c17f4b59a/gla.zip"
   },
   "status": "review_required",

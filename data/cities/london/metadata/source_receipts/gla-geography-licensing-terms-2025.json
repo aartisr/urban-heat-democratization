@@ -1,0 +1,18 @@
+{
+  "acquisitionMethod": "official_http_download",
+  "artifact": "data/cities/london/sources/gla-geography-licensing-terms-2025.pdf",
+  "bytes": 40316,
+  "cityId": "london",
+  "immutable": true,
+  "mediaType": "application/pdf",
+  "promotionStatus": "quarantined",
+  "publisher": "Greater London Authority / GLA GIS",
+  "retrievedAt": "2026-12-09",
+  "reuseEvidenceUrl": "https://data.london.gov.uk/dataset/statistical-gis-boundary-files-for-london-20od9",
+  "reuseTerms": "Open Government Licence v2; licensing terms document captured for review",
+  "schemaVersion": 1,
+  "sha256": "cdc5f23364f83818f5df077857d4ab179490500e8fddc67ad555dcb6daad3c92",
+  "sourceId": "gla-geography-licensing-terms-2025",
+  "sourceRole": "reuse_terms_evidence",
+  "sourceUrl": "https://data.london.gov.uk/download/20od9/48b7b58a-6919-4112-858e-ded852430c71/Geography-licensing.pdf"
+}

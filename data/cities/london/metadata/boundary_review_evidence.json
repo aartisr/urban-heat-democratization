@@ -1,0 +1,93 @@
+{
+  "cityId": "london",
+  "generatedAt": "2026-12-09",
+  "geometryQa": {
+    "candidateReport": "data/cities/london/metadata/boundary_candidate_report.json",
+    "crosscheckReport": "data/cities/london/metadata/boundary_crosscheck_report.json",
+    "metrics": {
+      "candidateAreaKm2": 1595.198002,
+      "candidateCoveredByReference": 0.986197009316,
+      "candidateInteriorRingAreaM2": 0,
+      "candidateInteriorRingCount": 0,
+      "candidateInteriorRingLengthKm": 0.0,
+      "candidateOnlyAreaKm2": 22.018503,
+      "geometryHausdorffDistanceMeters": 16460.287,
+      "intersectionAreaKm2": 1573.179499,
+      "intersectionOverUnion": 0.985811203947,
+      "outerBoundaryHausdorffDistanceMeters": 16460.287,
+      "referenceAreaKm2": 1573.803793,
+      "referenceCoveredByCandidate": 0.999603321624,
+      "referenceInteriorRingAreaM2": 0,
+      "referenceInteriorRingCount": 0,
+      "referenceInteriorRingLengthKm": 0.0,
+      "referenceOnlyAreaKm2": 0.624294,
+      "symmetricDifferenceAreaKm2": 22.642797
+    },
+    "repairApplied": false,
+    "repairs": [],
+    "sourceTopologyValid": true,
+    "unresolvedQuestions": [
+      "Accept or reject the disclosed make_valid repair after independent visual inspection.",
+      "Inspect the corporation union's internal micro-gaps separately from outer-boundary agreement.",
+      "Confirm no narrow spike, hole, or disconnected part is hidden by area-only metrics."
+    ]
+  },
+  "instructions": "This dossier contains verified inputs and measurements only. Use the one-way review command to record an accountable human decision; never infer approval from this file.",
+  "jurisdictionScope": {
+    "authority": "Greater London Authority / Office for National Statistics",
+    "candidateAreaKm2": 1595.198,
+    "differenceKm2": 0.501,
+    "differencePct": 0.0314,
+    "legalReferences": [
+      {
+        "artifact": "data/cities/london/sources/ons-london-region-december-2025-jurisdiction-reference.geojson",
+        "receipt": "data/cities/london/metadata/source_receipts/ons-london-region-december-2025-jurisdiction-reference.json",
+        "sha256": "ee1ed0dcd1d94c16f75e91af079ad8501af3c79c240f5f1449cb00f220191a84",
+        "sourceId": "ons-london-region-december-2025-jurisdiction-reference",
+        "sourceRole": "jurisdiction_notification",
+        "sourceUrl": "https://services1.arcgis.com/ESMARspQHYMw9BZ9/arcgis/rest/services/Regions_December_2025_Boundaries_EN_BGC/FeatureServer/0/query?where=RGN25NM%3D%27London%27%26outFields%3D*%26returnGeometry%3Dtrue%26f%3Dgeojson"
+      }
+    ],
+    "notificationOrDatasetVersion": "GLA Greater London boundary archive updated 2025-03-13; source geometry member dated 2020-02-26",
+    "officialAreaReferenceKm2": 1594.697,
+    "selectedId": "greater-london",
+    "selectedType": "greater_london_administrative_area",
+    "unresolvedQuestions": [
+      "Confirm that the acquired outer boundary is the legally intended selected jurisdiction.",
+      "Reconcile the candidate area with the official area reference before approval.",
+      "Confirm the notification schedule and GIS geometry describe the same effective boundary."
+    ]
+  },
+  "promotionAllowed": false,
+  "reuseTerms": {
+    "claim": "Open Government Licence v2; retain GLA, Ordnance Survey, and Crown copyright attribution",
+    "evidenceReceipt": {
+      "artifact": "data/cities/london/sources/gla-geography-licensing-terms-2025.pdf",
+      "receipt": "data/cities/london/metadata/source_receipts/gla-geography-licensing-terms-2025.json",
+      "sha256": "cdc5f23364f83818f5df077857d4ab179490500e8fddc67ad555dcb6daad3c92",
+      "sourceId": "gla-geography-licensing-terms-2025",
+      "sourceRole": "reuse_terms_evidence",
+      "sourceUrl": "https://data.london.gov.uk/download/20od9/48b7b58a-6919-4112-858e-ded852430c71/Geography-licensing.pdf"
+    },
+    "sourceReceipt": {
+      "artifact": "data/cities/london/sources/gla-greater-london-boundary-2025-geojson.geojson",
+      "receipt": "data/cities/london/metadata/source_receipts/gla-greater-london-boundary-2025-geojson.json",
+      "sha256": "7f60c939e2d48955c4404e2de127efa9e588a4c0eccdd31fc31668b6b7c0e417",
+      "sourceId": "gla-greater-london-boundary-2025-geojson",
+      "sourceRole": "boundary_derived",
+      "sourceUrl": "https://data.london.gov.uk/download/20od9/114d1137-e339-4b50-b409-124c17f4b59a/gla.zip"
+    },
+    "unresolvedQuestions": [
+      "Confirm that the portal's Public Domain label authorizes repository redistribution.",
+      "Confirm attribution and downstream notice requirements."
+    ]
+  },
+  "reviewDecisionScope": "snapshot_at_generation",
+  "reviewDecisions": {
+    "geometry_qa": "pending",
+    "jurisdiction_scope": "pending",
+    "reuse_terms": "pending"
+  },
+  "schemaVersion": 1,
+  "status": "reviewer_ready"
+}

@@ -2,7 +2,7 @@
 
 Last updated: **2026-12-09**  
 Current release state: **upload-first; boundary review required**  
-Current active stage: **Step 2 — independent boundary cross-check and review preparation**
+Current active stage: **Step 3 — reviewer evidence package prepared; approvals pending**
 
 This is the execution ledger for London. The detailed design and data
 analysis remain in [`LONDON_ONBOARDING_PLAN.md`](LONDON_ONBOARDING_PLAN.md).
@@ -22,6 +22,8 @@ promoted city boundary.
 | Boundary promotion record | Complete as pending review | `boundary_promotion.json` is contract-valid, `review_required`, three reviews pending, `promotionEligible: false` | Approve jurisdiction, reuse terms, and geometry QA |
 | Runtime/catalog integration | Complete | Generic Python/Node catalog path; no London-specific renderer branch | Boundary promotion before boundary capability |
 | Independent ONS cross-check | Complete as review evidence | ONS December 2025 London-region BGC GeoJSON, immutable receipt, deterministic cross-check report | Resolve material geometry differences through review; do not auto-promote |
+| Reuse-terms evidence | Complete | Captured GLA licensing PDF and checksum-bound `reuse_terms_evidence` receipt | Reuse-terms reviewer decision |
+| Reviewer evidence dossier | Complete as non-decisional package | `boundary_review_evidence.json` validates and records the ONS reference receipt, geometry metrics, and pending review scope | Three accountable review decisions |
 
 ## What is intentionally not enabled
 
@@ -58,6 +60,20 @@ determine whether they arise from coastline/generalisation, source vintage,
 or a jurisdictional mismatch. The promotion record therefore remains
 `review_required` with all three review decisions pending.
 
+## Step 3 review package
+
+The reviewer-facing dossier is now available at
+`data/cities/london/metadata/boundary_review_evidence.json`. It is
+non-decisional: it snapshots the source hashes, jurisdiction references,
+candidate/reference metrics, repair state, and the three review questions. Its
+validator passes after live promotion decisions change, so a reviewer can
+inspect a stable evidence snapshot without the package silently changing.
+
+The shared review contract also migrated the existing Bengaluru cross-check to
+record its selected metric CRS (`EPSG:32643`). This preserves strict
+deterministic validation while keeping the new geometry-selected CRS logic
+backward-compatible for already-published cities.
+
 ## Verification record
 
 - London boundary promotion validation: **passed**, contract-valid pending
@@ -75,7 +91,7 @@ The broader repository still contains pre-existing stale assertions for older
 city release states and legacy manifest shapes. Those are tracked separately;
 they are not being weakened to make London pass.
 
-## Step 3 — next sequential slice
+## Step 4 — next sequential slice
 
 1. Complete the three boundary reviews using the existing review-decision
    transaction; do not edit the pending promotion record by hand.
@@ -88,5 +104,6 @@ they are not being weakened to make London pass.
 
 - `e780767` — staged generic Greater London onboarding package
 - `pending` — independent ONS cross-check and generic local-CRS selection
+- `pending` — reviewer evidence package and reuse-terms evidence capture
 - `91c3b77` — added proactive lean-runtime onboarding smoke tests
 - `faf71e5` — kept geospatial research dependencies out of runtime imports
