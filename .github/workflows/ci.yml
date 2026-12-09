@@ -81,6 +81,9 @@ jobs:
       - name: Run Node HTTP contract tests
         run: npm run test:server
 
+      - name: Validate Vercel runtime asset contract
+        run: npm run validate:vercel
+
   web:
     name: Web build and tests
     runs-on: ubuntu-latest

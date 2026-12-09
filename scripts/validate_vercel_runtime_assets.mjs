@@ -26,6 +26,16 @@ function isBundledByVercel(relativePath) {
 const catalog = readJson(join(dataRoot, "city_catalog.json"));
 const experience = readJson(join(dataRoot, "city_experience_catalog.json"));
 const artifactCatalog = readJson(join(dataRoot, "artifact_catalog.json"));
+const vercel = readJson(join(root, "vercel.json"));
+const includeFiles = String(vercel.functions?.["api/main.py"]?.includeFiles ?? "");
+if (includeFiles.length > 256) {
+  throw new Error(`vercel.json api/main.py includeFiles is ${includeFiles.length} characters; Vercel allows at most 256.`);
+}
+for (const requiredToken of ["data/*.json", "boundary", "metadata", "overlays", "thermal", "docs/**/*.md"]) {
+  if (!includeFiles.includes(requiredToken)) {
+    throw new Error(`vercel.json api/main.py includeFiles is missing required coverage token: ${requiredToken}`);
+  }
+}
 const artifactById = new Map(
   [...(artifactCatalog.global ?? []), ...Object.values(artifactCatalog.cities ?? {}).flat()]
     .map((artifact) => [artifact.id, artifact.relativePath]),

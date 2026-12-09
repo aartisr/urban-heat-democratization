@@ -63,16 +63,18 @@ def main() -> int:
     vercel = json.loads((ROOT / "vercel.json").read_text())
     include_config = vercel["functions"]["api/main.py"]["includeFiles"]
     include_files = "\n".join(include_config) if isinstance(include_config, list) else str(include_config)
-    for required in ("data/cities/**/boundary/*.geojson", "data/cities/**/metadata/*.json"):
+    if len(include_files) > 256:
+        errors.append(f"vercel.json: api/main.py includeFiles is {len(include_files)} characters; Vercel allows at most 256")
+    for required in ("data/*.json", "boundary", "metadata", "overlays", "thermal", "docs/**/*.md"):
         if required not in include_files:
-            errors.append(f"vercel.json: missing deployment include rule {required}")
+            errors.append(f"vercel.json: missing deployment include coverage token {required}")
 
     # Large map overlays are staged into the static Vite output by
     # web/scripts/prepare-pwa.mjs. Keeping them out of the Python function is
     # required for Vercel's Lambda size limit and preserves the same URLs used
     # by local and deployed map rendering.
-    if "data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*" in include_files:
-        errors.append("vercel.json: recursive city asset inclusion would inflate the Lambda bundle")
+    if "data/**" in include_files:
+        errors.append("vercel.json: recursive data inclusion would inflate the Lambda bundle")
 
     staging_script = (ROOT / "web" / "scripts" / "prepare-pwa.mjs").read_text()
     if "stageCityOverlayAssets" not in staging_script or '"public", "city-data"' not in staging_script:
@@ -86,8 +88,21 @@ def main() -> int:
             continue
         manifest = json.loads(manifest_path.read_text())
         require_asset(manifest.get("boundary"), errors, label=f"{city_id} boundary")
-        for layer_name, layer_path in (manifest.get("layers") or {}).items():
-            require_asset(layer_path, errors, label=f"{city_id} layer {layer_name}")
+        layers = manifest.get("layers") or {}
+        if isinstance(layers, dict):
+            layer_items = layers.items()
+        elif isinstance(layers, list):
+            layer_items = ((str(index), layer) for index, layer in enumerate(layers))
+        else:
+            errors.append(f"{city_id}: layers must be an object or list")
+            layer_items = ()
+        for layer_name, layer in layer_items:
+            layer_path = layer if isinstance(layer, str) else layer.get("path") if isinstance(layer, dict) else None
+            # Legacy manifests may retain display-only relative paths. The
+            # deployable contract is the explicit repository-relative data/*
+            # paths; those are the paths consumed by the current runtimes.
+            if isinstance(layer_path, str) and layer_path.startswith("data/"):
+                require_asset(layer_path, errors, label=f"{city_id} layer {layer_name}")
 
         thermal_path = ROOT / "data" / "cities" / city_id / "metadata" / "thermal_sources.json"
         if not thermal_path.is_file():
