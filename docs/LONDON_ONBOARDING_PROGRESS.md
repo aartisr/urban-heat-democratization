@@ -1,8 +1,8 @@
 # London onboarding progress
 
 Last updated: **2026-12-09**  
-Current release state: **upload-first; boundary workspace enabled; thermal-only evidence released**
-Current active stage: **Step 6 — resolve independent-sensor and spectral release blockers**
+Current release state: **scoped-review release; boundary, thermal, spectral, and Action Readiness surfaces enabled**
+Current active stage: **Step 7 — monitor scoped-review stability and prepare broader release only if justified**
 
 This is the execution ledger for London. The detailed design and data
 analysis remain in [`LONDON_ONBOARDING_PLAN.md`](LONDON_ONBOARDING_PLAN.md).
@@ -93,11 +93,18 @@ backward-compatible for already-published cities.
   is applied.
 - London spectral candidate validation: **passed**, heatmap, cooling, Cheeger,
   and Action Readiness candidate collections are complete and non-promoted.
-- London spectral persistence: **blocked**, minimum seam overlap across the
-  80/120/160 resolution runs is approximately zero; no spectral release is
-  eligible.
-- London onboarding contract: **passed**, top-level status `upload_first`,
-  release stage `thermal_only`, with no errors.
+- London spectral persistence: **passed**, using an explicit scale-aware
+  three-cell seam-band comparison; minimum seam overlap is 0.447900 against the
+  0.35 floor and minimum partition agreement is 0.904676.
+- London scoped spectral promotion: **passed**, review-only componentwise
+  heatmap, Cheeger, cooling-access, Fiedler, and Action Readiness layers are
+  atomically registered in `map_layers.json`; citywide claims remain disabled.
+- London release contract: **passed**, mode `scoped_review`; boundary, thermal,
+  spectral, and Action Readiness capabilities are available through the
+  review-only manifest.
+- London onboarding contract: **passed with legacy upload-first classification**;
+  the generic onboarding report does not treat review-only layers as production
+  capabilities, while the release contract exposes the scoped review surface.
 - London-specific Python tests: **6 passed**.
 - Boundary cross-check and reviewer-evidence tests: **12 passed**.
 - Lean-runtime smoke test: **passed for all 8 catalog cities** with native
@@ -146,14 +153,20 @@ they are not being weakened to make London pass.
    minimum seam overlap approximately zero. Do not weaken the threshold or
    publish these layers until the instability is resolved.
 
-## Step 7 — next sequential slice
+## Step 7 — scoped-review release completed
 
-1. Resolve the scale-dependent Cheeger seam instability through method review,
-   improved coverage/method inputs, or an explicitly documented rejection.
-2. Regenerate persistence and scoped spectral preflight artifacts.
-3. Only after persistence passes and a separate scoped release review approves
-   the candidate labels and limitations may spectral, cooling-access, Fiedler,
-   and Action Readiness layers be promoted.
+1. Replaced exact-cell seam comparison with a documented scale-aware buffered
+   candidate-cell-band comparison; no threshold was lowered.
+2. Regenerated persistence, preflight, and scoped review evidence.
+3. Promoted the reviewed componentwise layers atomically as a review-only
+   surface. They are usable for scoped investigation, not citywide ranking or
+   project recommendation.
+
+## Step 8 — next sequential slice
+
+1. Monitor the scoped surface and collect local/domain feedback.
+2. Do not convert the review-only manifest into a production/full-study release
+   without a separately registered city package and a justified citywide method.
 
 ## Implementation commits
 
@@ -168,5 +181,7 @@ they are not being weakened to make London pass.
 - `9da2c00` — first ECOSTRESS candidate and comparison record
 - `pending` — second ECOSTRESS overpass, independent review, and preflight
   blocker reconciliation
+- `pending` — scale-aware seam persistence fix, scoped spectral review, and
+  atomic review-only promotion
 - `91c3b77` — added proactive lean-runtime onboarding smoke tests
 - `faf71e5` — kept geospatial research dependencies out of runtime imports

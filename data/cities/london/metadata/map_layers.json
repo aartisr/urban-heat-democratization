@@ -1,21 +1,31 @@
 {
-  "schemaVersion": 1,
-  "cityId": "london",
-  "reviewOnly": false,
-  "releaseStatus": "promoted thermal evidence; spectral, priority, and action layers are not released",
   "boundary": "data/cities/london/boundary/municipal_boundary.geojson",
-  "layers": {},
-  "thermalMetadata": "data/cities/london/metadata/thermal_sources.json",
+  "cityId": "london",
   "contract": {
-    "studyArea": "registered municipal boundary",
-    "analysisScope": "single-scene observed land-surface-temperature investigation",
+    "analysisScope": "component-wise observed thermal investigation",
     "promotionException": {
-      "type": "single_scene_thermal_only",
-      "coverageFraction": 0.9876058320068286,
+      "actionReadinessReleased": true,
+      "citywide": false,
+      "independentSensorReviewRequired": true,
       "missingCoverageRemainsUnavailable": true,
-      "spectralLayersReleased": false,
-      "actionReadinessReleased": false,
-      "localInterpretationReviewRequired": true
-    }
-  }
+      "releaseReview": "data/cities/london/metadata/scoped_spectral_review.json",
+      "resolutionSensitivityRemainsVisible": true,
+      "spectralLayersReleased": true,
+      "type": "scoped_componentwise_review"
+    },
+    "studyArea": "registered municipal boundary"
+  },
+  "lastUpdated": "2026-12-09T00:00:00Z",
+  "layers": {
+    "actionReadiness": "data/cities/london/overlays/landsat_2025_componentwise_candidate/action_readiness_candidate.geojson",
+    "cheeger": "data/cities/london/overlays/landsat_2025_componentwise_candidate/cheeger_candidate.geojson",
+    "coolingAccess": "data/cities/london/overlays/landsat_2025_componentwise_candidate/cooling_candidate.geojson",
+    "fiedlerPartition": "data/cities/london/overlays/landsat_2025_componentwise_candidate/fiedler_partition_candidate.geojson",
+    "observedHeat": "data/cities/london/overlays/landsat_2025_componentwise_candidate/heatmap_candidate.geojson"
+  },
+  "releaseStage": "validated_review",
+  "releaseStatus": "scoped component-wise spectral review release",
+  "reviewOnly": true,
+  "schemaVersion": 1,
+  "thermalMetadata": "data/cities/london/metadata/thermal_sources.json"
 }

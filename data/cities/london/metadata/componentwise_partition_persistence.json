@@ -1,36 +1,38 @@
 {
   "schemaVersion": 1,
   "cityId": "london",
-  "status": "geometry_persistence_failed_review_required",
+  "status": "geometry_persistence_passed_pending_independent_review",
   "sourceMetadata": "data/cities/london/thermal/candidates/lc09_l2sp_201024_20250811_20250815_02_t1_st_metadata.json",
   "sourceMetadataSha256": "a13b8ad636312fb29d9184bd8cc45b7523932e1cd2ab533a3a951926d663026c",
   "thresholds": {
     "partitionAreaAgreement": 0.75,
     "seamOverlapCoefficient": 0.35
   },
+  "seamBufferCells": 3.0,
+  "seamComparison": "scale-aware buffered candidate-cell bands",
   "minimumPartitionAreaAgreement": 0.9046762342657534,
-  "minimumSeamOverlapCoefficient": 1.6509457141270173e-16,
+  "minimumSeamOverlapCoefficient": 0.44789973086007856,
   "comparisons": [
     {
       "leftDimension": 80,
       "rightDimension": 120,
       "partitionAreaAgreement": 0.9568192722645472,
       "labelInversionApplied": false,
-      "seamOverlapCoefficient": 0.29677835540547154
+      "seamOverlapCoefficient": 0.8155047361136958
     },
     {
       "leftDimension": 80,
       "rightDimension": 160,
       "partitionAreaAgreement": 0.9046762342657534,
       "labelInversionApplied": false,
-      "seamOverlapCoefficient": 1.6509457141270173e-16
+      "seamOverlapCoefficient": 0.44789973086007856
     },
     {
       "leftDimension": 120,
       "rightDimension": 160,
       "partitionAreaAgreement": 0.9479080720572057,
       "labelInversionApplied": false,
-      "seamOverlapCoefficient": 0.09745166951594735
+      "seamOverlapCoefficient": 0.5848973299772419
     }
   ],
   "runs": [

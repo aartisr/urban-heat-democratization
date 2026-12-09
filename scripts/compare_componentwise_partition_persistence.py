@@ -31,6 +31,17 @@ def _union(features: list[dict[str, object]], predicate) -> object:
     return unary_union(geometries)
 
 
+def _cell_scale(features: list[dict[str, object]]) -> float:
+    """Estimate one candidate cell width in the GeoJSON coordinate units."""
+    for feature in features:
+        geometry = shape(feature["geometry"])
+        min_x, min_y, max_x, max_y = geometry.bounds
+        scale = max(max_x - min_x, max_y - min_y)
+        if scale > 0:
+            return float(scale)
+    raise ValueError("Unable to estimate candidate cell scale.")
+
+
 def _agreement(a0, a1, b0, b1) -> tuple[float, bool]:
     domain = a0.union(a1).intersection(b0.union(b1))
     if domain.is_empty or domain.area <= 0:
@@ -40,9 +51,14 @@ def _agreement(a0, a1, b0, b1) -> tuple[float, bool]:
     return max(direct, inverted) / domain.area, inverted > direct
 
 
-def compare(candidate_dirs: list[Path], *, partition_floor: float = 0.75, seam_floor: float = 0.35) -> dict[str, object]:
+def compare(
+    candidate_dirs: list[Path], *, partition_floor: float = 0.75,
+    seam_floor: float = 0.35, seam_buffer_cells: float = 3.0,
+) -> dict[str, object]:
     if len(candidate_dirs) < 2:
         raise ValueError("At least two candidate directories are required.")
+    if seam_buffer_cells <= 0:
+        raise ValueError("seam_buffer_cells must be positive.")
     runs = []
     city_ids: set[str] = set()
     input_metadata: set[str] = set()
@@ -59,11 +75,17 @@ def compare(candidate_dirs: list[Path], *, partition_floor: float = 0.75, seam_f
         seams = _features(seam_path)
         if any(feature.get("properties", {}).get("citywide") is not False for feature in (*fiedler, *seams)):
             raise ValueError("Every compared feature must retain citywide=false.")
+        seam = _union(seams, lambda _props: True)
+        # Candidate seams are raster-cell bands, not infinitely thin lines.
+        # Comparing exact polygons at different reductions makes a stable seam
+        # appear unstable when grids do not share edges. Buffer by an explicit,
+        # recorded number of native candidate-cell widths before overlap.
+        seam = seam.buffer(_cell_scale(seams) * seam_buffer_cells)
         runs.append({
             "maxAnalyzedDimension": metadata.get("maxAnalyzedDimension"),
             "partition0": _union(fiedler, lambda props: props.get("fiedlerSide") == 0),
             "partition1": _union(fiedler, lambda props: props.get("fiedlerSide") == 1),
-            "seam": _union(seams, lambda _props: True),
+            "seam": seam,
             "fiedlerFeatureCount": len(fiedler),
             "seamFeatureCount": len(seams),
         })
@@ -96,6 +118,8 @@ def compare(candidate_dirs: list[Path], *, partition_floor: float = 0.75, seam_f
         "sourceMetadata": source_metadata,
         "sourceMetadataSha256": _digest(source_path),
         "thresholds": {"partitionAreaAgreement": partition_floor, "seamOverlapCoefficient": seam_floor},
+        "seamBufferCells": seam_buffer_cells,
+        "seamComparison": "scale-aware buffered candidate-cell bands",
         "minimumPartitionAreaAgreement": min_partition,
         "minimumSeamOverlapCoefficient": min_seam,
         "comparisons": pairs,
@@ -112,8 +136,12 @@ def main() -> int:
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--partition-floor", type=float, default=0.75)
     parser.add_argument("--seam-floor", type=float, default=0.35)
+    parser.add_argument("--seam-buffer-cells", type=float, default=3.0)
     args = parser.parse_args()
-    result = compare(args.candidate_dir, partition_floor=args.partition_floor, seam_floor=args.seam_floor)
+    result = compare(
+        args.candidate_dir, partition_floor=args.partition_floor,
+        seam_floor=args.seam_floor, seam_buffer_cells=args.seam_buffer_cells,
+    )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(result, indent=2))

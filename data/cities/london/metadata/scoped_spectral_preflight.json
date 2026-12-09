@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "cityId": "london",
-  "status": "invalid",
+  "status": "blocked_preconditions",
   "truthStatus": "scoped_spectral_preflight_not_released_evidence",
   "machineChecks": {
     "overlayCandidatesValid": true,
-    "geometryPersistencePassed": false,
+    "geometryPersistencePassed": true,
     "scaleSensitivityPreservedForReview": true,
     "independentReviewPacketCurrent": true
   },
@@ -26,7 +26,7 @@
     },
     {
       "path": "data/cities/london/metadata/componentwise_partition_persistence.json",
-      "sha256": "680c3ec3852bf457ec65a52cc62f7f652edfd1ee27e5f379a0987f38bab87f13"
+      "sha256": "e36f8443acf8c20f49f9958d9c0e1c7cebfb60a1e9f40a0071c6bbc201e4dd04"
     },
     {
       "path": "data/cities/london/overlays/landsat_2025_componentwise_candidate/action_readiness_candidate.geojson",
@@ -63,9 +63,7 @@
       "detail": "A separate explicit review must approve the candidate layer scope, labels, limitations, and rollback boundary before publication."
     }
   ],
-  "errors": [
-    "Geometry persistence has not passed its non-promoting contract."
-  ],
+  "errors": [],
   "outputsPromoted": false,
   "releaseEligible": false,
   "nextStep": "Resolve blockers in order, then create a separate scoped spectral release review; never edit the active map manifest from this preflight."

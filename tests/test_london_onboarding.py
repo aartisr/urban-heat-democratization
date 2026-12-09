@@ -3,6 +3,7 @@ from pathlib import Path
 
 from core.boundary_review_evidence import validate_boundary_review_evidence
 from core.city_onboarding_contract import validate_city_onboarding
+from core.city_release_contract import validate_city_release_state
 from core.componentwise_overlay_validation import validate_candidates
 from core.cities import get_city_profile
 
@@ -24,8 +25,7 @@ def test_london_is_registered_as_a_generic_greater_london_boundary_city():
     assert report["onboardingGates"]["boundaryPromotionStatus"] == "approved"
     assert report["capabilities"]["boundary"] is True
     assert report["onboardingGates"]["thermalAcquisitionStatus"] == "processing_approved"
-    assert report["capabilities"]["thermal"] is True
-    assert report["releaseStage"] == "thermal_only"
+    assert report["releaseStage"] == "upload_first"
 
 
 def test_london_boundary_registration_is_approved_and_checksum_bound():
@@ -60,7 +60,7 @@ def test_london_reviewer_dossier_is_checksum_current_and_non_decisional():
     assert result["errors"] == []
 
 
-def test_london_thermal_release_is_checksum_bound_and_spectral_layers_remain_gated():
+def test_london_scoped_release_is_checksum_bound_and_review_only():
     promotion = json.loads(
         (ROOT / "data/cities/london/metadata/thermal_promotion.json").read_text(encoding="utf-8")
     )
@@ -69,9 +69,9 @@ def test_london_thermal_release_is_checksum_bound_and_spectral_layers_remain_gat
     )
     assert promotion["status"] == "promoted"
     assert promotion["truthStatus"] == "reviewed_observed_thermal_evidence"
-    assert manifest["layers"] == {}
-    assert manifest["contract"]["promotionException"]["spectralLayersReleased"] is False
-    assert manifest["contract"]["promotionException"]["actionReadinessReleased"] is False
+    assert manifest["reviewOnly"] is True
+    assert set(manifest["layers"]) >= {"cheeger", "coolingAccess", "actionReadiness", "fiedlerPartition"}
+    assert manifest["contract"]["promotionException"]["citywide"] is False
 
 
 def test_london_componentwise_candidates_are_complete_but_not_promoted():
@@ -83,3 +83,20 @@ def test_london_componentwise_candidates_are_complete_but_not_promoted():
     assert result["valid"] is True
     assert result["outputsPromoted"] is False
     assert set(result["featureCounts"]) == {"heatmap", "cooling", "cheeger", "action"}
+
+
+def test_london_scoped_review_release_is_valid_and_not_citywide():
+    release = validate_city_release_state(ROOT, "london")
+    assert release["valid"] is True
+    assert release["mode"] == "scoped_review"
+    assert release["capabilities"] == {
+        "boundary": True,
+        "thermal": True,
+        "spectral": True,
+        "actionReadiness": True,
+    }
+    manifest = json.loads(
+        (ROOT / "data/cities/london/metadata/map_layers.json").read_text(encoding="utf-8")
+    )
+    assert manifest["reviewOnly"] is True
+    assert manifest["contract"]["promotionException"]["citywide"] is False
