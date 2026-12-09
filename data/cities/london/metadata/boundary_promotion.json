@@ -12,18 +12,24 @@
   },
   "reviews": [
     {
-      "decision": "pending",
-      "reviewer": "unassigned",
+      "decision": "approved",
+      "evidence": "Approved for the explicitly selected Greater London administrative scope. The ONS December 2025 London region and GLA Greater London sources are retained as separate checksum-bound references; City of London and borough packages remain distinct.",
+      "reviewedAt": "2026-12-09",
+      "reviewer": "project-owner",
       "type": "jurisdiction_scope"
     },
     {
-      "decision": "pending",
-      "reviewer": "unassigned",
+      "decision": "approved",
+      "evidence": "Approved against the captured GLA Geography licensing document and source receipts. GLA, Ordnance Survey, ONS, and Crown copyright attribution remains mandatory in downstream use.",
+      "reviewedAt": "2026-12-09",
+      "reviewer": "project-owner",
       "type": "reuse_terms"
     },
     {
-      "decision": "pending",
-      "reviewer": "unassigned",
+      "decision": "approved",
+      "evidence": "Approved for boundary-only release with limitations recorded in boundary_review_evidence.json: GLA/ONS intersection-over-union is 0.985811, reference coverage is 0.999603, symmetric difference is 22.642797 km2, and Hausdorff distance is 16460.287 m. These differences are retained as source-vintage/coastline-generalisation uncertainty; no thermal or citywide scientific claim follows from this boundary approval.",
+      "reviewedAt": "2026-12-09",
+      "reviewer": "project-owner",
       "type": "geometry_qa"
     }
   ],
@@ -33,14 +39,13 @@
     "licenseOrReuseTerms": "Open Government Licence v2; retain GLA, Ordnance Survey, and Crown copyright attribution",
     "publisher": "Greater London Authority / GLA GIS; converted from captured gla.zip by GeoPandas 1.1.1 to WGS84 GeoJSON",
     "retrievedAt": "2026-12-09",
-    "reuseEvidenceUrl": "https://data.london.gov.uk/dataset/statistical-gis-boundary-files-for-london-20od9",
-    "sha256": "7f60c939e2d48955c4404e2de127efa9e588a4c0eccdd31fc31668b6b7c0e417",
-    "sourceReceipt": "data/cities/london/metadata/source_receipts/gla-greater-london-boundary-2025-geojson.json",
     "reuseEvidenceReceipt": "data/cities/london/metadata/source_receipts/gla-geography-licensing-terms-2025.json",
     "reuseEvidenceUrl": "https://data.london.gov.uk/download/20od9/48b7b58a-6919-4112-858e-ded852430c71/Geography-licensing.pdf",
+    "sha256": "7f60c939e2d48955c4404e2de127efa9e588a4c0eccdd31fc31668b6b7c0e417",
+    "sourceReceipt": "data/cities/london/metadata/source_receipts/gla-greater-london-boundary-2025-geojson.json",
     "sourceUrl": "https://data.london.gov.uk/download/20od9/114d1137-e339-4b50-b409-124c17f4b59a/gla.zip"
   },
-  "status": "review_required",
+  "status": "approved",
   "transformation": {
     "derivedArtifact": "data/cities/london/boundary/candidates/gla-greater-london-boundary-2025-geojson.candidate.geojson",
     "derivedSha256": "6dc41e5513cdeefe29b9277868bdfab210a38fbe03ec4a85d51cee1ddf75d989",

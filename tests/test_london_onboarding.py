@@ -9,7 +9,7 @@ from core.cities import get_city_profile
 ROOT = Path(__file__).parents[1]
 
 
-def test_london_is_registered_as_a_generic_greater_london_upload_first_city():
+def test_london_is_registered_as_a_generic_greater_london_boundary_city():
     catalog = json.loads((ROOT / "data/city_catalog.json").read_text(encoding="utf-8"))
     record = next(city for city in catalog["cities"] if city["id"] == "london")
     profile = get_city_profile("london")
@@ -20,16 +20,22 @@ def test_london_is_registered_as_a_generic_greater_london_upload_first_city():
     assert profile.bundled is False
     assert record["onboarding"]["jurisdictionRequired"] is True
     assert report["status"] == "upload_first"
-    assert report["onboardingGates"]["boundaryPromotionStatus"] == "review_required"
-    assert report["capabilities"]["boundary"] is False
+    assert report["onboardingGates"]["boundaryPromotionStatus"] == "approved"
+    assert report["capabilities"]["boundary"] is True
+    assert report["onboardingGates"]["thermalAcquisitionStatus"] == "research"
 
 
-def test_london_pending_boundary_candidate_is_contract_valid_but_not_promoted():
+def test_london_boundary_registration_is_approved_and_checksum_bound():
     promotion = json.loads(
         (ROOT / "data/cities/london/metadata/boundary_promotion.json").read_text(encoding="utf-8")
     )
-    assert promotion["status"] == "review_required"
-    assert all(review["decision"] == "pending" for review in promotion["reviews"])
+    registration = json.loads(
+        (ROOT / "data/cities/london/metadata/boundary_registration.json").read_text(encoding="utf-8")
+    )
+    assert promotion["status"] == "approved"
+    assert all(review["decision"] == "approved" for review in promotion["reviews"])
+    assert registration["canonicalArtifact"] == "data/cities/london/boundary/municipal_boundary.geojson"
+    assert len(registration["canonicalSha256"]) == 64
 
 
 def test_london_uses_a_geometry_selected_metric_crs_for_crosscheck():

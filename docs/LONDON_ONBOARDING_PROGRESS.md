@@ -1,8 +1,8 @@
 # London onboarding progress
 
 Last updated: **2026-12-09**  
-Current release state: **upload-first; boundary review required**  
-Current active stage: **Step 3 — reviewer evidence package prepared; approvals pending**
+Current release state: **upload-first; boundary workspace enabled; thermal research active**
+Current active stage: **Step 4 — thermal inventory acquisition and QA**
 
 This is the execution ledger for London. The detailed design and data
 analysis remain in [`LONDON_ONBOARDING_PLAN.md`](LONDON_ONBOARDING_PLAN.md).
@@ -19,17 +19,16 @@ promoted city boundary.
 | Official source capture | Complete | GLA archive and immutable receipt; archive SHA-256 `6c2c52af...be1fee` | Preserve attribution and source version |
 | Browser-ready transformation | Complete | WGS84 GeoJSON derived from the captured `EPSG:27700` source; receipt SHA-256 `7f60c939...0e417` | Independent geometry cross-check |
 | Candidate geometry QA | Complete | One polygon; WGS84 bounds `[-0.51037507, 51.28676016, 0.33401556, 51.69187411]`; expected area `1594.697 km²`; candidate report | Three accountable reviews |
-| Boundary promotion record | Complete as pending review | `boundary_promotion.json` is contract-valid, `review_required`, three reviews pending, `promotionEligible: false` | Approve jurisdiction, reuse terms, and geometry QA |
+| Boundary promotion record | Complete and approved | `boundary_promotion.json` contains three approved review decisions and is promotion-eligible | Preserve the approval record and canonical hash |
 | Runtime/catalog integration | Complete | Generic Python/Node catalog path; no London-specific renderer branch | Boundary promotion before boundary capability |
 | Independent ONS cross-check | Complete as review evidence | ONS December 2025 London-region BGC GeoJSON, immutable receipt, deterministic cross-check report | Resolve material geometry differences through review; do not auto-promote |
 | Reuse-terms evidence | Complete | Captured GLA licensing PDF and checksum-bound `reuse_terms_evidence` receipt | Reuse-terms reviewer decision |
-| Reviewer evidence dossier | Complete as non-decisional package | `boundary_review_evidence.json` validates and records the ONS reference receipt, geometry metrics, and pending review scope | Three accountable review decisions |
+| Reviewer evidence dossier | Complete and reconciled | `boundary_review_evidence.json` validates against the approved jurisdiction, reuse, and geometry decisions | Thermal evidence remains a separate gate |
 
 ## What is intentionally not enabled
 
-- No canonical London boundary is registered yet.
-- London is not bundled and exposes no thermal, spectral, cooling-access, or
-  Action Readiness capability.
+- London is not bundled and exposes boundary capability only; thermal, spectral,
+  cooling-access, and Action Readiness capabilities remain gated.
 - No scenario or citywide claim is enabled.
 - No data from Boston, Bengaluru, or another city is used as a fallback.
 
@@ -55,18 +54,18 @@ module no longer assumes Bengaluru's UTM zone. Key measurements:
 - outer-boundary Hausdorff distance: **16,460.287 m**.
 
 These results are useful review evidence but are not an automatic approval. The
-area and Hausdorff differences require an accountable geometry review to
-determine whether they arise from coastline/generalisation, source vintage,
-or a jurisdictional mismatch. The promotion record therefore remains
-`review_required` with all three review decisions pending.
+area and Hausdorff differences required an accountable geometry review. The
+review approved this source for boundary-only workspace use while retaining
+the differences as source-vintage/coastline-generalisation uncertainty. This
+approval does not make a thermal or citywide scientific claim.
 
 ## Step 3 review package
 
 The reviewer-facing dossier is now available at
 `data/cities/london/metadata/boundary_review_evidence.json`. It is
-non-decisional: it snapshots the source hashes, jurisdiction references,
-candidate/reference metrics, repair state, and the three review questions. Its
-validator passes after live promotion decisions change, so a reviewer can
+non-decisional until reviewed: it snapshots the source hashes, jurisdiction
+references, candidate/reference metrics, repair state, and the three review
+questions. It is now reconciled with the approved decisions, so a reviewer can
 inspect a stable evidence snapshot without the package silently changing.
 
 The shared review contract also migrated the existing Bengaluru cross-check to
@@ -76,11 +75,16 @@ backward-compatible for already-published cities.
 
 ## Verification record
 
-- London boundary promotion validation: **passed**, contract-valid pending
-  review; 3 reviews pending, 0 approved, 0 rejected.
-- London onboarding contract: **passed**, top-level status `upload_first`.
-- London-specific Python tests: **2 passed**.
-- Boundary cross-check tests: **3 passed**.
+- London boundary promotion validation: **passed**, contract-valid and
+  promotion-eligible; 3 reviews approved, 0 pending, 0 rejected.
+- London boundary registration: **passed**, canonical artifact registered at
+  `data/cities/london/boundary/municipal_boundary.geojson`.
+- London thermal acquisition plan: **passed**, `research` status with Landsat
+  primary and ECOSTRESS secondary adapters; outputs remain non-promoted.
+- London onboarding contract: **passed**, top-level status `upload_first`, with
+  boundary and thermal-acquisition gates ready.
+- London-specific Python tests: **4 passed**.
+- Boundary cross-check and reviewer-evidence tests: **11 passed**.
 - Lean-runtime smoke test: **passed for all 8 catalog cities** with native
   research dependencies blocked.
 - Lean import contract: **passed across 90 API/core modules**.
@@ -91,19 +95,28 @@ The broader repository still contains pre-existing stale assertions for older
 city release states and legacy manifest shapes. Those are tracked separately;
 they are not being weakened to make London pass.
 
-## Step 4 — next sequential slice
+## Step 4 — completed boundary release and thermal research activation
 
-1. Complete the three boundary reviews using the existing review-decision
-   transaction; do not edit the pending promotion record by hand.
-2. Run the promotion validator again. Only an approved record may register
-   `boundary/municipal_boundary.geojson` and unlock the boundary workspace.
-3. Re-run the all-city deployment and cross-runtime contracts before starting
-   thermal acquisition planning.
+1. Completed all three review transactions using the shared review workflow.
+2. Finalized and registered the canonical boundary through the promotion
+   transaction; no hand-edited canonical artifact is used.
+3. Activated the generic thermal acquisition plan for the approved
+   2025-06-01 through 2025-09-30 London warm-season inventory window.
+
+## Step 5 — next sequential slice
+
+1. Query the approved Landsat and ECOSTRESS providers and preserve raw provider
+   responses plus rejected candidates inside the London city directory.
+2. Bind the scene inventory to SHA-256 and rank by QA-valid boundary coverage,
+   never by reported cloud cover alone.
+3. Process only a top-ranked candidate through the shared QA contract; keep all
+   outputs non-promoted until a separate scientific review approves them.
 
 ## Implementation commits
 
 - `e780767` — staged generic Greater London onboarding package
-- `pending` — independent ONS cross-check and generic local-CRS selection
-- `pending` — reviewer evidence package and reuse-terms evidence capture
+- `f4c919d` — independent ONS cross-check and generic local-CRS selection
+- `660a6ac` — reviewer evidence package and reuse-terms evidence capture
+- `pending` — approved boundary registration and London thermal research plan
 - `91c3b77` — added proactive lean-runtime onboarding smoke tests
 - `faf71e5` — kept geospatial research dependencies out of runtime imports

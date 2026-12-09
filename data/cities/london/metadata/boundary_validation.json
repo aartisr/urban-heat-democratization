@@ -1,0 +1,48 @@
+{
+  "areaKm2": 1595.198,
+  "catalogBoundsWgs84": [
+    -0.51037507,
+    51.28676016,
+    0.33401556,
+    51.69187411
+  ],
+  "cityId": "london",
+  "crs": "EPSG:4326",
+  "features": 1,
+  "geometryTypes": [
+    "Polygon"
+  ],
+  "observedBoundsWgs84": [
+    -0.510375069007216,
+    51.28676015652843,
+    0.334015564207272,
+    51.691874110318494
+  ],
+  "reviews": [
+    {
+      "decision": "approved",
+      "evidence": "Approved for the explicitly selected Greater London administrative scope. The ONS December 2025 London region and GLA Greater London sources are retained as separate checksum-bound references; City of London and borough packages remain distinct.",
+      "reviewedAt": "2026-12-09",
+      "reviewer": "project-owner",
+      "type": "jurisdiction_scope"
+    },
+    {
+      "decision": "approved",
+      "evidence": "Approved against the captured GLA Geography licensing document and source receipts. GLA, Ordnance Survey, ONS, and Crown copyright attribution remains mandatory in downstream use.",
+      "reviewedAt": "2026-12-09",
+      "reviewer": "project-owner",
+      "type": "reuse_terms"
+    },
+    {
+      "decision": "approved",
+      "evidence": "Approved for boundary-only release with limitations recorded in boundary_review_evidence.json: GLA/ONS intersection-over-union is 0.985811, reference coverage is 0.999603, symmetric difference is 22.642797 km2, and Hausdorff distance is 16460.287 m. These differences are retained as source-vintage/coastline-generalisation uncertainty; no thermal or citywide scientific claim follows from this boundary approval.",
+      "reviewedAt": "2026-12-09",
+      "reviewer": "project-owner",
+      "type": "geometry_qa"
+    }
+  ],
+  "schemaVersion": 1,
+  "sourceArtifact": "data/cities/london/boundary/municipal_boundary.geojson",
+  "valid": true,
+  "validatedAt": "2026-12-09"
+}

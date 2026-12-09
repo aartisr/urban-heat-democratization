@@ -1,0 +1,30 @@
+{
+  "cityId": "london",
+  "derivedArtifact": "data/cities/london/boundary/candidates/gla-greater-london-boundary-2025-geojson.candidate.geojson",
+  "jurisdiction": {
+    "authoritativeCrosscheckUrl": "https://geoportal.statistics.gov.uk/",
+    "authority": "Greater London Authority / Office for National Statistics",
+    "crosscheckResult": "matched",
+    "crosscheckedAt": "2026-12-09",
+    "id": "greater-london",
+    "notificationOrDatasetVersion": "GLA Greater London boundary archive updated 2025-03-13; source geometry member dated 2020-02-26",
+    "type": "greater_london_administrative_area"
+  },
+  "licenseOrReuseTerms": "Open Government Licence v2; retain GLA, Ordnance Survey, and Crown copyright attribution",
+  "promotedArtifact": "data/cities/london/boundary/municipal_boundary.geojson",
+  "publisher": "Greater London Authority / GLA GIS; converted from captured gla.zip by GeoPandas 1.1.1 to WGS84 GeoJSON",
+  "retrievedAt": "2026-12-09",
+  "schemaVersion": 1,
+  "sha256": "89ef42c3edd205452b25f21d979f5aa4ba1d5d56e5243ab23cd4f4c7ba61d411",
+  "sourceArtifact": "data/cities/london/sources/gla-greater-london-boundary-2025-geojson.geojson",
+  "sourceSha256": "7f60c939e2d48955c4404e2de127efa9e588a4c0eccdd31fc31668b6b7c0e417",
+  "sourceUrl": "https://data.london.gov.uk/download/20od9/114d1137-e339-4b50-b409-124c17f4b59a/gla.zip",
+  "transformation": {
+    "derivedArtifact": "data/cities/london/boundary/candidates/gla-greater-london-boundary-2025-geojson.candidate.geojson",
+    "derivedSha256": "6dc41e5513cdeefe29b9277868bdfab210a38fbe03ec4a85d51cee1ddf75d989",
+    "method": "Polygon coordinates converted to canonical GeoJSON without simplification",
+    "sourceCrs": "EPSG:4326",
+    "targetCrs": "EPSG:4326"
+  },
+  "truthStatus": "reviewed_boundary"
+}

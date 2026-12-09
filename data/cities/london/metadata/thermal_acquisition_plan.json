@@ -1,0 +1,72 @@
+{
+  "blockingReasons": [],
+  "candidates": [
+    {
+      "adapter": "landsat_c2_l2_st",
+      "id": "landsat-c2-l2-st",
+      "limitations": [
+        "Land-surface temperature is not near-surface air temperature or personal exposure.",
+        "Reported scene cloud cover is only a discovery hint; QA-valid coverage inside the study boundary governs ranking."
+      ],
+      "outputsPromoted": false,
+      "product": "Landsat Collection 2 Level-2 Surface Temperature",
+      "provider": "U.S. Geological Survey Earth Resources Observation and Science Center",
+      "qualityMaskRule": "Apply documented QA_PIXEL and QA_RADSAT exclusions before boundary-coverage diagnostics.",
+      "requiredAssets": [
+        "ST_B10",
+        "QA_PIXEL",
+        "QA_RADSAT"
+      ],
+      "role": "primary",
+      "sourceUnits": "kelvin",
+      "sourceUrl": "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature",
+      "targetUnits": "degrees Celsius"
+    },
+    {
+      "adapter": "ecostress_l2t_lste_v002",
+      "id": "ecostress-l2t-lste-v002",
+      "limitations": [
+        "Instantaneous land-surface temperature is not near-surface air temperature or personal exposure.",
+        "Different overpass times and resolutions must remain explicit if compared with Landsat."
+      ],
+      "outputsPromoted": false,
+      "product": "ECOSTRESS ECO_L2T_LSTE.002",
+      "provider": "NASA Jet Propulsion Laboratory / NASA Earthdata",
+      "qualityMaskRule": "Require mandatory good-quality QC and exclude cloud and water before boundary-coverage diagnostics.",
+      "requiredAssets": [
+        "LST",
+        "QC",
+        "cloud",
+        "water"
+      ],
+      "role": "secondary",
+      "sourceUnits": "kelvin",
+      "sourceUrl": "https://ecostress.jpl.nasa.gov/data/",
+      "targetUnits": "degrees Celsius"
+    }
+  ],
+  "cityId": "london",
+  "discoveryPolicy": {
+    "autoPromoteScenes": false,
+    "dateWindow": {
+      "end": "2025-09-30",
+      "start": "2025-06-01"
+    },
+    "dateWindowReview": {
+      "decision": "approved",
+      "evidence": "Project owner authorized the London June-September 2025 discovery window for a warm-season inventory. This is an inventory window only; QA-valid coverage inside the registered Greater London boundary remains the selection criterion and no thermal observation is promoted by this plan.",
+      "reviewedAt": "2026-12-09",
+      "reviewer": "project-owner"
+    },
+    "localSeasonPolicy": "Document the locally relevant comparison window before querying; do not infer a heat season from another city.",
+    "preserveRejectedCandidates": true,
+    "rankBy": "qa_valid_boundary_coverage_then_recency",
+    "reportedCloudCoverIsSelectionProof": false
+  },
+  "nextStep": "Query the approved window, preserve provider responses and rejected candidates, then process only the top QA-ranked Landsat scene as a non-promoted candidate.",
+  "outputsPromoted": false,
+  "sceneInventory": null,
+  "schemaVersion": 1,
+  "status": "research",
+  "truthStatus": "planned_not_observed"
+}
