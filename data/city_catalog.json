@@ -111,6 +111,31 @@
       "bundled": true
     },
     {
+      "id": "london",
+      "name": "London",
+      "region": "Greater London, England, UK",
+      "population": "Not registered",
+      "baselineTempC": null,
+      "canopyCoverage": "Not registered",
+      "planningCostMultiplier": 1.0,
+      "defaultCrs": "EPSG:27700",
+      "boundaryCandidates": [],
+      "expectedBounds": [-0.51037507, 51.28676016, 0.33401556, 51.69187411],
+      "aliases": ["greater-london", "london-uk", "london-england"],
+      "description": "Greater London identity registered for evidence-gated onboarding. The City of London and individual boroughs remain distinct jurisdictions; no London evidence is released until the authoritative boundary and local evidence contracts pass.",
+      "onboarding": {
+        "jurisdictionRequired": true,
+        "scopeNotice": "This package targets Greater London. The City of London, the 32 London boroughs, the London region, and the wider metropolitan or urban area are not interchangeable study scopes.",
+        "jurisdictionOptions": [
+          {"id": "greater-london", "type": "greater_london_administrative_area", "label": "Greater London", "description": "The Greater London administrative area, including the City of London and the 32 London boroughs."},
+          {"id": "city-of-london", "type": "city_corporation", "label": "City of London", "description": "A distinct City Corporation jurisdiction; do not present it as Greater London."},
+          {"id": "named-london-borough", "type": "london_borough", "label": "Named London borough", "description": "A borough-scoped study must record the borough name and current boundary version."}
+        ]
+      },
+      "requiresUploadedBoundary": true,
+      "bundled": false
+    },
+    {
       "id": "custom",
       "name": "Custom City",
       "region": "Custom",

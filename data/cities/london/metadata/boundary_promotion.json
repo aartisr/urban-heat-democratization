@@ -1,0 +1,58 @@
+{
+  "blockingReasons": [],
+  "cityId": "london",
+  "jurisdiction": {
+    "authoritativeCrosscheckUrl": "https://geoportal.statistics.gov.uk/",
+    "authority": "Greater London Authority / Office for National Statistics",
+    "crosscheckResult": "matched",
+    "crosscheckedAt": "2026-12-09",
+    "id": "greater-london",
+    "notificationOrDatasetVersion": "GLA Greater London boundary archive updated 2025-03-13; source geometry member dated 2020-02-26",
+    "type": "greater_london_administrative_area"
+  },
+  "reviews": [
+    {
+      "decision": "pending",
+      "reviewer": "unassigned",
+      "type": "jurisdiction_scope"
+    },
+    {
+      "decision": "pending",
+      "reviewer": "unassigned",
+      "type": "reuse_terms"
+    },
+    {
+      "decision": "pending",
+      "reviewer": "unassigned",
+      "type": "geometry_qa"
+    }
+  ],
+  "schemaVersion": 1,
+  "source": {
+    "artifact": "data/cities/london/sources/gla-greater-london-boundary-2025-geojson.geojson",
+    "licenseOrReuseTerms": "Open Government Licence v2; retain GLA, Ordnance Survey, and Crown copyright attribution",
+    "publisher": "Greater London Authority / GLA GIS; converted from captured gla.zip by GeoPandas 1.1.1 to WGS84 GeoJSON",
+    "retrievedAt": "2026-12-09",
+    "reuseEvidenceUrl": "https://data.london.gov.uk/dataset/statistical-gis-boundary-files-for-london-20od9",
+    "sha256": "7f60c939e2d48955c4404e2de127efa9e588a4c0eccdd31fc31668b6b7c0e417",
+    "sourceReceipt": "data/cities/london/metadata/source_receipts/gla-greater-london-boundary-2025-geojson.json",
+    "sourceUrl": "https://data.london.gov.uk/download/20od9/114d1137-e339-4b50-b409-124c17f4b59a/gla.zip"
+  },
+  "status": "review_required",
+  "transformation": {
+    "derivedArtifact": "data/cities/london/boundary/candidates/gla-greater-london-boundary-2025-geojson.candidate.geojson",
+    "derivedSha256": "6dc41e5513cdeefe29b9277868bdfab210a38fbe03ec4a85d51cee1ddf75d989",
+    "method": "Polygon coordinates converted to canonical GeoJSON without simplification",
+    "sourceCrs": "EPSG:4326",
+    "targetCrs": "EPSG:4326"
+  },
+  "validation": {
+    "areaCheck": "passed",
+    "boundsCheck": "passed",
+    "candidateReport": "data/cities/london/metadata/boundary_candidate_report.json",
+    "repairApplied": false,
+    "repairDetails": [],
+    "sourceTopologyValid": true,
+    "topologyCheck": "passed"
+  }
+}

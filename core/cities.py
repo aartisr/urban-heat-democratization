@@ -140,6 +140,7 @@ def _load_city_catalog() -> dict[str, CityProfile]:
 
 
 _CITY_REGISTRY = _load_city_catalog()
+_BOUNDARY_BOUNDS_EPSILON_DEGREES = 1e-7
 
 
 def city_release_stage(city_id: str | None, repo_root: Path | None = None) -> str:
@@ -233,7 +234,16 @@ def validate_boundary_bounds(city: str | None, payload: dict[str, object]) -> tu
     expected = profile.expected_bounds
     if expected is not None:
         ex_min_x, ex_min_y, ex_max_x, ex_max_y = expected
-        if bounds[0] < ex_min_x or bounds[1] < ex_min_y or bounds[2] > ex_max_x or bounds[3] > ex_max_y:
+        # CRS conversion and GeoJSON serialization can move an edge by a few
+        # nanodegrees. Treat that numerical noise as inside the declared
+        # envelope while continuing to reject materially wrong jurisdictions.
+        epsilon = _BOUNDARY_BOUNDS_EPSILON_DEGREES
+        if (
+            bounds[0] < ex_min_x - epsilon
+            or bounds[1] < ex_min_y - epsilon
+            or bounds[2] > ex_max_x + epsilon
+            or bounds[3] > ex_max_y + epsilon
+        ):
             raise ValueError(
                 f"Boundary for '{profile.key}' falls outside expected geographic envelope "
                 f"{expected}: got {bounds}."

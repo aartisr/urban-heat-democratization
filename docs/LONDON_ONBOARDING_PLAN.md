@@ -6,11 +6,67 @@ This plan defines a reusable, evidence-gated path for onboarding London,
 capital city of England, through the same architecture used by Boston, New
 York City, Chicago, Los Angeles, and Houston.
 
-London is currently **not registered in the city catalog** and must remain
-upload-first until an authoritative boundary and local evidence package are
-validated. No London boundary, thermal surface, spectral overlay,
-cooling-access layer, or action-readiness result should be inferred from
-another city or from a generic regional outline.
+## 2026-12-09 reconnaissance and fast-path decision
+
+London is now registered in the shared catalog as an identity-only,
+upload-first city. This is the fastest safe product milestone: it makes London
+discoverable through the generic onboarding UI and preserves the jurisdiction
+decision without claiming that a boundary, thermal layer, or citywide study is
+complete.
+
+The recommended first boundary source is the Greater London Authority's
+official [Statistical GIS Boundary Files for London](https://data.london.gov.uk/dataset/statistical-gis-boundary-files-for-london-20od9).
+The page explicitly lists a dedicated Greater London boundary, identifies GLA
+GIS as the maintainer, and supplies Open Government Licence v2 terms. The
+direct archive is:
+
+`https://data.london.gov.uk/download/20od9/114d1137-e339-4b50-b409-124c17f4b59a/gla.zip`
+
+The captured archive used for reconnaissance had SHA-256
+`6c2c52af0a1b6e921c0b2c5ec3cda6256dd470527cfa21ea79521bfc97be1fee`, one
+polygon feature named `London Euro Region`, source CRS `EPSG:27700`, and a
+WGS84 envelope of `[-0.51037507, 51.28676016, 0.33401556, 51.69187411]` after
+transformation. Its archive page was last updated 13 March 2025, while the
+shapefile members carry 2020 timestamps; therefore it is a strong candidate,
+not yet a promoted current boundary.
+
+The [ONS administrative geography guidance](https://www.ons.gov.uk/methodology/geography/ukgeographies/administrativegeography/england)
+confirms the scope distinction: Greater London is the London region with 32
+London boroughs plus the separate City of London Corporation. The [ONS digital
+boundaries guidance](https://www.ons.gov.uk/methodology/geography/geographicalproducts/digitalboundaries)
+also confirms that UK boundary products vary by resolution and coastline
+extent, so the chosen release must record the exact product variant.
+
+### Fast path and non-negotiable gates
+
+1. Choose `greater-london` in the jurisdiction transaction; do not silently
+   interpret “London” as the City of London or a wider commuter region.
+2. Capture the GLA archive and its licence/source receipt without overwriting
+   bytes; convert the selected shapefile from `EPSG:27700` to browser WGS84.
+3. Run candidate geometry QA, compare the outer boundary with an independent
+   ONS boundary release, and obtain the three accountable boundary reviews.
+4. Promote only after the source, candidate, derived GeoJSON, jurisdiction,
+   and cross-check hashes agree. Until then, keep London `upload_first`.
+5. Start thermal research with the existing Landsat/ECOSTRESS contracts;
+   register observations only after coverage, QA, units, scene dates, and
+   missing-pixel behavior are documented.
+6. Generate component-wise spectral, cooling-access, and action-readiness
+   candidates only from aligned London inputs. No synthetic gap filling or
+   borrowed Boston/US city data is allowed.
+7. Run the all-city package, lean-runtime, Python/Node, asset, and browser
+   gates before changing London from identity-only to boundary-only or a
+   stronger release level.
+
+This sequence is generic: a future city should provide only its catalog
+identity, jurisdiction options, authoritative source receipt, and validated
+artifacts; shared onboarding, map, deployment, and release code remains
+unchanged.
+
+London is registered as an **identity-only, upload-first** city and remains
+upload-first until the staged authoritative boundary completes accountable
+review and local evidence packages are validated. No London boundary, thermal
+surface, spectral overlay, cooling-access layer, or action-readiness result
+should be inferred from another city or from a generic regional outline.
 
 The first jurisdiction decision is essential: “London” can mean the Greater
 London administrative area, the 32 London boroughs, the separate City of
@@ -402,9 +458,9 @@ security/path tests, asset checks, and `git diff --check`.
 
 ## Implementation sequence
 
-1. Add generic London contract fixtures while keeping the city upload-first.
-2. Confirm canonical ID and Greater London jurisdiction semantics.
-3. Obtain and preserve the authoritative Greater London boundary source.
+1. Add generic London contract fixtures while keeping the city upload-first. **Done.**
+2. Confirm canonical ID and Greater London jurisdiction semantics. **Done.**
+3. Obtain and preserve the authoritative Greater London boundary source. **Staged.**
 4. Add source provenance, CRS transformation, checksum, geometry QA, and the
    promoted WGS84 boundary copy.
 5. Add London catalog and artifact entries only for real validated files.

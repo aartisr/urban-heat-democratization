@@ -1,0 +1,16 @@
+{
+  "authority": "Greater London Authority / Office for National Statistics",
+  "cityId": "london",
+  "decisionNotes": "Assumption confirmed for this onboarding stage: London means the Greater London administrative area. The City of London Corporation and individual London boroughs remain distinct scopes and are not substituted.",
+  "effectiveDate": "2025-03-13",
+  "licenseOrReuseTerms": "Open Government Licence v2 for the GLA dataset; retain GLA, Ordnance Survey, and Crown copyright attribution",
+  "notificationOrDatasetVersion": "GLA Statistical GIS Boundary Files for London, Greater London boundary, page updated 2025-03-13; ONS England administrative geography guidance",
+  "schemaVersion": 1,
+  "selectedJurisdiction": {
+    "id": "greater-london",
+    "type": "greater_london_administrative_area"
+  },
+  "sourceCrs": "EPSG:27700",
+  "sourceUrl": "https://data.london.gov.uk/dataset/statistical-gis-boundary-files-for-london-20od9",
+  "status": "selected"
+}

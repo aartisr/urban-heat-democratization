@@ -1,0 +1,18 @@
+{
+  "acquisitionMethod": "official_http_download",
+  "artifact": "data/cities/london/sources/gla-greater-london-boundary-2025.zip",
+  "bytes": 64788,
+  "cityId": "london",
+  "immutable": true,
+  "mediaType": "application/zip",
+  "promotionStatus": "quarantined",
+  "publisher": "Greater London Authority / GLA GIS",
+  "retrievedAt": "2026-12-09",
+  "reuseEvidenceUrl": "https://data.london.gov.uk/dataset/statistical-gis-boundary-files-for-london-20od9",
+  "reuseTerms": "Open Government Licence v2; retain GLA, Ordnance Survey, and Crown copyright attribution",
+  "schemaVersion": 1,
+  "sha256": "6c2c52af0a1b6e921c0b2c5ec3cda6256dd470527cfa21ea79521bfc97be1fee",
+  "sourceId": "gla-greater-london-boundary-2025",
+  "sourceRole": "boundary_source",
+  "sourceUrl": "https://data.london.gov.uk/download/20od9/114d1137-e339-4b50-b409-124c17f4b59a/gla.zip"
+}

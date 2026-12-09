@@ -1,0 +1,38 @@
+{
+  "areaKm2": 1595.198,
+  "areaTolerancePct": 5.0,
+  "candidateGeojsonArtifact": "data/cities/london/boundary/candidates/gla-greater-london-boundary-2025-geojson.candidate.geojson",
+  "candidateOnly": true,
+  "catalogBoundsWgs84": [
+    -0.51037507,
+    51.28676016,
+    0.33401556,
+    51.69187411
+  ],
+  "cityId": "london",
+  "crs": "EPSG:4326",
+  "errors": [],
+  "expectedAreaKm2": 1594.697,
+  "features": 1,
+  "geometryTypes": [
+    "Polygon"
+  ],
+  "nextSteps": [
+    "Verify publisher, license, notification/version, and source URL.",
+    "Compare geometry with the authoritative viewer and legal boundary description.",
+    "Create provenance and validation records before any catalog registration."
+  ],
+  "observedBoundsWgs84": [
+    -0.510375069007216,
+    51.28676015652843,
+    0.334015564207272,
+    51.691874110318494
+  ],
+  "registrationEligible": false,
+  "repairApplied": false,
+  "repairs": [],
+  "sha256": "7f60c939e2d48955c4404e2de127efa9e588a4c0eccdd31fc31668b6b7c0e417",
+  "sourceFile": "data/cities/london/sources/gla-greater-london-boundary-2025-geojson.geojson",
+  "sourceTopologyValid": true,
+  "valid": true
+}

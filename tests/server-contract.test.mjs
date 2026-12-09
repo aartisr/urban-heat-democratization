@@ -116,6 +116,15 @@ describe("Node HTTP city contract", () => {
       }
 
       if (city.requiresUploadedBoundary) {
+        // Identity-only cities are intentionally safe and empty until a
+        // checksum-registered boundary is supplied. They must not borrow a
+        // boundary or evidence from another city.
+        if (!map.body.boundaryGeojson?.features?.length) {
+          assert.deepEqual(map.body.heatZones, []);
+          assert.deepEqual(map.body.accessZones, []);
+          assert.deepEqual(map.body.thermalSources, []);
+          continue;
+        }
         if (city.id === "los-angeles") {
           assert.ok(map.body.boundaryGeojson?.features?.length > 0);
           assert.ok(map.body.heatGeojson?.features?.length > 0);
