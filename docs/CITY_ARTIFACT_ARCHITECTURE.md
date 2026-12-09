@@ -29,6 +29,17 @@ The runtime reports capabilities independently:
 
 Missing capabilities remain missing. Review-only candidate layers are visible
 as scoped evidence and are never described as citywide production surfaces.
+
+## Metadata completeness
+
+The city profile response also carries `metadataStatus` for population,
+baseline heat, and canopy coverage. Each field is either `registered`,
+`user_supplied`, or `unavailable` with a human-readable reason. The UI must
+render the value from the profile and the reason for any non-registered field;
+it must never substitute zero, a generic temperature, or a value from another
+city. If the API is temporarily unavailable, the browser may use the bundled
+canonical catalog as a read-only fallback while preserving the same status
+semantics.
 Legacy thermal packages are kept readable through an explicit compatibility
 mode and carry a warning until they are re-promoted through the checksum-bound
 thermal contract.

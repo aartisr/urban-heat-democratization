@@ -335,7 +335,27 @@ export async function listCities(): Promise<CityProfile[]> {
 }
 
 export async function getCity(cityId: string, signal?: AbortSignal): Promise<CityProfile> {
-  return fetchJson<CityProfile>(`/v1/cities/${encodeURIComponent(normalizeCityKey(cityId))}`, { signal });
+  const normalized = normalizeCityKey(cityId);
+  try {
+    return await fetchJson<CityProfile>(`/v1/cities/${encodeURIComponent(normalized)}`, { signal });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    const fallback = CITY_CATALOG.find((city) => city.id === normalized);
+    if (fallback) {
+      return {
+        ...fallback,
+        boundaryAvailable: false,
+        releaseStage: fallback.bundled ? "bundled" : "upload_first",
+        reviewCandidateAvailable: false,
+        metadataStatus: {
+          population: { status: fallback.population === "Not registered" ? "unavailable" : "registered", value: fallback.population === "Not registered" ? null : fallback.population, reason: fallback.population === "Not registered" ? "Population is not registered in the canonical city profile; no value is inferred." : "Population is registered in the canonical city catalog." },
+          baselineTempC: { status: fallback.baselineTempC == null ? "unavailable" : "registered", value: fallback.baselineTempC, reason: fallback.baselineTempC == null ? "Baseline heat is not registered in the canonical city profile; no value is inferred." : "Baseline heat is registered in the canonical city catalog." },
+          canopyCoverage: { status: fallback.canopyCoverage === "Not registered" || fallback.canopyCoverage === "Unknown" ? "unavailable" : "registered", value: fallback.canopyCoverage === "Not registered" || fallback.canopyCoverage === "Unknown" ? null : fallback.canopyCoverage, reason: fallback.canopyCoverage === "Not registered" || fallback.canopyCoverage === "Unknown" ? "Canopy coverage is not registered in the canonical city profile; no value is inferred." : "Canopy coverage is registered in the canonical city catalog." },
+        },
+      };
+    }
+    throw error;
+  }
 }
 
 export async function getCityOnboardingContract(cityId: string, signal?: AbortSignal): Promise<CityOnboardingContract> {

@@ -177,6 +177,7 @@ class CityProfileResponse(BaseModel):
     description: str
     onboarding: dict[str, object] | None = None
     expectedBounds: tuple[float, float, float, float] | None = None
+    metadataStatus: dict[str, object] = Field(default_factory=dict)
 
 
 class AddressAdviceLayerResponse(BaseModel):
@@ -795,9 +796,31 @@ def _profile_to_city_response(profile_dict: dict[str, object]) -> dict[str, obje
     key = str(profile_dict.get("key", profile_dict.get("id", "custom")))
     name = str(profile_dict.get("name", key.replace("-", " ").title()))
     demo_notes = str(profile_dict.get("demo_notes", ""))
+    baseline_value = profile_dict.get("baseline_temp_c", profile_dict.get("baselineTempC"))
+    canopy_value = profile_dict.get("canopy_coverage", profile_dict.get("canopyCoverage"))
     bundled = is_bundled_city(key)
     release_stage = city_release_stage(key)
     boundary_available = resolve_boundary_path(key, repo_root=_repo_root()) is not None
+    def metadata_field(value: object, label: str) -> dict[str, object]:
+        text = str(value).strip() if value is not None else ""
+        if not text or text.lower() in {"unknown", "not registered", "none", "null"}:
+            return {
+                "status": "unavailable",
+                "value": None,
+                "reason": f"{label} is not registered in the canonical city profile; no value is inferred.",
+            }
+        if text.lower() == "user supplied":
+            return {
+                "status": "user_supplied",
+                "value": value,
+                "reason": f"{label} must be supplied and verified for this city.",
+            }
+        return {
+            "status": "registered",
+            "value": value,
+            "reason": f"{label} is registered in the canonical city catalog; freshness and provenance remain part of the city evidence record.",
+        }
+
     return {
         "id": key,
         "name": name,
@@ -809,15 +832,20 @@ def _profile_to_city_response(profile_dict: dict[str, object]) -> dict[str, obje
         "reviewCandidateAvailable": release_stage == "validated_review",
         "boundaryAvailable": boundary_available,
         "baselineTempC": (
-            float(profile_dict["baseline_temp_c"])
-            if isinstance(profile_dict.get("baseline_temp_c"), (int, float))
+            float(baseline_value)
+            if isinstance(baseline_value, (int, float))
             else None
         ),
-        "canopyCoverage": str(profile_dict.get("canopy_coverage", "Unknown")),
+        "canopyCoverage": str(canopy_value if canopy_value is not None else "Unknown"),
         "planningCostMultiplier": float(profile_dict.get("planning_cost_multiplier", 1.0) or 1.0),
         "description": demo_notes or (f"{name} is bundled for immediate study." if bundled else f"{name} ready for onboarding."),
         "onboarding": profile_dict.get("onboarding") if isinstance(profile_dict.get("onboarding"), dict) else None,
         "expectedBounds": profile_dict.get("expected_bounds"),
+        "metadataStatus": {
+            "population": metadata_field(profile_dict.get("population"), "Population"),
+            "baselineTempC": metadata_field(baseline_value, "Baseline heat"),
+            "canopyCoverage": metadata_field(canopy_value, "Canopy coverage"),
+        },
     }
 
 
@@ -3572,26 +3600,19 @@ async def city_onboarding_contract(city_id: str):
 @app.get("/api/v1/cities/{city_id}", response_model=CityProfileResponse)
 async def city_detail(city_id: str):
     try:
-        city = _CITY_STORE.get(city_id)
+        city_key = normalize_city_key(city_id)
+        city = _CITY_STORE.get(city_key)
         if city is None:
-            return CityProfileResponse(
-                id=city_id,
-                name=city_id.replace("-", " ").title(),
-                region="Unknown",
-                population="Unknown",
-                status="Research",
-                baselineTempC=32.0,
-                canopyCoverage="Unknown",
-                planningCostMultiplier=1.0,
-                description="City not found in registry.",
-            )
+            profile = get_city_profile(city_key)
+            city = _profile_to_city_response(profile.to_dict())
+            city["description"] = "This city identity is available, but its runtime record has not been loaded; values below come from the canonical catalog."
         canonical = _profile_to_city_response(city)
         canonical.update({key: value for key, value in city.items() if key in {"name", "region", "population", "description"}})
-        canonical["id"] = normalize_city_key(city_id)
-        canonical["status"] = "Ready" if is_bundled_city(city_id) else "Validated review" if city_release_stage(city_id) == "validated_review" else str(city.get("status", "Research"))
-        canonical["bundled"] = is_bundled_city(city_id)
-        canonical["releaseStage"] = city_release_stage(city_id)
-        canonical["reviewCandidateAvailable"] = city_release_stage(city_id) == "validated_review"
+        canonical["id"] = city_key
+        canonical["status"] = "Ready" if is_bundled_city(city_key) else "Validated review" if city_release_stage(city_key) == "validated_review" else str(city.get("status", "Research"))
+        canonical["bundled"] = is_bundled_city(city_key)
+        canonical["releaseStage"] = city_release_stage(city_key)
+        canonical["reviewCandidateAvailable"] = city_release_stage(city_key) == "validated_review"
         return CityProfileResponse.model_validate(canonical)
     except Exception as e:
         logger.error(f"Error retrieving city detail for {city_id}: {str(e)}", exc_info=True)

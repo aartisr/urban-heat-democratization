@@ -17,6 +17,7 @@ export type CityProfile = {
   description: string;
   onboarding?: CityOnboardingConfig | null;
   expectedBounds?: [number, number, number, number] | null;
+  metadataStatus?: Record<string, { status: "registered" | "unavailable" | "user_supplied"; value: string | number | null; reason: string }>;
 };
 
 export type JurisdictionOption = {
