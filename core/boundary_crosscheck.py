@@ -11,17 +11,15 @@ from datetime import date
 import json
 from pathlib import Path
 
-from pyproj import Transformer
-from shapely import transform as transform_geometry
-from shapely.geometry import shape
-from shapely.ops import unary_union
-
 from .boundary_candidate import inspect_boundary_candidate
 from .cities import normalize_city_key
 from .source_acquisition import load_valid_source_receipt
 
 
 def _union(payload: dict[str, object]):
+    from shapely.geometry import shape
+    from shapely.ops import unary_union
+
     features = payload.get("features")
     if not isinstance(features, list) or not features:
         raise ValueError("Cross-check geometry must contain at least one feature.")
@@ -43,6 +41,8 @@ def _polygons(geometry) -> list[object]:
 
 
 def _outer_boundary(geometry):
+    from shapely.ops import unary_union
+
     return unary_union([polygon.exterior for polygon in _polygons(geometry)])
 
 
@@ -55,6 +55,9 @@ def build_boundary_crosscheck(
     compared_at: str,
 ) -> dict[str, object]:
     """Compare two immutable polygon sources after explicit review-only repair."""
+    from pyproj import Transformer
+    from shapely import transform as transform_geometry
+
     key = normalize_city_key(city_id)
     try:
         date.fromisoformat(compared_at)

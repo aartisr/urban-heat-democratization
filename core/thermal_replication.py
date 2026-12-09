@@ -9,10 +9,6 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
-from rasterio.enums import Resampling
-from rasterio.transform import Affine
-from rasterio.warp import reproject
-
 from .cities import normalize_city_key
 
 
@@ -192,6 +188,10 @@ def compare_thermal_replication(
     replication_metadata: Path,
 ) -> dict[str, Any]:
     """Compare a QA-approved temporal replication against released evidence."""
+    from rasterio.enums import Resampling
+    from rasterio.transform import Affine
+    from rasterio.warp import reproject
+
     root = repo_root.resolve()
     key = normalize_city_key(city_id)
     city_root = (root / "data" / "cities" / key).resolve()

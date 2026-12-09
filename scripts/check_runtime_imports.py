@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME_MODULES = ("api/main.py",)
-RESEARCH_ONLY_ROOTS = {"rasterio", "shapely", "geopandas", "scipy", "pandas"}
+RESEARCH_ONLY_ROOTS = {"rasterio", "shapely", "geopandas", "scipy", "pandas", "pyproj"}
 
 
 def imported_root(node: ast.AST) -> str | None:

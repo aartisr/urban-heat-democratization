@@ -11,12 +11,6 @@ import json
 from pathlib import Path
 import xml.etree.ElementTree as ET
 
-from pyproj import Transformer
-from shapely import make_valid, transform as transform_geometry
-from shapely.geometry import mapping, shape
-from shapely.ops import unary_union
-from shapely.validation import explain_validity
-
 from .cities import get_city_profile, normalize_city_key, validate_boundary_bounds
 
 
@@ -101,6 +95,14 @@ def inspect_boundary_candidate(
     repair_invalid: bool = False,
 ) -> tuple[dict[str, object], dict[str, object] | None]:
     """Inspect a local KML/GeoJSON candidate and return report plus GeoJSON."""
+    # GIS libraries are research-only and intentionally absent from the lean
+    # serverless runtime. Keep them behind this explicit quarantine operation.
+    from pyproj import Transformer
+    from shapely import make_valid, transform as transform_geometry
+    from shapely.geometry import mapping, shape
+    from shapely.ops import unary_union
+    from shapely.validation import explain_validity
+
     key = normalize_city_key(city_id)
     errors: list[str] = []
     if not input_path.is_file():
