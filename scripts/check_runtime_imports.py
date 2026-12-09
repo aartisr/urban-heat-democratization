@@ -13,15 +13,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RUNTIME_MODULES = (
-    "api/main.py",
-    "core/city_onboarding_contract.py",
-    "core/componentwise_overlay_validation.py",
-    "core/independent_sensor_comparison.py",
-    "core/independent_sensor_review.py",
-    "core/scoped_spectral_preflight.py",
-    "core/thermal_weather_context.py",
-)
+RUNTIME_MODULES = ("api/main.py",)
 RESEARCH_ONLY_ROOTS = {"rasterio", "shapely", "geopandas", "scipy", "pandas"}
 
 
@@ -39,20 +31,46 @@ def imported_root(node: ast.AST) -> str | None:
     return None
 
 
+def internal_module_paths(path: Path, node: ast.AST) -> list[Path]:
+    """Resolve local imports so the guard covers the complete API import graph."""
+    if isinstance(node, ast.Import):
+        names = [alias.name for alias in node.names]
+        return [ROOT / (name.replace(".", "/") + ".py") for name in names if name.startswith(("api.", "core."))]
+    if not isinstance(node, ast.ImportFrom):
+        return []
+    module = node.module or ""
+    if node.level:
+        package = path.parent
+        for _ in range(node.level - 1):
+            package = package.parent
+        candidate = package / (module.replace(".", "/") if module else "")
+        return [candidate.with_suffix(".py")]
+    if module.startswith(("api.", "core.")):
+        return [ROOT / (module.replace(".", "/") + ".py")]
+    return []
+
+
 def main() -> int:
     violations: list[str] = []
-    for relative in RUNTIME_MODULES:
-        path = ROOT / relative
+    visited: set[Path] = set()
+    pending = [ROOT / relative for relative in RUNTIME_MODULES]
+    while pending:
+        path = pending.pop()
+        if path in visited or not path.is_file():
+            continue
+        visited.add(path)
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        relative = path.relative_to(ROOT)
         for node in tree.body:
             root = imported_root(node)
             if root:
                 violations.append(f"{relative}:{node.lineno}: top-level import of research-only dependency {root}")
+            pending.extend(internal_module_paths(path, node))
     if violations:
         print("Lean runtime import contract failed:")
         print("\n".join(f"- {item}" for item in violations))
         return 1
-    print(f"Lean runtime import contract passed for {len(RUNTIME_MODULES)} modules.")
+    print(f"Lean runtime import contract passed across {len(visited)} internal modules.")
     return 0
 
 
