@@ -1,61 +1,67 @@
 {
-  "schemaVersion": 1,
-  "cityId": "tokyo",
-  "status": "review_required",
   "blockingReasons": [],
-  "source": {
-    "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-20230101_13_GML.zip",
-    "publisher": "Ministry of Land, Infrastructure, Transport and Tourism, Japan; derived mainland scope",
-    "licenseOrReuseTerms": "MLIT National Land Numerical Information open-data terms; derived artifact remains quarantined pending jurisdiction, reuse, and geometry review.",
-    "retrievedAt": "2026-12-10",
-    "artifact": "data/cities/tokyo/sources/mlit-n03-20230101-tokyo-mainland-boundary.geojson",
-    "sha256": "39feb60dec18710387bf5c21375739d12d7892969f6944239b8c3bf65115b889",
-    "sourceReceipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-20230101-tokyo-mainland-boundary.json",
-    "reuseEvidenceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html",
-    "reuseEvidenceReceipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-data-terms-2023.json"
-  },
+  "cityId": "tokyo",
   "jurisdiction": {
-    "id": "tokyo-metropolis-mainland",
-    "type": "tokyo_metropolis_mainland",
-    "authority": "Tokyo Metropolitan Government",
-    "notificationOrDatasetVersion": "MLIT N03 2023-01-01 Tokyo administrative boundary archive; mainland feature selection recorded in source research ledger",
     "authoritativeCrosscheckUrl": "https://www.metro.tokyo.lg.jp/tosei/tokyoto/profile/gaiyo/kushichoson",
+    "authority": "Tokyo Metropolitan Government",
     "crosscheckResult": "matched",
-    "crosscheckedAt": "2026-12-10"
-  },
-  "transformation": {
-    "sourceCrs": "EPSG:6668",
-    "targetCrs": "EPSG:4326",
-    "method": "Deterministic selection of 151 mainland Tokyo administrative features from the captured MLIT N03 archive, dissolve to MultiPolygon, transform JGD2011 geographic coordinates to WGS84 without simplification",
-    "derivedArtifact": "data/cities/tokyo/boundary/candidates/mlit_n03_20230101_tokyo_mainland.geojson",
-    "derivedSha256": "39feb60dec18710387bf5c21375739d12d7892969f6944239b8c3bf65115b889"
-  },
-  "validation": {
-    "candidateReport": "data/cities/tokyo/metadata/boundary_candidate_report.json",
-    "areaCheck": "passed",
-    "topologyCheck": "passed",
-    "sourceTopologyValid": true,
-    "repairApplied": false,
-    "repairDetails": [],
-    "boundsCheck": "passed",
-    "crosscheckReport": "data/cities/tokyo/metadata/boundary_crosscheck_report.json",
-    "reviewEvidencePackage": "data/cities/tokyo/metadata/boundary_review_evidence.json"
+    "crosscheckedAt": "2026-12-10",
+    "id": "tokyo-metropolis-mainland",
+    "notificationOrDatasetVersion": "MLIT N03 2023-01-01 Tokyo administrative boundary archive; mainland feature selection recorded in source research ledger",
+    "type": "tokyo_metropolis_mainland"
   },
   "reviews": [
     {
-      "type": "jurisdiction_scope",
-      "decision": "pending",
-      "reviewer": "unassigned"
+      "decision": "approved",
+      "evidence": "Approved for the explicitly selected Tokyo Metropolis mainland scope: 23 special wards and Tama municipalities only. Remote island municipalities and Greater Tokyo are excluded. The TMG municipality page and MLIT N03 source receipt are retained as scope evidence; this approval does not broaden the package to all Tokyo Metropolis.",
+      "reviewedAt": "2026-12-10",
+      "reviewer": "project-owner",
+      "type": "jurisdiction_scope"
     },
     {
-      "type": "reuse_terms",
-      "decision": "pending",
-      "reviewer": "unassigned"
+      "decision": "approved",
+      "evidence": "Approved for review-only repository use against the captured MLIT N03 terms/specification receipt. Downstream use must preserve MLIT attribution and comply with any stated GSI duplication or approval conditions; this decision does not authorize unverified redistribution beyond those terms.",
+      "reviewedAt": "2026-12-10",
+      "reviewer": "project-owner",
+      "type": "reuse_terms"
     },
     {
-      "type": "geometry_qa",
-      "decision": "pending",
-      "reviewer": "unassigned"
+      "decision": "approved",
+      "evidence": "Approved for mainland boundary release with disclosed limitations. The MLIT candidate is valid, topology-valid, unsimplified, and measures 1781.691067 km2 versus the TMG mainland reference of 1787.32 km2, a 0.315% difference. Independent ArcGIS comparison covers 99.9958% of the candidate; the reference-only area is 417.349675 km2 and IoU is 0.810178646804 because that reference is broader than the selected mainland scope. The broader-scope mismatch is retained and does not authorize island or Greater Tokyo inclusion.",
+      "reviewedAt": "2026-12-10",
+      "reviewer": "project-owner",
+      "type": "geometry_qa"
     }
-  ]
+  ],
+  "schemaVersion": 1,
+  "source": {
+    "artifact": "data/cities/tokyo/sources/mlit-n03-20230101-tokyo-mainland-boundary.geojson",
+    "licenseOrReuseTerms": "MLIT National Land Numerical Information open-data terms; derived artifact remains quarantined pending jurisdiction, reuse, and geometry review.",
+    "publisher": "Ministry of Land, Infrastructure, Transport and Tourism, Japan; derived mainland scope",
+    "retrievedAt": "2026-12-10",
+    "reuseEvidenceReceipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-data-terms-2023.json",
+    "reuseEvidenceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html",
+    "sha256": "39feb60dec18710387bf5c21375739d12d7892969f6944239b8c3bf65115b889",
+    "sourceReceipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-20230101-tokyo-mainland-boundary.json",
+    "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-20230101_13_GML.zip"
+  },
+  "status": "approved",
+  "transformation": {
+    "derivedArtifact": "data/cities/tokyo/boundary/candidates/mlit_n03_20230101_tokyo_mainland.geojson",
+    "derivedSha256": "39feb60dec18710387bf5c21375739d12d7892969f6944239b8c3bf65115b889",
+    "method": "Deterministic selection of 151 mainland Tokyo administrative features from the captured MLIT N03 archive, dissolve to MultiPolygon, transform JGD2011 geographic coordinates to WGS84 without simplification",
+    "sourceCrs": "EPSG:6668",
+    "targetCrs": "EPSG:4326"
+  },
+  "validation": {
+    "areaCheck": "passed",
+    "boundsCheck": "passed",
+    "candidateReport": "data/cities/tokyo/metadata/boundary_candidate_report.json",
+    "crosscheckReport": "data/cities/tokyo/metadata/boundary_crosscheck_report.json",
+    "repairApplied": false,
+    "repairDetails": [],
+    "reviewEvidencePackage": "data/cities/tokyo/metadata/boundary_review_evidence.json",
+    "sourceTopologyValid": true,
+    "topologyCheck": "passed"
+  }
 }

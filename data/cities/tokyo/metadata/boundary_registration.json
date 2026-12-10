@@ -1,0 +1,11 @@
+{
+  "canonicalArtifact": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+  "canonicalSha256": "af5cfd75bb8b9c0556ded9764ae30c09243af624dd38199bbc760b27bf0a6882",
+  "cityId": "tokyo",
+  "promotionRecord": "data/cities/tokyo/metadata/boundary_promotion.json",
+  "promotionSha256": "ba435773dd7479d019c38e878641cda9e586d73e9b9047ae6ab78c5045a11b11",
+  "registeredAt": "2026-12-10",
+  "registeredBy": "project-owner",
+  "schemaVersion": 1,
+  "status": "registered"
+}

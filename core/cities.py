@@ -315,6 +315,43 @@ def resolve_boundary_path(
     # the process cwd can leak a different checkout's registered artifacts
     # into tests, workers, or multi-tenant validation.
     roots = [repo_root] if repo_root is not None else [Path.cwd()]
+
+    # A registration marker is authoritative. If it exists but any hash or
+    # provenance link is invalid, fail closed instead of falling back to a
+    # canonical-looking candidate path and serving tampered geometry.
+    for root in roots:
+        registration_path = root / "data" / "cities" / profile.key / "metadata" / "boundary_registration.json"
+        if not registration_path.exists():
+            continue
+        try:
+            registration = json.loads(registration_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return None
+        expected_relative = f"data/cities/{profile.key}/boundary/municipal_boundary.geojson"
+        if not isinstance(registration, dict) or any((
+            registration.get("status") != "registered",
+            registration.get("cityId") != profile.key,
+            registration.get("canonicalArtifact") != expected_relative,
+        )):
+            return None
+        registered = root / expected_relative
+        expected_hash = registration.get("canonicalSha256")
+        if not registered.is_file() or not isinstance(expected_hash, str):
+            return None
+        if sha256(registered.read_bytes()).hexdigest() != expected_hash:
+            return None
+        promotion_relative = registration.get("promotionRecord")
+        promotion_hash = registration.get("promotionSha256")
+        city_root = (root / "data" / "cities" / profile.key).resolve()
+        if not isinstance(promotion_relative, str) or not isinstance(promotion_hash, str):
+            return None
+        promotion_path = (root / promotion_relative).resolve()
+        if not promotion_path.is_file() or city_root not in promotion_path.parents:
+            return None
+        if sha256(promotion_path.read_bytes()).hexdigest() != promotion_hash:
+            return None
+        return _accept(registered.resolve())
+
     for candidate in profile.boundary_candidates:
         raw = Path(candidate)
         if raw.is_absolute():
@@ -327,41 +364,6 @@ def resolve_boundary_path(
             accepted = _accept(resolved)
             if accepted is not None:
                 return accepted
-    # Upload-first cities become discoverable only through a committed,
-    # checksum-bound registration marker. Merely placing a canonical-looking
-    # file in the package never activates it.
-    for root in roots:
-        registration_path = root / "data" / "cities" / profile.key / "metadata" / "boundary_registration.json"
-        try:
-            registration = json.loads(registration_path.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
-            continue
-        expected_relative = f"data/cities/{profile.key}/boundary/municipal_boundary.geojson"
-        if not isinstance(registration, dict) or any((
-            registration.get("status") != "registered",
-            registration.get("cityId") != profile.key,
-            registration.get("canonicalArtifact") != expected_relative,
-        )):
-            continue
-        registered = root / expected_relative
-        expected_hash = registration.get("canonicalSha256")
-        if not registered.is_file() or not isinstance(expected_hash, str):
-            continue
-        if sha256(registered.read_bytes()).hexdigest() != expected_hash:
-            continue
-        promotion_relative = registration.get("promotionRecord")
-        promotion_hash = registration.get("promotionSha256")
-        if not isinstance(promotion_relative, str) or not isinstance(promotion_hash, str):
-            continue
-        promotion_path = (root / promotion_relative).resolve()
-        city_root = (root / "data" / "cities" / profile.key).resolve()
-        if not promotion_path.is_file() or city_root not in promotion_path.parents:
-            continue
-        if sha256(promotion_path.read_bytes()).hexdigest() != promotion_hash:
-            continue
-        accepted = _accept(registered.resolve())
-        if accepted is not None:
-            return accepted
     return None
 
 

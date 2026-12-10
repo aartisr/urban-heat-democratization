@@ -1,0 +1,43 @@
+{
+  "areaKm2": 1781.6911,
+  "catalogBoundsWgs84": null,
+  "cityId": "tokyo",
+  "crs": "EPSG:4326",
+  "features": 1,
+  "geometryTypes": [
+    "MultiPolygon"
+  ],
+  "observedBoundsWgs84": [
+    138.9428675886685,
+    35.50125222521018,
+    139.91890836672792,
+    35.8984240004674
+  ],
+  "reviews": [
+    {
+      "decision": "approved",
+      "evidence": "Approved for the explicitly selected Tokyo Metropolis mainland scope: 23 special wards and Tama municipalities only. Remote island municipalities and Greater Tokyo are excluded. The TMG municipality page and MLIT N03 source receipt are retained as scope evidence; this approval does not broaden the package to all Tokyo Metropolis.",
+      "reviewedAt": "2026-12-10",
+      "reviewer": "project-owner",
+      "type": "jurisdiction_scope"
+    },
+    {
+      "decision": "approved",
+      "evidence": "Approved for review-only repository use against the captured MLIT N03 terms/specification receipt. Downstream use must preserve MLIT attribution and comply with any stated GSI duplication or approval conditions; this decision does not authorize unverified redistribution beyond those terms.",
+      "reviewedAt": "2026-12-10",
+      "reviewer": "project-owner",
+      "type": "reuse_terms"
+    },
+    {
+      "decision": "approved",
+      "evidence": "Approved for mainland boundary release with disclosed limitations. The MLIT candidate is valid, topology-valid, unsimplified, and measures 1781.691067 km2 versus the TMG mainland reference of 1787.32 km2, a 0.315% difference. Independent ArcGIS comparison covers 99.9958% of the candidate; the reference-only area is 417.349675 km2 and IoU is 0.810178646804 because that reference is broader than the selected mainland scope. The broader-scope mismatch is retained and does not authorize island or Greater Tokyo inclusion.",
+      "reviewedAt": "2026-12-10",
+      "reviewer": "project-owner",
+      "type": "geometry_qa"
+    }
+  ],
+  "schemaVersion": 1,
+  "sourceArtifact": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+  "valid": true,
+  "validatedAt": "2026-12-10"
+}

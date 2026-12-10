@@ -84,9 +84,9 @@
   },
   "reviewDecisionScope": "snapshot_at_generation",
   "reviewDecisions": {
-    "geometry_qa": "pending",
-    "jurisdiction_scope": "pending",
-    "reuse_terms": "pending"
+    "geometry_qa": "approved",
+    "jurisdiction_scope": "approved",
+    "reuse_terms": "approved"
   },
   "schemaVersion": 1,
   "status": "reviewer_ready"

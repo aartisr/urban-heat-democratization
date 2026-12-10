@@ -32,7 +32,7 @@ outline.
 | Candidate provenance receipt | Complete | Derived mainland candidate captured through the shared immutable source-receipt path; receipt remains linked to the MLIT source URL |
 | Reuse-terms evidence capture | Complete, review-required | Official MLIT N03 terms/specification page captured with checksum and linked from the promotion record |
 | Independent reference capture | Complete, quarantined | ArcGIS Tokyo administrative reference captured with checksum; its broader apparent scope is explicitly not treated as a mainland match |
-| Cross-check performance hardening | Complete, pending rerun | Shared geometry comparison now avoids redundant single-feature unions and clips only the exact overlap operand to the candidate envelope; full-scope mismatch metrics remain preserved |
+| Cross-check performance hardening | Complete | Shared geometry comparison avoids redundant single-feature unions and clips only the exact overlap operand to the candidate envelope; full-scope mismatch metrics remain preserved |
 | Independent geometry cross-check | Complete, review evidence | Candidate coverage is 99.9958%; broader reference-only area is 417.35 km² and is retained as explicit scope-mismatch evidence (`IoU 0.8102`) |
 | Jurisdiction notification capture | Complete, review-required | Official Tokyo Metropolitan Government municipality page captured with checksum for reviewer dossier use |
 | Reviewer evidence dossier | Complete, reviewer-ready | `boundary_review_evidence.json` validates against checksum-bound source receipts and the cross-check report; it records scope mismatch and unresolved human questions |
@@ -41,10 +41,10 @@ outline.
 | Generic new-city bootstrap | Complete | `scripts/init_city.py` now registers the canonical catalog entry, creates a clean upload-first workspace, validates identity inputs, and prints the shared next-step commands |
 | Bootstrap contract preflight | Complete | The initializer runs the same onboarding contract used by the API/UI and refuses to finish if the generated city is blocked |
 | All-city catalog gate | Complete, legacy migrations disclosed | Migrated legacy boundary and thermal-plan records for Boston, New York City, Chicago, Los Angeles, and Houston to shared fail-closed schemas; the all-city catalog validator now passes |
-| Thermal acquisition planning | Complete, blocked by boundary | Tokyo now has a valid Landsat-primary/ECOSTRESS-secondary acquisition plan, explicit QA rules, no-promote semantics, and a local-season review gate |
+| Thermal acquisition planning | Research-ready | Tokyo now has a valid Landsat-primary/ECOSTRESS-secondary acquisition plan, an approved June–September inventory window, explicit QA rules, and no-promote semantics |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
-| Boundary geometry review/promotion | Review required | `metadata/boundary_promotion.json` passes the shared contract with all three required reviews pending; candidate is valid and within 1% of independent TMG area check |
-| Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
+| Boundary geometry review/promotion | Complete and registered | Three accountable reviews approved; canonical mainland geometry is checksum-bound and registered through the shared promotion gate |
+| Thermal acquisition | Research-ready, not promoted | Boundary is registered and the source-specific QA plan is active; provider outputs still require coverage, processing, and thermal-promotion review |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
 | Full release/deployment parity | Blocked by all evidence gates | Must pass clean-checkout, asset, API, browser, and production checks |
@@ -109,15 +109,16 @@ honest and intended state for this pass.
 - Reviewer dossier: `boundary_review_evidence.json` validates with deferred
   native-GIS recomputation because the cross-check report is already
   checksum-bound; CI/research can rerun the full spatial comparison. The
-  dossier remains `promotionAllowed=false` and all three promotion reviews
-  remain pending.
+  dossier remains a review snapshot (`promotionAllowed=false` by design); the
+  corresponding promotion record now contains the accountable approvals.
 - City-directory regression coverage: web tests now assert Tokyo is present in
   the canonical catalog and that a successful API response missing Tokyo is
   reconciled with the canonical build-time catalog. PWA preparation also stages
   Tokyo in `web/public/city-catalog.json`.
 - Boundary promotion gate: `validate_city_boundary_promotion.py --city-id
-  tokyo` passed with `contractValid=true`, `status=review_required`, and three
-  pending reviews. No review decision was invented from automated checks.
+  tokyo` passed with `contractValid=true`, `status=approved`, and
+  `promotionEligible=true`; the canonical artifact is registered with a
+  checksum-bound registration marker.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -141,18 +142,12 @@ dataset is captured; this is a scope decision, not boundary approval.
 
 ## Next sequential slice
 
-Record the three accountable reviews (`jurisdiction_scope`, `reuse_terms`,
-`geometry_qa`) against the candidate, the MLIT receipt, and the quarantined
-independent reference. The reference scope mismatch must be resolved in the
-jurisdiction and geometry reviews. Use the shared one-way review command; do
-not mark a review approved without an accountable reviewer and evidence. The
-candidate is still not a legally promoted study boundary.
-
-The next implementation slice after those reviews is to generate the
-boundary-registration artifact and then run the all-city catalog validator.
-Thermal scene discovery is now planned but remains intentionally blocked until
-boundary registration succeeds and a Tokyo-specific date-window review is
-recorded.
+Boundary review and registration are complete for the explicitly selected
+Tokyo Metropolis mainland scope. The canonical artifact, provenance,
+validation, promotion, and registration records are checksum-bound. The next
+active slice is thermal scene discovery inside the approved June–September
+inventory window; scene outputs remain candidates until QA, coverage,
+processing, and separate thermal-promotion review pass.
 
 ## Release principles
 

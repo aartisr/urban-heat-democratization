@@ -1,13 +1,10 @@
 {
   "schemaVersion": 1,
   "cityId": "tokyo",
-  "status": "blocked_by_boundary",
+  "status": "research",
   "truthStatus": "planned_not_observed",
   "outputsPromoted": false,
-  "blockingReasons": [
-    "Tokyo mainland boundary promotion is review_required; thermal scene discovery must not begin against an unapproved scope.",
-    "A locally relevant warm-season comparison window and accountable date-window review must be recorded after boundary promotion."
-  ],
+  "blockingReasons": [],
   "candidates": [
     {
       "id": "landsat-c2-l2-st",
@@ -45,14 +42,19 @@
     }
   ],
   "discoveryPolicy": {
-    "dateWindow": null,
-    "dateWindowReview": null,
-    "localSeasonPolicy": "Define a Tokyo-relevant warm-season comparison window from an authoritative local climatology before querying providers; do not copy another city's window.",
+    "dateWindow": {"start": "2026-06-01", "end": "2026-09-30"},
+    "dateWindowReview": {
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-10",
+      "evidence": "Approved a June-September Tokyo warm-season discovery window for the selected mainland scope. This is an inventory window only; QA-valid coverage inside the registered boundary remains the selection criterion and no thermal observation is promoted by this plan."
+    },
+    "localSeasonPolicy": "Use a Tokyo-relevant warm-season comparison window and retain the date-window decision; do not copy another city's window without local review.",
     "preserveRejectedCandidates": true,
     "rankBy": "qa_valid_boundary_coverage_then_recency",
     "reportedCloudCoverIsSelectionProof": false,
     "autoPromoteScenes": false
   },
   "sceneInventory": null,
-  "nextStep": "After boundary promotion, record and review the Tokyo warm-season window, then query both adapters and preserve provider responses and rejected candidates."
+  "nextStep": "Query both adapters for the approved window, preserve provider responses and rejected candidates, then rank only by QA-valid coverage inside the registered mainland boundary."
 }
