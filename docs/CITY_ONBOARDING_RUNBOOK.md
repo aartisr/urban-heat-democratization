@@ -55,6 +55,25 @@ Do not promote a city based on a UI screenshot or on the presence of one file.
 
 ## 2. Create the onboarding record
 
+For a new city, use the shared bootstrap command to create the city workspace
+and register its canonical identity in one operation:
+
+```bash
+PYTHONPATH=. .venv/bin/python scripts/init_city.py \
+  --city tokyo \
+  --name "Tokyo" \
+  --region "Kanto, Japan" \
+  --default-crs EPSG:4326 \
+  --alias tokyo-japan
+```
+
+The command is safe for upload-first onboarding: it adds the city to
+`data/city_catalog.json`, creates the standard city workspace and neutral
+templates, and does not create empty promotion records that could be mistaken
+for evidence. Replace `tokyo` and its metadata with the new city’s values; do
+not copy Tokyo’s scope choices unless the new city has the same jurisdiction
+ambiguity.
+
 Before collecting or processing data, write down the scope and owner:
 
 - canonical city id, display name, aliases, region, and country;
