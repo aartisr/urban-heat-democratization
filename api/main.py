@@ -232,6 +232,9 @@ class ScenarioActionResponse(BaseModel):
     cityId: str | None = None
     componentId: str | None = None
     targetScore: float | None = None
+    spatialPriorityScore: float | None = None
+    combinedPriorityScore: float | None = None
+    spatialEvidenceFields: list[str] = []
     evidenceMode: str = "generic_comparative_benchmark"
     evidenceFields: list[str] = []
     evidenceRuleVersion: str | None = None
@@ -931,37 +934,56 @@ def _load_interventions() -> list[dict[str, object]]:
     base_records = [item for item in interventions if isinstance(item, dict)]
     unit_cost_path = _repo_data_path("intervention_unit_costs.json")
     if not unit_cost_path.exists():
-        return base_records
-    with unit_cost_path.open() as handle:
-        unit_cost_payload = json.load(handle)
-    unit_cost_rows = unit_cost_payload.get("unitCosts", [])
-    overrides_by_id = {
-        str(item.get("interventionId")): item
-        for item in unit_cost_rows
-        if isinstance(item, dict) and item.get("interventionId")
-    }
-    merged_records: list[dict[str, object]] = []
-    for item in base_records:
+        merged_records = [dict(item) for item in base_records]
+    else:
+        with unit_cost_path.open() as handle:
+            unit_cost_payload = json.load(handle)
+        unit_cost_rows = unit_cost_payload.get("unitCosts", [])
+        overrides_by_id = {
+            str(item.get("interventionId")): item
+            for item in unit_cost_rows
+            if isinstance(item, dict) and item.get("interventionId")
+        }
+        merged_records = []
+        for item in base_records:
+            intervention_id = str(item.get("id", ""))
+            override = overrides_by_id.get(intervention_id)
+            if not isinstance(override, dict):
+                merged_records.append(dict(item))
+                continue
+            merged = dict(item)
+            if override.get("unitCostUsd") is not None:
+                merged["unitCostUsd"] = int(override.get("unitCostUsd", 0) or 0)
+            if override.get("targetQuantity") is not None:
+                merged["targetQuantity"] = int(override.get("targetQuantity", 0) or 0)
+            if override.get("measurementUnit"):
+                merged["measurementUnit"] = str(override.get("measurementUnit"))
+            merged["costStatus"] = "seed_public_estimate"
+            if override.get("summaryOverride"):
+                merged["summary"] = str(override.get("summaryOverride"))
+            if override.get("evidenceUrl"):
+                merged["evidenceUrl"] = str(override.get("evidenceUrl"))
+            if override.get("sourceNote"):
+                merged["sourceNote"] = str(override.get("sourceNote"))
+            merged_records.append(merged)
+    applicability_path = _repo_data_path("intervention_applicability.json")
+    if not applicability_path.exists():
+        return merged_records
+    try:
+        applicability_payload = json.loads(applicability_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return merged_records
+    default_applicability = applicability_payload.get("default", {}) if isinstance(applicability_payload, dict) else {}
+    by_id = applicability_payload.get("interventions", {}) if isinstance(applicability_payload, dict) else {}
+    for item in merged_records:
         intervention_id = str(item.get("id", ""))
-        override = overrides_by_id.get(intervention_id)
-        if not isinstance(override, dict):
-          merged_records.append(item)
-          continue
-        merged = dict(item)
-        if override.get("unitCostUsd") is not None:
-            merged["unitCostUsd"] = int(override.get("unitCostUsd", 0) or 0)
-        if override.get("targetQuantity") is not None:
-            merged["targetQuantity"] = int(override.get("targetQuantity", 0) or 0)
-        if override.get("measurementUnit"):
-            merged["measurementUnit"] = str(override.get("measurementUnit"))
-        merged["costStatus"] = "seed_public_estimate"
-        if override.get("summaryOverride"):
-            merged["summary"] = str(override.get("summaryOverride"))
-        if override.get("evidenceUrl"):
-            merged["evidenceUrl"] = str(override.get("evidenceUrl"))
-        if override.get("sourceNote"):
-            merged["sourceNote"] = str(override.get("sourceNote"))
-        merged_records.append(merged)
+        override = by_id.get(intervention_id, {}) if isinstance(by_id, dict) else {}
+        if not isinstance(default_applicability, dict):
+            default_applicability = {}
+        merged_applicability = dict(default_applicability)
+        if isinstance(override, dict):
+            merged_applicability.update(override)
+        item["spatialEvidence"] = merged_applicability
     return merged_records
 
 

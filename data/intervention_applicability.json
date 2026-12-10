@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "default": {
+    "minimumEvidence": "action_readiness",
+    "signalWeights": {
+      "action_readiness": 0.5,
+      "cooling_access_need": 0.25,
+      "cheeger_priority": 0.15,
+      "fiedler_leverage": 0.1
+    },
+    "requiredReviewFlags": ["local_feasibility", "maintenance", "community_review"],
+    "outcomeClaims": "none"
+  },
+  "interventions": {
+    "light-surfaces": {"spatialRule": "hardscape_priority", "requiredReviewFlags": ["surface_condition", "local_feasibility"]},
+    "cool-roofs": {"spatialRule": "building_cooling_priority", "requiredReviewFlags": ["building_owner_review", "structural_feasibility"]},
+    "curbside-planting": {"spatialRule": "green_infrastructure_priority", "requiredReviewFlags": ["utilities", "right_of_way", "maintenance"]},
+    "street-trees": {"spatialRule": "green_infrastructure_priority", "requiredReviewFlags": ["utilities", "right_of_way", "maintenance"]},
+    "cool-pavement": {"spatialRule": "hardscape_priority", "requiredReviewFlags": ["surface_condition", "stormwater", "local_feasibility"]},
+    "shade-structures": {"spatialRule": "public_realm_shade_priority", "requiredReviewFlags": ["site_suitability", "public_realm_review"]},
+    "green-roofs": {"spatialRule": "building_cooling_priority", "requiredReviewFlags": ["building_owner_review", "structural_feasibility", "maintenance"]},
+    "green-walls": {"spatialRule": "building_cooling_priority", "requiredReviewFlags": ["building_owner_review", "irrigation", "maintenance"]},
+    "permeable-paving": {"spatialRule": "hardscape_priority", "requiredReviewFlags": ["drainage", "surface_condition", "local_feasibility"]},
+    "pocket-parks": {"spatialRule": "public_realm_shade_priority", "requiredReviewFlags": ["land_control", "maintenance", "community_review"]},
+    "transit-shade-canopies": {"spatialRule": "public_realm_shade_priority", "requiredReviewFlags": ["transit_agency_review", "right_of_way", "accessibility"]}
+  }
+}

@@ -49,3 +49,42 @@ def test_spatial_lineage_accepts_serialized_target_context():
     assert enriched[0]["componentId"] == "source-2"
     assert enriched[0]["targetScore"] == 91.5
     assert enriched[0]["sourceChecksums"] == ["abc123"]
+
+
+def test_spatial_score_changes_ranking_only_budget_distribution():
+    actions = [
+        {
+            "interventionId": "low-ranked-but-spatially-strong",
+            "priorityRank": 10,
+            "rankingScore": 40.0,
+            "costStatus": "ranking_only",
+            "allocatedBudgetUsd": 500,
+            "allocationBasis": "ranked",
+            "spatialEvidence": {"signalWeights": {"action_readiness": 1.0}},
+        },
+        {
+            "interventionId": "high-ranked-but-spatially-weaker",
+            "priorityRank": 1,
+            "rankingScore": 100.0,
+            "costStatus": "ranking_only",
+            "allocatedBudgetUsd": 500,
+            "allocationBasis": "ranked",
+            "spatialEvidence": {"signalWeights": {"action_readiness": 1.0}},
+        },
+    ]
+    enriched = attach_spatial_evidence(actions, {
+        "available": True,
+        "cityId": "boston",
+        "ruleVersion": "spectral-action-v1",
+        "sourceArtifactId": "actionReadiness",
+        "sourceChecksum": "abc123",
+        "limitations": [],
+        "targets": [
+            {"targetId": "target-high", "componentId": "c1", "actionReadinessScore": 100},
+            {"targetId": "target-low", "componentId": "c1", "actionReadinessScore": 10},
+        ],
+    })
+
+    assert enriched[0]["combinedPriorityScore"] > 0
+    assert sum(int(item["allocatedBudgetUsd"]) for item in enriched) == 1000
+    assert all(item["evidenceMode"] == "spectral_action_readiness" for item in enriched)

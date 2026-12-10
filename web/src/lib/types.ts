@@ -97,6 +97,9 @@ export type ScenarioAction = {
   cityId?: string | null;
   componentId?: string | null;
   targetScore?: number | null;
+  spatialPriorityScore?: number | null;
+  combinedPriorityScore?: number | null;
+  spatialEvidenceFields?: string[];
   evidenceMode?: "spectral_action_readiness" | "generic_comparative_benchmark" | "evidence_unavailable";
   evidenceFields?: string[];
   evidenceRuleVersion?: string | null;

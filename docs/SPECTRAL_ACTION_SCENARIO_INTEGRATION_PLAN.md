@@ -11,8 +11,10 @@
 - **Completed:** release-aware fail-closed behavior; bundled Boston uses promoted/derived Action Readiness, while review-only Tokyo and London remain non-promoted.
 - **Completed:** per-action target, component, artifact checksum, rule-version, score, and limitation lineage.
 - **Completed:** API response contract and scenario UI disclosure for spectral-connected versus generic scenarios.
+- **Completed:** data-driven intervention applicability configuration and evidence-aware combined scoring.
+- **Completed:** deterministic target selection across the highest-scoring bounded targets and spectral-aware redistribution of ranking-only budget shares.
 - **Completed:** focused regression tests and frontend type/build validation.
-- **Next:** replace round-robin target attachment with the full intervention applicability and evidence-aware candidate allocator described below; then add target selection from map click state and bounded target geometry responses.
+- **Next:** connect map-selected target IDs to the backend request and add bounded target geometry responses; then add component-coverage constraints and richer intervention-specific applicability validation.
 
 ## 1. Executive decision
 

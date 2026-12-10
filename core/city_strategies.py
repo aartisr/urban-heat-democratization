@@ -410,6 +410,7 @@ def _attach_ranking_metadata(
                 "rankingMethod": "Macro benchmark only; no comparative action rank is claimed.",
                 "evidenceBasis": "coarse_benchmark",
                 "uncertaintyLevel": "very_high",
+                "spatialEvidence": source.get("spatialEvidence", {}),
             })
             continue
         rank_value = int(rank)
@@ -420,6 +421,7 @@ def _attach_ranking_metadata(
             "rankingMethod": "Comparative priority rank from the cited source trail; not a causal effect or predicted temperature reduction.",
             "evidenceBasis": "comparative_source_with_public_cost_anchor" if _is_unit_cost_status(cost_status) else "comparative_source",
             "uncertaintyLevel": "high" if cost_status == "ranking_only" else "moderate_for_cost_only",
+            "spatialEvidence": source.get("spatialEvidence", {}),
         })
     return actions
 
@@ -451,10 +453,47 @@ def attach_spatial_evidence(
     source_artifact_id = evidence_context.get("sourceArtifactId")
     source_checksum = evidence_context.get("sourceChecksum")
     limitations = [str(item) for item in evidence_context.get("limitations", []) if isinstance(item, str)]
+    cheeger_values = [float(target.get("cheegerPriority", target.get("cheeger_priority", 0)) or 0) for target in targets]
+    fiedler_values = [float(target.get("fiedlerLeverage", target.get("fiedler_leverage", 0)) or 0) for target in targets]
+    cheeger_max = max(cheeger_values, default=0.0)
+    fiedler_max = max(fiedler_values, default=0.0)
+    used_target_ids: set[str] = set()
+
+    def target_signal(target: dict[str, object], action: dict[str, object]) -> tuple[float, list[str]]:
+        applicability = action.get("spatialEvidence")
+        applicability = applicability if isinstance(applicability, dict) else {}
+        raw_weights = applicability.get("signalWeights")
+        weights = raw_weights if isinstance(raw_weights, dict) else {}
+        readiness = float(target.get("actionReadinessScore", target.get("action_readiness_score", 0)) or 0) / 100.0
+        access = target.get("coolingAccessScore", target.get("cooling_access_score"))
+        access_need = 1.0 - (float(access) / 100.0) if isinstance(access, (int, float)) else readiness
+        cheeger = float(target.get("cheegerPriority", target.get("cheeger_priority", 0)) or 0)
+        fiedler = float(target.get("fiedlerLeverage", target.get("fiedler_leverage", 0)) or 0)
+        cheeger = cheeger / cheeger_max if cheeger_max > 0 else 0.0
+        fiedler = fiedler / fiedler_max if fiedler_max > 0 else 0.0
+        components = {
+            "action_readiness": readiness,
+            "cooling_access_need": access_need,
+            "cheeger_priority": cheeger,
+            "fiedler_leverage": fiedler,
+        }
+        active_fields = [key for key, value in components.items() if isinstance(weights.get(key), (int, float)) and float(weights.get(key, 0)) > 0 and (key == "action_readiness" or value > 0)]
+        denominator = sum(float(weights.get(key, 0) or 0) for key in active_fields) or 1.0
+        score = sum(components[key] * float(weights.get(key, 0) or 0) for key in active_fields) / denominator
+        return score * 100.0, active_fields
+
     for index, action in enumerate(actions):
-        target = targets[index % len(targets)]
+        ranked_targets = sorted(
+            targets[: min(32, len(targets))],
+            key=lambda target: (-target_signal(target, action)[0], str(target.get("targetId", target.get("target_id")))),
+        )
+        target = next((candidate for candidate in ranked_targets if str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids), ranked_targets[0])
         target_id = str(target.get("targetId", target.get("target_id")))
         target_score = float(target.get("actionReadinessScore", target.get("action_readiness_score", 0)) or 0)
+        spatial_score, evidence_fields = target_signal(target, action)
+        used_target_ids.add(target_id)
+        generic_score = float(action.get("rankingScore", 50.0) or 50.0)
+        combined_score = round(0.6 * generic_score + 0.4 * spatial_score, 2)
         action.update({
             "targetId": target_id,
             "cityId": str(evidence_context.get("cityId", "")),
@@ -462,13 +501,31 @@ def attach_spatial_evidence(
             "targetScore": round(target_score, 4),
             "evidenceMode": "spectral_action_readiness",
             "evidenceFields": fields,
+            "spatialEvidenceFields": evidence_fields,
+            "spatialPriorityScore": round(spatial_score, 2),
+            "combinedPriorityScore": combined_score,
             "evidenceRuleVersion": str(evidence_context.get("ruleVersion", "spectral-action-v1")),
             "sourceArtifactIds": [str(source_artifact_id)] if source_artifact_id else [],
             "sourceChecksums": [str(source_checksum)] if source_checksum else [],
             "truthStatus": "derived_planning_proxy",
             "limitations": limitations,
-            "allocationBasis": f"{action.get('allocationBasis', '')} Spatial target selected by {evidence_context.get('ruleVersion', 'spectral-action-v1')} from promoted Action Readiness evidence (score {target_score:.2f}/100).",
+            "allocationBasis": f"{action.get('allocationBasis', '')} Spatial target selected by {evidence_context.get('ruleVersion', 'spectral-action-v1')} from promoted Action Readiness evidence (score {target_score:.2f}/100; combined planning score {combined_score:.2f}/100).",
         })
+    # Spectral evidence changes the ordering of comparative actions. Verified
+    # unit-cost rows retain their cost-derived allocation; ranking-only rows
+    # receive an exact-budget redistribution using the combined score.
+    actions.sort(key=lambda action: (-float(action.get("combinedPriorityScore", 0) or 0), int(action.get("priorityRank", 9999) or 9999), str(action.get("interventionId", ""))))
+    ranked_actions = [action for action in actions if str(action.get("costStatus")) in {"ranking_only", "benchmark_only"}]
+    ranked_budget = sum(int(action.get("allocatedBudgetUsd", 0) or 0) for action in ranked_actions)
+    if ranked_actions and ranked_budget > 0:
+        weights = [max(1.0, float(action.get("combinedPriorityScore", 0) or 0)) for action in ranked_actions]
+        total_weight = sum(weights)
+        allocations = [int(ranked_budget * weight / total_weight) for weight in weights]
+        if allocations:
+            allocations[0] += ranked_budget - sum(allocations)
+        for action, allocated in zip(ranked_actions, allocations):
+            action["allocatedBudgetUsd"] = allocated
+            action["allocationBasis"] = f"{action.get('allocationBasis', '')} Ranking-only budget share was redistributed by combined spectral/comparative planning score."
     return actions
 
 

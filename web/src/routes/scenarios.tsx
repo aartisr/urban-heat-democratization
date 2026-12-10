@@ -2482,6 +2482,11 @@ export function ScenariosPage() {
                           Spatial evidence: target {action.targetId ?? "unavailable"} · component {action.componentId ?? "unscoped"} · Action Readiness {action.targetScore?.toFixed(2) ?? "—"}/100.
                         </p>
                       ) : null}
+                      {action.evidenceMode === "spectral_action_readiness" && action.combinedPriorityScore != null ? (
+                        <p className="muted">
+                          Combined comparative/spatial planning score: {action.combinedPriorityScore.toFixed(2)}/100. Fields used: {(action.spatialEvidenceFields ?? []).join(", ") || "Action Readiness"}.
+                        </p>
+                      ) : null}
                       <p className="muted">
                         {actionCostLabel(action)}
                       </p>
