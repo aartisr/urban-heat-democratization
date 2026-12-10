@@ -46,7 +46,7 @@ outline.
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Complete and registered | Three accountable reviews approved; canonical mainland geometry is checksum-bound and registered through the shared promotion gate |
 | Thermal acquisition | Promoted thermal-only; ECOSTRESS coverage insufficient | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the reviewed top Landsat candidate is released as scoped thermal evidence, while ECOSTRESS remains review-gated |
-| Independent ECOSTRESS comparison | Ten overpasses processed; 98.75% temporal union | June 3, 11, 16, 19, July 8, July 10, July 14, July 16, July 18, and July 22 are checksum-bound and compared; the measured ECOSTRESS-only union reaches 98.75% with 4,000 boundary pixels still uncovered |
+| Independent ECOSTRESS comparison | Eleven overpasses processed; 98.75% temporal union | June 3, 11, 16, 19, July 8, July 10, July 14, July 16, July 18, July 22, and August 1 are checksum-bound and compared; the measured ECOSTRESS-only union reaches 98.7534% with 3,975 boundary pixels still uncovered |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
 | Full release/deployment parity | Blocked by independent-sensor coverage and downstream gates | Thermal-only release is active; independent ECOSTRESS comparison, spectral triad, action-readiness, and full-study review remain required |
@@ -201,6 +201,12 @@ honest and intended state for this pass.
   boundary coverage and raised the ten-overpass ECOSTRESS-only union to
   `98.7455%`. The regenerated gap map now contains `4,000` uncovered pixels
   in `886` gap regions.
+- August 1 follow-up: the next planned overpass processed with `1.7578%`
+  valid boundary coverage and raised the eleven-overpass ECOSTRESS-only union
+  to `98.7534%`. The regenerated gap map now contains `3,975` uncovered
+  pixels in `868` gap regions. This remains a targeting diagnostic, not an
+  instantaneous observation, and no individual overpass meets the shared
+  `80%` review floor.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -228,8 +234,8 @@ Boundary review and registration are complete for the explicitly selected
 Tokyo Metropolis mainland scope. Thermal inventory discovery, candidate
 ranking, processing, review, and scoped thermal-only promotion are complete.
 Independent ECOSTRESS selection, authenticated download, QC processing, and
-comparison are complete for ten overpasses. Their combined valid-mask union
-reaches `98.7455%`, leaving 4,000 uncovered boundary pixels, while the
+comparison are complete for eleven overpasses. Their combined valid-mask union
+reaches `98.7534%`, leaving 3,975 uncovered boundary pixels, while the
 individual observations remain below the shared 80% review floor. Further
 acquisition should target the generated gap polygons rather than adding dates
 indiscriminately. Full-study release remains blocked until
