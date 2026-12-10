@@ -207,6 +207,11 @@ honest and intended state for this pass.
   pixels in `868` gap regions. This remains a targeting diagnostic, not an
   instantaneous observation, and no individual overpass meets the shared
   `80%` review floor.
+- Next acquisition targeting: generated the checksum-bound 15-overpass plan
+  `metadata/ecostress_acquisition_selection_extended15.json`; its next new
+  candidate is paired tiles from the August 5, 2026 overpass (index `14`).
+  The plan remains download-ready but non-promoted until authenticated assets
+  are acquired, processed, and compared against the gap diagnostic.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
