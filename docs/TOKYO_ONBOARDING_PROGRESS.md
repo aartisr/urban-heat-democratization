@@ -46,7 +46,7 @@ outline.
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Complete and registered | Three accountable reviews approved; canonical mainland geometry is checksum-bound and registered through the shared promotion gate |
 | Thermal acquisition | Promoted thermal-only; ECOSTRESS coverage insufficient | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the reviewed top Landsat candidate is released as scoped thermal evidence, while ECOSTRESS remains review-gated |
-| Independent ECOSTRESS comparison | Twelve overpasses processed; 98.92% temporal union | June 3, 11, 16, 19, July 8, July 10, July 14, July 16, July 18, July 22, August 1, and August 5 are checksum-bound and compared; the measured ECOSTRESS-only union reaches 98.9215% with 3,439 boundary pixels still uncovered |
+| Independent ECOSTRESS comparison | Thirteen overpasses processed; 98.92% temporal union | June 3, 11, 16, 19, July 8, July 10, July 14, July 16, July 18, July 22, August 1, August 5, and August 14 are checksum-bound and compared; the measured ECOSTRESS-only union remains 98.9215% with 3,439 boundary pixels still uncovered |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
 | Full release/deployment parity | Blocked by independent-sensor coverage and downstream gates | Thermal-only release is active; independent ECOSTRESS comparison, spectral triad, action-readiness, and full-study review remain required |
@@ -224,6 +224,11 @@ honest and intended state for this pass.
   the earliest remaining paired overpass, August 14, 2026. A 16-overpass
   checksum-bound plan is recorded at
   `metadata/ecostress_acquisition_selection_extended16.json` (index `15`).
+- August 14 follow-up: the paired overpass produced only `0.0009%` valid
+  boundary coverage (3 pixels) and did not change the union or gap map. This
+  negative result confirms that metadata-only date selection cannot reliably
+  improve instantaneous coverage; the acquisition experiment is closed and
+  the evidence should move to independent-sensor review.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -251,11 +256,13 @@ Boundary review and registration are complete for the explicitly selected
 Tokyo Metropolis mainland scope. Thermal inventory discovery, candidate
 ranking, processing, review, and scoped thermal-only promotion are complete.
 Independent ECOSTRESS selection, authenticated download, QC processing, and
-comparison are complete for twelve overpasses. Their combined valid-mask union
-reaches `98.9215%`, leaving 3,439 uncovered boundary pixels, while the
+comparison are complete for thirteen overpasses. Their combined valid-mask union
+remains `98.9215%`, leaving 3,439 uncovered boundary pixels, while the
 individual observations remain below the shared 80% review floor. Further
-acquisition should target the generated gap polygons rather than adding dates
-indiscriminately. Full-study release remains blocked until
+blind acquisition is not justified by the registered inventory. The next
+slice is the checksum-bound independent-sensor review packet, which must
+present the temporal union as a diagnostic and request an accountable
+decision on the 80% instantaneous-observation gate. Full-study release remains blocked until
 independent-sensor evidence, spectral/cooling layers, action-readiness, and
 their accountable review contracts pass.
 

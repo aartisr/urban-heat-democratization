@@ -3,7 +3,7 @@
   "cityId": "tokyo",
   "status": "independent_sensor_data_insufficient",
   "validationType": "independent_sensor_spatial_anomaly_comparison",
-  "comparisonCount": 12,
+  "comparisonCount": 13,
   "comparisons": [
     {
       "referenceCapturedAt": "2026-06-17T01:15:01.611681Z",
@@ -243,6 +243,26 @@
       "relativeTopQuintileHotspotJaccard": 0.14814944845067654,
       "independentMinusReferenceMeanC": -8.105398728672382,
       "independentMinusReferenceMedianC": -7.554361343383789,
+      "dataSufficientForReview": false
+    },
+    {
+      "referenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "independentCapturedAt": "2026-08-14T20:00:51.473Z",
+      "absoluteTimeDifferenceHours": 1410.764,
+      "referenceMetadata": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_metadata.json",
+      "referenceMetadataSha256": "4c0e144ded35920f34a055e90ab1f23d7222085eb670da64be9f447f2c62f0c5",
+      "referenceArray": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_lst_celsius.npy",
+      "referenceArraySha256": "17af27ec9ae8fd75f9e77013cb8afbc20bd04f72bda0be96f988b61115e60a23",
+      "independentMetadata": "data/cities/tokyo/thermal/ecostress-20260814/processed/ecostress_tokyo_candidate_metadata.json",
+      "independentMetadataSha256": "db6dd8c883a921c5bb130e5c604c2a975e9ac52daf4e7e82fb59a8b5f100b70b",
+      "independentArray": "data/cities/tokyo/thermal/ecostress-20260814/processed/ecostress_tokyo_candidate_lst_celsius.npy",
+      "independentArraySha256": "645a4b0e2cfc8ec5c0c0b30b5a781886325b74cfbf253d9aa25277b4afe6fc2d",
+      "independentBoundaryCoverageFraction": 9.408517844822179e-06,
+      "alignedValidPixelCount": 0,
+      "medianCenteredSpatialPearsonCorrelation": null,
+      "relativeTopQuintileHotspotJaccard": null,
+      "independentMinusReferenceMeanC": null,
+      "independentMinusReferenceMedianC": null,
       "dataSufficientForReview": false
     }
   ],
