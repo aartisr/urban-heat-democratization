@@ -3,7 +3,7 @@
   "cityId": "tokyo",
   "status": "independent_sensor_data_insufficient",
   "validationType": "independent_sensor_spatial_anomaly_comparison",
-  "comparisonCount": 5,
+  "comparisonCount": 6,
   "comparisons": [
     {
       "referenceCapturedAt": "2026-06-17T01:15:01.611681Z",
@@ -103,6 +103,26 @@
       "relativeTopQuintileHotspotJaccard": 0.19690607359537343,
       "independentMinusReferenceMeanC": -18.063734500772366,
       "independentMinusReferenceMedianC": -20.210763931274414,
+      "dataSufficientForReview": false
+    },
+    {
+      "referenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "independentCapturedAt": "2026-07-10T10:04:32.932Z",
+      "absoluteTimeDifferenceHours": 560.825,
+      "referenceMetadata": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_metadata.json",
+      "referenceMetadataSha256": "4c0e144ded35920f34a055e90ab1f23d7222085eb670da64be9f447f2c62f0c5",
+      "referenceArray": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_lst_celsius.npy",
+      "referenceArraySha256": "17af27ec9ae8fd75f9e77013cb8afbc20bd04f72bda0be96f988b61115e60a23",
+      "independentMetadata": "data/cities/tokyo/thermal/ecostress-20260710/processed/ecostress_tokyo_candidate_metadata.json",
+      "independentMetadataSha256": "21490807f0a7f999c8a1163543caf7a14727a0c5345f096d6c1f6411503652a6",
+      "independentArray": "data/cities/tokyo/thermal/ecostress-20260710/processed/ecostress_tokyo_candidate_lst_celsius.npy",
+      "independentArraySha256": "6696a7cfbc765add1e688702148ffadfb29c8e67f1b99ef486e9ffee0312fc02",
+      "independentBoundaryCoverageFraction": 0.756300570783416,
+      "alignedValidPixelCount": 1250506,
+      "medianCenteredSpatialPearsonCorrelation": 0.8847742633320476,
+      "relativeTopQuintileHotspotJaccard": 0.23095711291925344,
+      "independentMinusReferenceMeanC": -13.386567310734225,
+      "independentMinusReferenceMedianC": -15.077337265014648,
       "dataSufficientForReview": false
     }
   ],
