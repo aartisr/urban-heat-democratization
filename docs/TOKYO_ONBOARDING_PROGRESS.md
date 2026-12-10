@@ -26,9 +26,10 @@ outline.
 | Safe upload-first API/UI state | Complete | No active boundary or evidence paths; readiness remains upload-first |
 | No-fallback city workspace | Complete | Empty Tokyo city package and shared catalog resolution prevent borrowed geometry/evidence |
 | Tokyo workspace documentation | Complete | `data/cities/tokyo/README.md` and this progress log |
-| Boundary source reconnaissance | Complete | TMG open-data catalog and GSI Fundamental Geospatial Data are recorded as official candidates |
-| Boundary source capture | Next | Requires immutable official source receipt for the selected mainland scope; GSI download may require registration |
-| Boundary geometry review/promotion | Blocked by prior slice | Requires source capture, CRS transformation, cross-check, and three reviews |
+| Boundary source reconnaissance | Complete | TMG open-data catalog, GSI, and MLIT N03 administrative data were evaluated |
+| Boundary source capture | Complete for candidate | MLIT N03 2023 Tokyo archive captured with checksum-bound receipt |
+| Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
+| Boundary geometry review/promotion | Blocked by required reviews | Candidate is valid and topologically sound; independent area/scope cross-check and three reviews remain |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
@@ -61,6 +62,11 @@ honest and intended state for this pass.
 - Tokyo identity/jurisdiction/catalog matrix tests: **47 passed**.
 - Tokyo-specific and jurisdiction tests after scope selection: **5 passed**.
 - `npm run lint`: **passed**.
+- MLIT candidate capture: SHA-256
+  `5430e29c82e5fa485a63a2e8979f17f2cb6bf95aa5eb8df8cd85a86248bcde50`.
+- Candidate geometry inspection: valid review-only `MultiPolygon`, WGS84 bounds
+  `[138.9428676, 35.5012522, 139.9189084, 35.8984240]`, area approximately
+  `1,781.69 km²`; no promotion eligibility was inferred.
 - `make validate-city-catalog`: blocked by a pre-existing malformed Boston
   `boundary_promotion.json` record. This is not caused by Tokyo and is not
   being hidden or rewritten as part of Tokyo onboarding.
@@ -76,12 +82,9 @@ dataset is captured; this is a scope decision, not boundary approval.
 
 ## Next sequential slice
 
-Capture the selected mainland boundary through the source-receipt workflow.
-The jurisdiction transaction now preserves authority, source URL,
-dataset/version, effective date, reuse terms, source CRS placeholder, and
-decision notes. The source CRS and reuse terms remain explicitly provisional
-until the exact official dataset is captured; the selection does not promote a
-boundary or unlock evidence.
+Complete the independent mainland boundary cross-check and accountable review
+packet. The candidate is derived from MLIT administrative polygons and is not
+yet a legally promoted study boundary.
 
 ## Release principles
 

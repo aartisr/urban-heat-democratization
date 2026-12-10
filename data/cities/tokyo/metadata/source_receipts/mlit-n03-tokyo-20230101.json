@@ -1,0 +1,18 @@
+{
+  "acquisitionMethod": "Downloaded the official Tokyo prefecture N03 2023 GML archive from the MLIT National Land Numerical Information service.",
+  "artifact": "data/cities/tokyo/sources/mlit-n03-tokyo-20230101.zip",
+  "bytes": 13154638,
+  "cityId": "tokyo",
+  "immutable": true,
+  "mediaType": "application/zip",
+  "promotionStatus": "quarantined",
+  "publisher": "Ministry of Land, Infrastructure, Transport and Tourism, Japan",
+  "retrievedAt": "2026-12-10",
+  "reuseEvidenceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html",
+  "reuseTerms": "MLIT National Land Numerical Information open-data terms; secondary use may require the stated GSI duplication/approval conditions.",
+  "schemaVersion": 1,
+  "sha256": "5430e29c82e5fa485a63e2b8979f17f2cb6bf95aa5eb8df8cd85a86248bcde50",
+  "sourceId": "mlit-n03-tokyo-20230101",
+  "sourceRole": "jurisdiction_boundary_candidate",
+  "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-20230101_13_GML.zip"
+}

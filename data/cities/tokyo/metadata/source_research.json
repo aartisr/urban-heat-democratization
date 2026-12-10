@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "promotionAllowed": false,
+  "candidates": [
+    {
+      "id": "mlit-n03-tokyo-20230101",
+      "role": "boundary_candidate",
+      "publisher": "Ministry of Land, Infrastructure, Transport and Tourism, Japan",
+      "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-20230101_13_GML.zip",
+      "retrievedAt": "2026-12-10",
+      "decisionStatus": "candidate",
+      "machineReadable": true,
+      "registrationEligible": false,
+      "jurisdictionScope": "Tokyo prefecture administrative areas; a mainland-only derivative is being prepared for the selected tokyo-metropolis-mainland scope.",
+      "licenseOrReuseTerms": "MLIT National Land Numerical Information open-data terms; the source page notes possible GSI duplication/approval conditions.",
+      "sourceReceipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-tokyo-20230101.json",
+      "capturedArtifact": "data/cities/tokyo/sources/mlit-n03-tokyo-20230101.zip",
+      "sourceSha256": "5430e29c82e5fa485a63e2b8979f17f2cb6bf95aa5eb8df8cd85a86248bcde50",
+      "sourceCrs": "EPSG:6668",
+      "datasetVersion": "N03 2023-01-01 / product specification 3.1",
+      "notes": "The archive contains 6,177 Tokyo administrative-area features. The mainland candidate selects 151 features for the 23 wards, Tama municipalities, and mainland towns/villages; remote-island and other excluded features remain in the immutable source archive."
+    }
+  ]
+}
