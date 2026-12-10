@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "status": "blocked_by_boundary",
+  "truthStatus": "planned_not_observed",
+  "outputsPromoted": false,
+  "blockingReasons": [
+    "Tokyo mainland boundary promotion is review_required; thermal scene discovery must not begin against an unapproved scope.",
+    "A locally relevant warm-season comparison window and accountable date-window review must be recorded after boundary promotion."
+  ],
+  "candidates": [
+    {
+      "id": "landsat-c2-l2-st",
+      "role": "primary",
+      "adapter": "landsat_c2_l2_st",
+      "provider": "U.S. Geological Survey Earth Resources Observation and Science Center",
+      "product": "Landsat Collection 2 Level-2 Surface Temperature",
+      "sourceUrl": "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature",
+      "requiredAssets": ["ST_B10", "QA_PIXEL", "QA_RADSAT"],
+      "sourceUnits": "kelvin",
+      "targetUnits": "degrees Celsius",
+      "qualityMaskRule": "Apply documented QA_PIXEL and QA_RADSAT exclusions before boundary-coverage diagnostics.",
+      "outputsPromoted": false,
+      "limitations": [
+        "Land-surface temperature is not near-surface air temperature or personal exposure.",
+        "Reported scene cloud cover is only a discovery hint; QA-valid coverage inside the approved study boundary governs ranking."
+      ]
+    },
+    {
+      "id": "ecostress-l2t-lste-v002",
+      "role": "secondary",
+      "adapter": "ecostress_l2t_lste_v002",
+      "provider": "NASA Jet Propulsion Laboratory / NASA Earthdata",
+      "product": "ECOSTRESS ECO_L2T_LSTE.002",
+      "sourceUrl": "https://ecostress.jpl.nasa.gov/data/",
+      "requiredAssets": ["LST", "QC", "cloud", "water"],
+      "sourceUnits": "kelvin",
+      "targetUnits": "degrees Celsius",
+      "qualityMaskRule": "Require mandatory good-quality QC and exclude cloud and water before boundary-coverage diagnostics.",
+      "outputsPromoted": false,
+      "limitations": [
+        "Instantaneous land-surface temperature is not near-surface air temperature or personal exposure.",
+        "Different overpass times and resolutions must remain explicit when compared with Landsat."
+      ]
+    }
+  ],
+  "discoveryPolicy": {
+    "dateWindow": null,
+    "dateWindowReview": null,
+    "localSeasonPolicy": "Define a Tokyo-relevant warm-season comparison window from an authoritative local climatology before querying providers; do not copy another city's window.",
+    "preserveRejectedCandidates": true,
+    "rankBy": "qa_valid_boundary_coverage_then_recency",
+    "reportedCloudCoverIsSelectionProof": false,
+    "autoPromoteScenes": false
+  },
+  "sceneInventory": null,
+  "nextStep": "After boundary promotion, record and review the Tokyo warm-season window, then query both adapters and preserve provider responses and rejected candidates."
+}

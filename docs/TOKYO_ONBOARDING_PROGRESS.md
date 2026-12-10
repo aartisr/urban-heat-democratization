@@ -41,6 +41,7 @@ outline.
 | Generic new-city bootstrap | Complete | `scripts/init_city.py` now registers the canonical catalog entry, creates a clean upload-first workspace, validates identity inputs, and prints the shared next-step commands |
 | Bootstrap contract preflight | Complete | The initializer runs the same onboarding contract used by the API/UI and refuses to finish if the generated city is blocked |
 | All-city catalog gate | Complete, legacy migrations disclosed | Migrated legacy boundary and thermal-plan records for Boston, New York City, Chicago, Los Angeles, and Houston to shared fail-closed schemas; the all-city catalog validator now passes |
+| Thermal acquisition planning | Complete, blocked by boundary | Tokyo now has a valid Landsat-primary/ECOSTRESS-secondary acquisition plan, explicit QA rules, no-promote semantics, and a local-season review gate |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Review required | `metadata/boundary_promotion.json` passes the shared contract with all three required reviews pending; candidate is valid and within 1% of independent TMG area check |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
@@ -149,8 +150,9 @@ candidate is still not a legally promoted study boundary.
 
 The next implementation slice after those reviews is to generate the
 boundary-registration artifact and then run the all-city catalog validator.
-Thermal acquisition and every downstream layer remain intentionally blocked
-until registration succeeds.
+Thermal scene discovery is now planned but remains intentionally blocked until
+boundary registration succeeds and a Tokyo-specific date-window review is
+recorded.
 
 ## Release principles
 
