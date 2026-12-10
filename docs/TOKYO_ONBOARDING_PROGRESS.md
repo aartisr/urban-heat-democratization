@@ -209,14 +209,14 @@ honest and intended state for this pass.
   9 canonical cities and 16 aliases validated. Legacy records remain blocked
   from independent promotion until provenance-complete migrations are done.
 
-The catalog validator blocker must be repaired before Tokyo reaches a release
-candidate, because the final acceptance gate is intentionally all-city rather
-than Tokyo-only.
+The all-city catalog gate is passing. Tokyo is not yet a full-study release
+candidate because independent-sensor review is not eligible and the spectral,
+cooling-access, and Action Readiness contracts have no registered inputs.
 
 The selected scope is recorded at
-`data/cities/tokyo/metadata/jurisdiction_decision.json`. Its source CRS and
-reuse terms are intentionally provisional until the exact official boundary
-dataset is captured; this is a scope decision, not boundary approval.
+`data/cities/tokyo/metadata/jurisdiction_decision.json`. The canonical
+boundary is now registered and approved; the scope decision remains explicitly
+limited to Tokyo Metropolis mainland.
 
 ## Next sequential slice
 
