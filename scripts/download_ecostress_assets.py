@@ -7,6 +7,8 @@ import argparse
 import http.cookiejar
 import json
 import os
+import time
+from urllib.error import HTTPError, URLError
 import urllib.request
 from pathlib import Path
 from urllib.parse import urlparse
@@ -18,6 +20,8 @@ from core.thermal_inventory import load_provider_granules, resolve_provider_inve
 ASSET_SUFFIXES = ("_LST.tif", "_QC.tif", "_cloud.tif", "_water.tif")
 SOURCE_HOSTS = frozenset({"data.lpdaac.earthdatacloud.nasa.gov"})
 SIGNED_HOST_SUFFIXES = (".cloudfront.net", ".amazonaws.com")
+RETRYABLE_HTTP_STATUS = frozenset({408, 429, 500, 502, 503, 504})
+MAX_DOWNLOAD_ATTEMPTS = 4
 
 
 def _earthdata_opener() -> urllib.request.OpenerDirector:
@@ -74,21 +78,35 @@ def _download_asset(
         href,
         headers={"User-Agent": "urban-heat-democratization/1.0"},
     )
-    try:
-        with opener.open(request, timeout=180) as response, partial.open("wb") as stream:
-            final_host = (urlparse(response.url).hostname or "").lower()
-            if final_host not in SOURCE_HOSTS and not any(
-                final_host.endswith(suffix) for suffix in SIGNED_HOST_SUFFIXES
-            ):
-                raise PermissionError(f"Refusing unexpected ECOSTRESS response host: {final_host}")
-            while chunk := response.read(1024 * 1024):
-                stream.write(chunk)
-        if partial.stat().st_size == 0:
-            raise ValueError(f"Provider returned an empty asset for {target.name}")
-        partial.replace(target)
-    except Exception:
-        partial.unlink(missing_ok=True)
-        raise
+    for attempt in range(1, MAX_DOWNLOAD_ATTEMPTS + 1):
+        try:
+            with opener.open(request, timeout=180) as response, partial.open("wb") as stream:
+                final_host = (urlparse(response.url).hostname or "").lower()
+                if final_host not in SOURCE_HOSTS and not any(
+                    final_host.endswith(suffix) for suffix in SIGNED_HOST_SUFFIXES
+                ):
+                    raise PermissionError(f"Refusing unexpected ECOSTRESS response host: {final_host}")
+                while chunk := response.read(1024 * 1024):
+                    stream.write(chunk)
+            if partial.stat().st_size == 0:
+                raise ValueError(f"Provider returned an empty asset for {target.name}")
+            partial.replace(target)
+            break
+        except HTTPError as exc:
+            partial.unlink(missing_ok=True)
+            if exc.code not in RETRYABLE_HTTP_STATUS or attempt == MAX_DOWNLOAD_ATTEMPTS:
+                raise
+            time.sleep(min(30, 2 ** (attempt - 1)))
+        except URLError:
+            partial.unlink(missing_ok=True)
+            if attempt == MAX_DOWNLOAD_ATTEMPTS:
+                raise
+            time.sleep(min(30, 2 ** (attempt - 1)))
+        except Exception:
+            partial.unlink(missing_ok=True)
+            raise
+    else:
+        raise RuntimeError(f"ECOSTRESS download did not complete for {target.name}")
     digest = file_sha256(target)
     receipt_partial = receipt.with_suffix(f"{receipt.suffix}.part")
     receipt_partial.write_text(digest + "\n", encoding="ascii")
