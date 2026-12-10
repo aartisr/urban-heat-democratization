@@ -18,8 +18,9 @@
 - **Completed:** selected target bounds are drawn as a lightweight outline on the synchronized before/after/difference comparison maps.
 - **Completed:** each spectral-backed action now has a compact “Why this decision” explanation with the signals used, budget rule, review flags, and explicit proxy boundary; details are progressively disclosed to avoid cognitive overload.
 - **Completed:** the scenario evidence callout now reports whether the configured component-coverage policy was met or only partially met, including the planning-mode threshold.
+- **Completed:** generation now validates every intervention applicability contract and withholds spectral targeting when a required contract is invalid or a non-partial coverage policy is not met; the generic action remains visible with an explicit reason.
 - **Completed:** focused regression tests and frontend type/build validation.
-- **Next:** enforce partial-coverage release policy at generation time, add richer intervention-specific applicability validation, and expose decision-influence lineage in exports.
+- **Next:** add export/audit serialization for decision-influence lineage and make release promotion validate the same applicability and coverage policies before serving scenarios.
 
 ## 1. Executive decision
 

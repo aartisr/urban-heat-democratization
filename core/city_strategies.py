@@ -69,10 +69,74 @@ def normalize_planning_mode(value: str | None) -> PlanningMode:
 import math
 
 _UNIT_COST_STATUSES: frozenset[str] = frozenset({"seed_public_estimate", "verified_unit_cost"})
+_SPATIAL_SIGNAL_FIELDS: frozenset[str] = frozenset({
+    "action_readiness",
+    "cooling_access_need",
+    "cheeger_priority",
+    "fiedler_leverage",
+})
 
 
 def _is_unit_cost_status(status: object) -> bool:
     return str(status or "") in _UNIT_COST_STATUSES
+
+
+def _validate_spatial_applicability(applicability: object) -> str | None:
+    """Validate the data contract used to connect an intervention to evidence.
+
+    This is deliberately data-driven: a new city or intervention cannot create
+    an accidental spatial claim by omitting its evidence contract. Invalid
+    rows remain visible as generic planning actions, but are excluded from
+    spectral scoring with an explicit reason.
+    """
+    if not isinstance(applicability, dict):
+        return "No intervention applicability contract is registered."
+    minimum_evidence = applicability.get("minimumEvidence")
+    if minimum_evidence not in _SPATIAL_SIGNAL_FIELDS:
+        return "The applicability contract declares no supported minimum evidence signal."
+    weights = applicability.get("signalWeights")
+    if not isinstance(weights, dict):
+        return "The applicability contract has no signal-weight map."
+    declared_weights = [
+        float(value)
+        for key, value in weights.items()
+        if key in _SPATIAL_SIGNAL_FIELDS and isinstance(value, (int, float)) and not isinstance(value, bool)
+    ]
+    if not declared_weights:
+        return "The applicability contract has no positive evidence weights."
+    if any(value < 0 or value > 1 for value in declared_weights):
+        return "The applicability contract contains an evidence weight outside 0–1."
+    if not any(key == minimum_evidence and isinstance(value, (int, float)) and not isinstance(value, bool) and float(value) > 0 for key, value in weights.items()):
+        return "The minimum evidence signal has no positive weight."
+    review_flags = applicability.get("requiredReviewFlags", [])
+    if not isinstance(review_flags, list) or any(not isinstance(item, str) or not item.strip() for item in review_flags):
+        return "The applicability contract has invalid review flags."
+    if not isinstance(applicability.get("outcomeClaims", "none"), str):
+        return "The applicability contract has invalid outcome-claim metadata."
+    return None
+
+
+def _coverage_policy_for_mode(actions: list[dict[str, object]], planning_mode: PlanningMode) -> tuple[float, bool]:
+    """Read a backward-compatible minimum/partial coverage policy."""
+    for action in actions:
+        applicability = action.get("spatialEvidence")
+        if not isinstance(applicability, dict):
+            continue
+        policy = applicability.get("coveragePolicy")
+        if not isinstance(policy, dict):
+            continue
+        entry = policy.get(planning_mode, 0)
+        if isinstance(entry, dict):
+            minimum = entry.get("minimumPct", entry.get("minimum", 0))
+            allow_partial = entry.get("allowPartial", False)
+        else:
+            minimum = entry
+            allow_partial = False
+        return (
+            max(0.0, min(1.0, float(minimum))) if isinstance(minimum, (int, float)) and not isinstance(minimum, bool) else 0.0,
+            bool(allow_partial),
+        )
+    return 0.0, False
 
 
 def _estimated_program_cost_usd(item: dict[str, object]) -> int | None:
@@ -489,6 +553,21 @@ def attach_spatial_evidence(
         return score * 100.0, active_fields
 
     for index, action in enumerate(actions):
+        applicability = action.get("spatialEvidence") if isinstance(action.get("spatialEvidence"), dict) else {}
+        applicability_error = _validate_spatial_applicability(applicability)
+        if applicability_error:
+            action.update({
+                "evidenceMode": "evidence_unavailable",
+                "spatialEvidenceFields": [],
+                "truthStatus": "generic_comparative_proxy",
+                "applicabilityStatus": "invalid",
+                "applicabilityReason": applicability_error,
+                "limitations": [
+                    *[str(item) for item in action.get("limitations", []) if isinstance(item, str)],
+                    f"Spatial evidence was not used for this intervention: {applicability_error}",
+                ],
+            })
+            continue
         ranked_targets = sorted(
             targets[: min(32, len(targets))],
             key=lambda target: (-target_signal(target, action)[0], str(target.get("targetId", target.get("target_id")))),
@@ -518,7 +597,6 @@ def attach_spatial_evidence(
         used_component_ids.add(str(target.get("componentId", target.get("component_id", "unscoped"))))
         generic_score = float(action.get("rankingScore", 50.0) or 50.0)
         combined_score = round(0.6 * generic_score + 0.4 * spatial_score, 2)
-        applicability = action.get("spatialEvidence") if isinstance(action.get("spatialEvidence"), dict) else {}
         raw_weights = applicability.get("signalWeights") if isinstance(applicability.get("signalWeights"), dict) else {}
         access_value = target.get("coolingAccessScore", target.get("cooling_access_score"))
         access_need = round(100.0 - float(access_value), 2) if isinstance(access_value, (int, float)) else None
@@ -937,14 +1015,50 @@ def benchmark_scenario(
         evidence_context["planningMode"] = planning_mode
     actions = attach_spatial_evidence(actions, evidence_context)
     covered_components = sorted({str(action.get("componentId")) for action in actions if action.get("componentId")})
-    coverage_policy = {}
-    if actions and isinstance(actions[0].get("spatialEvidence"), dict):
-        raw_policy = actions[0]["spatialEvidence"].get("coveragePolicy")
-        if isinstance(raw_policy, dict):
-            coverage_policy = {str(key): float(value) for key, value in raw_policy.items() if isinstance(value, (int, float))}
-    minimum_component_coverage = float(coverage_policy.get(planning_mode, 0.0) or 0.0)
+    minimum_component_coverage, allow_partial_coverage = _coverage_policy_for_mode(actions, planning_mode)
     component_coverage_pct = round(len(covered_components) / max(1, int(evidence_context.get("componentCount", 0) or 0)), 4) if isinstance(evidence_context, dict) and evidence_context.get("available") else 0.0
     component_coverage_status = "met" if component_coverage_pct >= minimum_component_coverage else "partial"
+    coverage_policy_blocked = bool(
+        isinstance(evidence_context, dict)
+        and evidence_context.get("available") is True
+        and minimum_component_coverage > 0
+        and component_coverage_status != "met"
+        and not allow_partial_coverage
+    )
+    applicability_errors = sorted({
+        str(action.get("applicabilityReason"))
+        for action in actions
+        if action.get("applicabilityStatus") == "invalid" and action.get("applicabilityReason")
+    })
+    if coverage_policy_blocked:
+        limitations = [
+            *[str(item) for item in evidence_context.get("limitations", []) if isinstance(item, str)],
+            f"Spatial scenario generation was withheld because component coverage was {component_coverage_pct * 100:.0f}% and the {planning_mode} policy requires at least {minimum_component_coverage * 100:.0f}%.",
+        ]
+        evidence_context["available"] = False
+        evidence_context["mode"] = "evidence_unavailable"
+        evidence_context["status"] = "coverage_policy_not_met"
+        evidence_context["limitations"] = list(dict.fromkeys(limitations))
+        for action in actions:
+            if action.get("evidenceMode") != "spectral_action_readiness":
+                continue
+            action.update({
+                "evidenceMode": "evidence_unavailable",
+                "applicabilityStatus": "coverage_policy_blocked",
+                "applicabilityReason": "Spatial evidence was withheld because the configured component-coverage policy was not met.",
+                "targetId": None,
+                "componentId": None,
+                "targetScore": None,
+                "targetBounds": None,
+                "spatialPriorityScore": None,
+                "combinedPriorityScore": None,
+                "spatialEvidenceFields": [],
+                "decisionInfluence": {},
+                "limitations": list(dict.fromkeys([
+                    *[str(item) for item in action.get("limitations", []) if isinstance(item, str)],
+                    "Spatial evidence was withheld because the configured component-coverage policy was not met.",
+                ])),
+            })
     ordered_interventions = [str(item.get("name")) for item in actions]
     summary_parts = [strategy.summary_template.format(city_name=city_name, budget_usd=budget_usd)]
     summary_parts.append(f"Planning mode: {planning_mode_label(planning_mode)}.")
@@ -982,10 +1096,13 @@ def benchmark_scenario(
             "componentCount": int(evidence_context.get("componentCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
             "coveredComponents": covered_components,
             "componentCoveragePct": component_coverage_pct,
-            "componentCoveragePolicy": {"planningMode": planning_mode, "minimumPct": minimum_component_coverage, "status": component_coverage_status},
+            "componentCoveragePolicy": {"planningMode": planning_mode, "minimumPct": minimum_component_coverage, "allowPartial": allow_partial_coverage, "status": component_coverage_status, "blocked": coverage_policy_blocked},
             "selectedTarget": evidence_context.get("selectedTarget") if isinstance(evidence_context, dict) and isinstance(evidence_context.get("selectedTarget"), dict) else None,
             "limitations": [str(item) for item in evidence_context.get("limitations", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else ["Generic comparative benchmark; spectral evidence was not used."],
-            "diagnostics": [str(item) for item in evidence_context.get("diagnostics", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else [],
+            "diagnostics": [
+                *([str(item) for item in evidence_context.get("diagnostics", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else []),
+                *[f"Intervention applicability: {item}" for item in applicability_errors],
+            ],
         },
         "allocationSummary": allocation_summary(
             budget_usd,

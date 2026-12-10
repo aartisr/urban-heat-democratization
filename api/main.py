@@ -236,6 +236,8 @@ class ScenarioActionResponse(BaseModel):
     combinedPriorityScore: float | None = None
     spatialEvidenceFields: list[str] = []
     decisionInfluence: dict[str, object] = {}
+    applicabilityStatus: str | None = None
+    applicabilityReason: str | None = None
     evidenceMode: str = "generic_comparative_benchmark"
     evidenceFields: list[str] = []
     evidenceRuleVersion: str | None = None

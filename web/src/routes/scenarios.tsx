@@ -2485,6 +2485,9 @@ export function ScenariosPage() {
                       </p>
                       <p className="muted">{action.rankingMethod ?? "Comparative priority rank; not a causal effect estimate."}</p>
                       <p className="muted">Uncertainty: {action.uncertaintyLevel?.replaceAll("_", " ") ?? "high"}. Site suitability is not established.</p>
+                      {action.applicabilityReason ? (
+                        <p className="muted">Spatial applicability: {action.applicabilityReason}</p>
+                      ) : null}
                       {action.evidenceMode === "spectral_action_readiness" ? (
                         <p className="muted">
                           Spatial evidence: target {action.targetId ?? "unavailable"} · component {action.componentId ?? "unscoped"} · Action Readiness {action.targetScore?.toFixed(2) ?? "—"}/100.

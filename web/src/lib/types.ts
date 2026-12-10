@@ -107,6 +107,8 @@ export type ScenarioAction = {
     requiredReviewFlags?: string[];
     outcomeClaims?: string;
   };
+  applicabilityStatus?: string;
+  applicabilityReason?: string;
   evidenceMode?: "spectral_action_readiness" | "generic_comparative_benchmark" | "evidence_unavailable";
   evidenceFields?: string[];
   evidenceRuleVersion?: string | null;

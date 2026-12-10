@@ -29,7 +29,7 @@ def test_review_city_fails_closed_without_promoting_candidate_targets():
 
 
 def test_spatial_lineage_accepts_serialized_target_context():
-    actions = [{"interventionId": "street-trees", "allocationBasis": "ranked"}]
+    actions = [{"interventionId": "street-trees", "allocationBasis": "ranked", "spatialEvidence": {"minimumEvidence": "action_readiness", "signalWeights": {"action_readiness": 1.0}}}]
     enriched = attach_spatial_evidence(actions, {
         "available": True,
         "cityId": "boston",
@@ -60,7 +60,7 @@ def test_spatial_score_changes_ranking_only_budget_distribution():
             "costStatus": "ranking_only",
             "allocatedBudgetUsd": 500,
             "allocationBasis": "ranked",
-            "spatialEvidence": {"signalWeights": {"action_readiness": 1.0}},
+            "spatialEvidence": {"minimumEvidence": "action_readiness", "signalWeights": {"action_readiness": 1.0}},
         },
         {
             "interventionId": "high-ranked-but-spatially-weaker",
@@ -69,7 +69,7 @@ def test_spatial_score_changes_ranking_only_budget_distribution():
             "costStatus": "ranking_only",
             "allocatedBudgetUsd": 500,
             "allocationBasis": "ranked",
-            "spatialEvidence": {"signalWeights": {"action_readiness": 1.0}},
+            "spatialEvidence": {"minimumEvidence": "action_readiness", "signalWeights": {"action_readiness": 1.0}},
         },
     ]
     enriched = attach_spatial_evidence(actions, {
@@ -94,7 +94,7 @@ def test_selected_target_is_first_class_and_geometry_is_bounded():
     resolve_scenario_evidence.cache_clear()
     context = resolve_scenario_evidence(str(ROOT), "boston")
     target = context.targets[0]
-    actions = [{"interventionId": "street-trees", "priorityRank": 1, "rankingScore": 100.0, "costStatus": "ranking_only", "allocatedBudgetUsd": 100, "allocationBasis": "ranked"}]
+    actions = [{"interventionId": "street-trees", "priorityRank": 1, "rankingScore": 100.0, "costStatus": "ranking_only", "allocatedBudgetUsd": 100, "allocationBasis": "ranked", "spatialEvidence": {"minimumEvidence": "action_readiness", "signalWeights": {"action_readiness": 1.0}}}]
     enriched = attach_spatial_evidence(actions, {
         "available": True,
         "cityId": "boston",
@@ -110,8 +110,8 @@ def test_selected_target_is_first_class_and_geometry_is_bounded():
 
 def test_target_selection_covers_components_before_repeating_targets():
     actions = [
-        {"interventionId": "a", "priorityRank": 1, "rankingScore": 100.0, "costStatus": "ranking_only", "allocatedBudgetUsd": 100, "allocationBasis": "ranked"},
-        {"interventionId": "b", "priorityRank": 2, "rankingScore": 90.0, "costStatus": "ranking_only", "allocatedBudgetUsd": 100, "allocationBasis": "ranked"},
+        {"interventionId": "a", "priorityRank": 1, "rankingScore": 100.0, "costStatus": "ranking_only", "allocatedBudgetUsd": 100, "allocationBasis": "ranked", "spatialEvidence": {"minimumEvidence": "action_readiness", "signalWeights": {"action_readiness": 1.0}}},
+        {"interventionId": "b", "priorityRank": 2, "rankingScore": 90.0, "costStatus": "ranking_only", "allocatedBudgetUsd": 100, "allocationBasis": "ranked", "spatialEvidence": {"minimumEvidence": "action_readiness", "signalWeights": {"action_readiness": 1.0}}},
     ]
     enriched = attach_spatial_evidence(actions, {
         "available": True,
@@ -125,3 +125,25 @@ def test_target_selection_covers_components_before_repeating_targets():
     })
 
     assert {item["componentId"] for item in enriched} == {"component-a", "component-b"}
+
+
+def test_invalid_applicability_contract_fails_closed_for_spatial_targeting():
+    actions = [{
+        "interventionId": "unconfigured-action",
+        "priorityRank": 1,
+        "rankingScore": 100.0,
+        "costStatus": "ranking_only",
+        "allocatedBudgetUsd": 100,
+        "allocationBasis": "ranked",
+        "spatialEvidence": {"signalWeights": {"action_readiness": 1.0}},
+    }]
+    enriched = attach_spatial_evidence(actions, {
+        "available": True,
+        "cityId": "boston",
+        "targets": [{"targetId": "target-a", "componentId": "component-a", "actionReadinessScore": 100}],
+    })
+
+    assert enriched[0]["evidenceMode"] == "evidence_unavailable"
+    assert enriched[0]["applicabilityStatus"] == "invalid"
+    assert enriched[0].get("targetId") is None
+    assert "applicability contract" in enriched[0]["applicabilityReason"]

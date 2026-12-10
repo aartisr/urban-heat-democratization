@@ -11,10 +11,10 @@
     "requiredReviewFlags": ["local_feasibility", "maintenance", "community_review"],
     "outcomeClaims": "none",
     "coveragePolicy": {
-      "best_under_budget": 0.5,
-      "evidence_first": 0.5,
-      "benchmark_share": 1.0,
-      "whole_city_benchmark": 0.0
+      "best_under_budget": {"minimumPct": 0.5, "allowPartial": false},
+      "evidence_first": {"minimumPct": 0.5, "allowPartial": false},
+      "benchmark_share": {"minimumPct": 1.0, "allowPartial": true},
+      "whole_city_benchmark": {"minimumPct": 0.0, "allowPartial": true}
     }
   },
   "interventions": {
