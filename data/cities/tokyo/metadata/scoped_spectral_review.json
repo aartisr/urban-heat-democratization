@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "status": "review_required",
+  "truthStatus": "scoped_spectral_review_not_released_evidence",
+  "preflight": "data/cities/tokyo/metadata/scoped_spectral_preflight.json",
+  "preflightSha256": "fc631a5fa8a5fbfe205e36cc8661558a97cb135f1337ba1a358e101da5c7f7cb",
+  "featureCounts": {
+    "heatmap": 19830,
+    "cooling": 19830,
+    "cheeger": 943,
+    "action": 19830
+  },
+  "artifacts": [
+    {
+      "path": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+      "sha256": "af5cfd75bb8b9c0556ded9764ae30c09243af624dd38199bbc760b27bf0a6882"
+    },
+    {
+      "path": "data/cities/tokyo/metadata/componentwise_graph_sensitivity.json",
+      "sha256": "c5fc7ce31505b59d87de3e7b6e99f7809172e62298f3f1b977a1a75024b54adc"
+    },
+    {
+      "path": "data/cities/tokyo/metadata/componentwise_partition_persistence.json",
+      "sha256": "fc5b4b920505e572bdc2cbf8fda7df70e6068eb6ef40ea61930058bf93b3f944"
+    },
+    {
+      "path": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/action_readiness_candidate.geojson",
+      "sha256": "dbb33b4397a71e1dab68b6ff75ec89cbae8e8a5d8f80d7791d70a87bcc94a582"
+    },
+    {
+      "path": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/cheeger_candidate.geojson",
+      "sha256": "8962ef5da7fdcd84611863fd1d8ed1c03f20da263a4252453782ed7a2366bf9b"
+    },
+    {
+      "path": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/cooling_candidate.geojson",
+      "sha256": "4df6a519417bb59fddf0cd170637adeaae958b6d2f0aa5a651bea669e5ff49a6"
+    },
+    {
+      "path": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/fiedler_partition_candidate.geojson",
+      "sha256": "24fa1c47763070feac3cc0263f512741e25a1871d9e2ba08333b442cf4da35c9"
+    },
+    {
+      "path": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/heatmap_candidate.geojson",
+      "sha256": "1b68f955d923ebc8ea80ce9e4176e29da00bdc9af6ed767f1aacba2fea875fad"
+    },
+    {
+      "path": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/overlay_candidate_metadata.json",
+      "sha256": "aafc33eed239cd0583e7f67693d9f5b0e250012459c735cdce370c57ee4e774a"
+    }
+  ],
+  "prerequisites": {
+    "preflightCurrent": true,
+    "machineChecksPassed": true,
+    "independentSensorReviewComplete": false
+  },
+  "prerequisiteBlockers": [
+    "Complete the checksum-current independent-sensor review before finalizing this release review."
+  ],
+  "reviewGates": [
+    {
+      "id": "technical_graph_and_sensitivity",
+      "decision": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "evidence": null
+    },
+    {
+      "id": "local_spatial_interpretation",
+      "decision": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "evidence": null
+    },
+    {
+      "id": "release_scope_and_limitations",
+      "decision": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "evidence": null
+    }
+  ],
+  "reviewComplete": false,
+  "releaseEligible": false,
+  "outputsPromoted": false,
+  "limitations": [
+    "The candidate is a component-level investigation surface, not a citywide causal model or project recommendation.",
+    "Resolution sensitivity must remain visible in interpretation and release notes.",
+    "Thermal, Cheeger, Fiedler, cooling-access, and action-readiness fields retain distinct meanings and scales.",
+    "Publication requires a separate atomic promotion transaction; this review cannot edit the active map manifest."
+  ],
+  "nextStep": "Resolve prerequisite blockers, record all three named review decisions, finalize this dossier, then use the scoped promotion transaction."
+}

@@ -51,6 +51,7 @@ outline.
 | Spectral/cooling candidates | Generated, non-promoted, review-required | Three conservative resolutions generated from the registered Landsat grid; 19,830 high-resolution heat/cooling cells and 943 Cheeger seam cells validate with component scope preserved |
 | Action Readiness | Generated, non-promoted, review-required | Deterministic candidate overlays generated alongside the componentwise heat/cooling layers; no citywide ranking or recommendation is asserted |
 | Scoped spectral preflight | Valid, blocked preconditions | Persistence passes (`min partition agreement 0.9398`, `min seam overlap 0.4068`), while scale sensitivity is explicitly retained (`conductance ratio 1.4785`) and three review blockers remain |
+| Scoped spectral release review | Prepared, review-required | `scoped_spectral_review.json` now binds the preflight and candidate artifacts to three pending gates; it cannot edit the active map manifest until accountable decisions are recorded |
 | Full release/deployment parity | Blocked by accountable decisions and release gates | Thermal-only release is active; independent-sensor, scale-sensitivity, scoped spectral release, and downstream full-study decisions remain required |
 
 ## Validation performed
@@ -244,6 +245,9 @@ honest and intended state for this pass.
   scoped spectral preflight validates with status `blocked_preconditions`,
   preserving the independent-sensor, scale-sensitivity, and scoped-release
   decisions instead of publishing unsupported citywide layers.
+- Scoped spectral release review: prepared the pending review dossier against
+  the checksum-current preflight. The active map manifest remains unchanged by
+  design, so these layers are not yet visible as release layers.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
