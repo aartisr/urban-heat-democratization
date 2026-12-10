@@ -7,9 +7,10 @@ without implying that a later evidence or release gate has passed.
 
 ## Current state
 
-**Upload-first identity and jurisdiction scope registered. Boundary selection
-is complete; a checksum-bound review package is now prepared, but promotion
-remains blocked until accountable reviews are recorded.**
+**Upload-first identity and jurisdiction scope registered. The mainland study
+boundary is verified, approved, and registered. Thermal provider inventory is
+now captured for the approved seasonal window, while observations remain
+unprocessed and unpromoted.**
 
 No Tokyo boundary, thermal surface, spectral overlay, cooling-access layer,
 Action Readiness grid, or planning scenario is promoted. The repository must
@@ -41,10 +42,10 @@ outline.
 | Generic new-city bootstrap | Complete | `scripts/init_city.py` now registers the canonical catalog entry, creates a clean upload-first workspace, validates identity inputs, and prints the shared next-step commands |
 | Bootstrap contract preflight | Complete | The initializer runs the same onboarding contract used by the API/UI and refuses to finish if the generated city is blocked |
 | All-city catalog gate | Complete, legacy migrations disclosed | Migrated legacy boundary and thermal-plan records for Boston, New York City, Chicago, Los Angeles, and Houston to shared fail-closed schemas; the all-city catalog validator now passes |
-| Thermal acquisition planning | Research-ready | Tokyo now has a valid Landsat-primary/ECOSTRESS-secondary acquisition plan, an approved June–September inventory window, explicit QA rules, and no-promote semantics |
+| Thermal acquisition planning | Inventory-ready | Tokyo now has a valid Landsat-primary/ECOSTRESS-secondary acquisition plan, an approved June–September inventory window, captured provider metadata, explicit QA rules, and no-promote semantics |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Complete and registered | Three accountable reviews approved; canonical mainland geometry is checksum-bound and registered through the shared promotion gate |
-| Thermal acquisition | Research-ready, not promoted | Boundary is registered and the source-specific QA plan is active; provider outputs still require coverage, processing, and thermal-promotion review |
+| Thermal acquisition | Inventory ready, not promoted | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured for 2026-06-01 through 2026-09-30; exact responses and hashes are registered, but no scene is treated as an observation |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
 | Full release/deployment parity | Blocked by all evidence gates | Must pass clean-checkout, asset, API, browser, and production checks |
@@ -64,8 +65,9 @@ npm run lint
 npm --prefix web test -- --run src/lib/city-readiness.test.ts
 ```
 
-Expected result: catalog and jurisdiction configuration pass; onboarding is
-not ready because no jurisdiction decision or boundary exists. That is the
+Expected result: catalog, jurisdiction, boundary, thermal-plan, and inventory
+contracts pass; Tokyo remains not ready for release because no processed
+thermal observation or downstream spectral/action evidence exists. That is the
 honest and intended state for this pass.
 
 ### First-pass execution record — 2026-12-10
@@ -119,6 +121,12 @@ honest and intended state for this pass.
   tokyo` passed with `contractValid=true`, `status=approved`, and
   `promotionEligible=true`; the canonical artifact is registered with a
   checksum-bound registration marker.
+- Thermal inventory discovery: deterministic provider requests were generated
+  from the registered boundary and reviewed date window. The bounded fetch
+  captured 47 Landsat STAC features and 72 ECOSTRESS CMR granules. The plan
+  now reports `status=inventory_ready`; `scene_inventory.json` and both exact
+  provider responses are checksum-bound, with `truthStatus` explicitly set to
+  `provider_metadata_not_observations` and `outputsPromoted=false`.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -143,11 +151,12 @@ dataset is captured; this is a scope decision, not boundary approval.
 ## Next sequential slice
 
 Boundary review and registration are complete for the explicitly selected
-Tokyo Metropolis mainland scope. The canonical artifact, provenance,
-validation, promotion, and registration records are checksum-bound. The next
-active slice is thermal scene discovery inside the approved June–September
-inventory window; scene outputs remain candidates until QA, coverage,
-processing, and separate thermal-promotion review pass.
+Tokyo Metropolis mainland scope. Thermal scene discovery is also complete as
+an inventory-only transaction. The next active slice is to rank candidates by
+QA-valid boundary coverage, download a selected Landsat/ECOSTRESS candidate,
+apply source-specific masks, and produce a non-promoted QA report. No thermal
+surface, spectral layer, or action-readiness result may be released from
+inventory metadata alone.
 
 ## Release principles
 

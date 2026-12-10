@@ -1,0 +1,53 @@
+{
+  "boundaryArtifact": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+  "boundarySha256": "af5cfd75bb8b9c0556ded9764ae30c09243af624dd38199bbc760b27bf0a6882",
+  "cityId": "tokyo",
+  "dateWindow": {
+    "end": "2026-09-30",
+    "start": "2026-06-01"
+  },
+  "outputsPromoted": false,
+  "rankingPolicy": "qa_valid_boundary_coverage_then_recency",
+  "requests": [
+    {
+      "adapter": "landsat_c2_l2_st",
+      "candidateId": "landsat-c2-l2-st",
+      "request": {
+        "body": {
+          "bbox": [
+            138.9428675886685,
+            35.50125222521018,
+            139.91890836672792,
+            35.8984240004674
+          ],
+          "collections": [
+            "landsat-c2l2-st"
+          ],
+          "datetime": "2026-06-01T00:00:00Z/2026-09-30T23:59:59Z",
+          "limit": 100
+        },
+        "method": "POST",
+        "url": "https://landsatlook.usgs.gov/stac-server/search"
+      },
+      "role": "primary"
+    },
+    {
+      "adapter": "ecostress_l2t_lste_v002",
+      "candidateId": "ecostress-l2t-lste-v002",
+      "request": {
+        "method": "GET",
+        "query": {
+          "bounding_box": "138.94286759,35.50125223,139.91890837,35.89842400",
+          "page_size": 200,
+          "short_name": "ECO_L2T_LSTE",
+          "temporal": "2026-06-01T00:00:00Z,2026-09-30T23:59:59Z",
+          "version": "002"
+        },
+        "url": "https://cmr.earthdata.nasa.gov/search/granules.json"
+      },
+      "role": "secondary"
+    }
+  ],
+  "schemaVersion": 1,
+  "truthStatus": "inventory_requests_not_observations"
+}

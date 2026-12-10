@@ -1,0 +1,33 @@
+{
+  "boundaryArtifact": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+  "boundarySha256": "af5cfd75bb8b9c0556ded9764ae30c09243af624dd38199bbc760b27bf0a6882",
+  "cityId": "tokyo",
+  "dateWindow": {
+    "end": "2026-09-30",
+    "start": "2026-06-01"
+  },
+  "fetchedAt": "2026-12-10",
+  "outputsPromoted": false,
+  "providers": [
+    {
+      "adapter": "ecostress_l2t_lste_v002",
+      "bytes": 1627868,
+      "candidateId": "ecostress-l2t-lste-v002",
+      "response": "data/cities/tokyo/thermal/provider_responses/ecostress-l2t-lste-v002.json",
+      "responseSha256": "43a35ffc5666fa17d772ceaf3fa5e08cd0ebf2f49123ba8f78f8f9c5e414094c",
+      "resultCount": 72
+    },
+    {
+      "adapter": "landsat_c2_l2_st",
+      "bytes": 1062384,
+      "candidateId": "landsat-c2-l2-st",
+      "response": "data/cities/tokyo/thermal/provider_responses/landsat-c2-l2-st.json",
+      "responseSha256": "4cc5ba99bc78a6353a2947f69d4ed79be27d37d175d198daa82ce56b0df0eeaf",
+      "resultCount": 47
+    }
+  ],
+  "requestArtifact": "data/cities/tokyo/thermal/inventory_requests.json",
+  "requestSha256": "50ed96c65625306c737166e01cd17fa29cc574858c1c9f446f09e1a66ce65014",
+  "schemaVersion": 1,
+  "truthStatus": "provider_metadata_not_observations"
+}
