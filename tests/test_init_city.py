@@ -28,4 +28,5 @@ def test_init_city_registers_canonical_upload_first_identity(tmp_path: Path):
     assert city["expectedBounds"] == [-106.8, 35.5, -106.3, 35.8]
     assert city["aliases"] == ["santa-fe-nm"]
     assert created["catalog"] == "data/city_catalog.json"
+    assert created["preflight"] == "upload_first"
     assert not (tmp_path / "data/cities/santa-fe/metadata/boundary_promotion.json").exists()

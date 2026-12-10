@@ -173,6 +173,15 @@ def init_city(
         aliases=aliases,
         description=description or f"{city_name} identity registered for evidence-gated onboarding. Local boundary and evidence remain unavailable until supplied and reviewed.",
     )
+    # Fail fast if the generated identity/workspace does not satisfy the same
+    # contract used by the API and UI. A new city should enter upload_first,
+    # never a silently malformed state.
+    from core.city_onboarding_contract import validate_city_onboarding
+
+    preflight = validate_city_onboarding(repo_root, city_id)
+    if preflight.get("status") == "blocked":
+        raise ValueError(f"Generated city failed onboarding preflight: {preflight.get('errors', [])}")
+    created_paths["preflight"] = str(preflight.get("status", "upload_first"))
     
     # Create README.md for city
     readme = f"""# {city_name}

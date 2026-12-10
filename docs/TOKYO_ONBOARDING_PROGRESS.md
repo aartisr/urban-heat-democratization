@@ -39,6 +39,7 @@ outline.
 | Runtime gate performance | Complete | Promotion/onboarding validation now checks checksum-bound review evidence without repeating native GIS overlays; explicit `--recompute-crosscheck` remains available for CI/research |
 | City-directory visibility | Complete | Frontend catalog reconciliation now retains every canonical catalog identity when a successful API response is stale or incomplete; Tokyo is included in offline/static/API paths |
 | Generic new-city bootstrap | Complete | `scripts/init_city.py` now registers the canonical catalog entry, creates a clean upload-first workspace, validates identity inputs, and prints the shared next-step commands |
+| Bootstrap contract preflight | Complete | The initializer runs the same onboarding contract used by the API/UI and refuses to finish if the generated city is blocked |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Review required | `metadata/boundary_promotion.json` passes the shared contract with all three required reviews pending; candidate is valid and within 1% of independent TMG area check |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
