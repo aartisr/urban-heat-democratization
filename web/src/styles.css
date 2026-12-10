@@ -11,6 +11,9 @@
   --color-link-hover: #064b70;
   --color-accent: #0b625b;
   --color-accent-strong: #064e49;
+  --color-on-accent: #ffffff;
+  --color-control-text: #063f47;
+  --color-summary-text: #064e49;
   --color-on-dark: #f7fffd;
   --color-on-dark-muted: #d7eee9;
   --color-focus: #075985;
@@ -10581,14 +10584,43 @@ summary:focus-visible,
 }
 
 :where(.button-link, .app-main-toolbar-actions .button-link) {
-  color: var(--color-accent-strong);
+  color: var(--color-on-accent);
+  background: var(--color-accent-strong);
   border-color: color-mix(in srgb, var(--color-accent) 34%, transparent);
 }
 
 :where(.button-link):hover {
-  color: #ffffff;
+  color: var(--color-on-accent);
   background: var(--color-accent-strong);
   border-color: var(--color-accent-strong);
+}
+
+/* Central interaction contrast contract. Every primary control uses a dark
+   accent surface with an on-accent foreground; every secondary control uses a
+   light surface with the shared primary ink. Disclosure labels are controls,
+   too, and must never inherit decorative pale text intended for dark heroes. */
+:where(.button-link:not(.secondary), .app-main-toolbar-actions .button-link:not(.secondary)) {
+  color: var(--color-on-accent);
+  background: var(--color-accent-strong);
+}
+
+:where(.button-link.secondary, .button-link.button-link-secondary) {
+  color: var(--color-text-primary);
+  background: var(--panel-strong);
+  border-color: var(--line-strong);
+}
+
+:where(.city-secondary-actions, .city-science-methods) > summary,
+:where(.city-secondary-actions, .city-science-methods) summary {
+  color: var(--color-summary-text);
+  text-decoration-thickness: max(1px, 0.08em);
+  text-underline-offset: 0.16em;
+}
+
+:where(.city-secondary-actions, .city-science-methods) > summary:hover,
+:where(.city-secondary-actions, .city-science-methods) summary:hover {
+  color: var(--color-link-hover);
+  text-decoration: underline;
 }
 
 /*
@@ -11369,7 +11401,8 @@ summary:focus-visible,
 .city-science-formula { margin: 22px 0 16px; padding: 16px; color: var(--math-ink); }
 .city-science-model > p, .city-science-methods p { margin: 0; color: rgba(240, 253, 249, 0.84); line-height: 1.58; }
 .city-science-methods { margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(232, 251, 245, 0.15); }
-.city-science-methods summary, .city-secondary-actions summary { cursor: pointer; color: #b4f5e5; font-weight: 800; }
+.city-science-methods summary { cursor: pointer; color: var(--color-on-dark-muted); font-weight: 800; }
+.city-secondary-actions summary { cursor: pointer; color: var(--color-summary-text); font-weight: 800; }
 .city-science-spotlight .city-science-methods > summary {
   display: flex;
   align-items: center;

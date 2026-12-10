@@ -24,6 +24,8 @@ const checks = [
   ["--color-text-tertiary", "#ffffff", 4.5],
   ["--color-link", "#ffffff", 4.5],
   ["--color-accent", "#ffffff", 4.5],
+  ["--color-on-accent", "#064e49", 7],
+  ["--color-summary-text", "#ffffff", 7],
   ["--color-on-dark", "#062c3a", 7],
   ["--color-on-dark-muted", "#062c3a", 4.5],
   ["--color-status-observed", "#eaf7ee", 4.5],
