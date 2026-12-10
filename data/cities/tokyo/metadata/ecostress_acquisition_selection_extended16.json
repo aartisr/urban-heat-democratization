@@ -1,0 +1,260 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "providerAdapter": "ecostress_l2t_lste_v002",
+  "inventoryPath": "data/cities/tokyo/thermal/provider_responses/ecostress-l2t-lste-v002.json",
+  "inventorySha256": "43a35ffc5666fa17d772ceaf3fa5e08cd0ebf2f49123ba8f78f8f9c5e414094c",
+  "referenceObservedAt": "2026-06-17T01:15:01.611681Z",
+  "selectionMethod": "paired adjacent tiles first, then minimum absolute time from the registered reference observation",
+  "selectedOverpasses": [
+    {
+      "capturedAt": "2026-06-16T19:27:43.278Z",
+      "differenceFromReferenceHours": 5.788,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45059_007_54SUE_20260616T192743_0713_01",
+        "ECOv002_L2T_LSTE_45059_007_54SVE_20260616T192743_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-06-19T02:00:05.253Z",
+      "differenceFromReferenceHours": 48.751,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45094_019_54SUE_20260619T020005_0713_01",
+        "ECOv002_L2T_LSTE_45094_019_54SVE_20260619T020005_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-06-19T02:00:57.223Z",
+      "differenceFromReferenceHours": 48.765,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45094_020_54SUE_20260619T020057_0713_01",
+        "ECOv002_L2T_LSTE_45094_020_54SVE_20260619T020057_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-06-11T05:07:52.393Z",
+      "differenceFromReferenceHours": 140.119,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_44972_019_54SUE_20260611T050752_0713_01",
+        "ECOv002_L2T_LSTE_44972_019_54SVE_20260611T050752_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-06-03T08:18:26.026Z",
+      "differenceFromReferenceHours": 328.943,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_44850_018_54SUE_20260603T081826_0713_02",
+        "ECOv002_L2T_LSTE_44850_018_54SVE_20260603T081826_0713_02"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-06-01T01:46:08.768Z",
+      "differenceFromReferenceHours": 383.481,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_44815_005_54SUE_20260601T014608_0713_01",
+        "ECOv002_L2T_LSTE_44815_005_54SVE_20260601T014608_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-07-08T18:11:04.592Z",
+      "differenceFromReferenceHours": 520.934,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45400_019_54SUE_20260708T181104_0713_01",
+        "ECOv002_L2T_LSTE_45400_019_54SVE_20260708T181104_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-07-10T10:04:32.932Z",
+      "differenceFromReferenceHours": 560.825,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45426_003_54SUE_20260710T100432_0713_01",
+        "ECOv002_L2T_LSTE_45426_003_54SVE_20260710T100432_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-07-14T08:31:37.084Z",
+      "differenceFromReferenceHours": 655.277,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45487_004_54SUE_20260714T083137_0713_01",
+        "ECOv002_L2T_LSTE_45487_004_54SVE_20260714T083137_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-07-16T15:05:23.244Z",
+      "differenceFromReferenceHours": 709.839,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45522_017_54SUE_20260716T150523_0713_01",
+        "ECOv002_L2T_LSTE_45522_017_54SVE_20260716T150523_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-07-18T06:58:35.090Z",
+      "differenceFromReferenceHours": 749.726,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45548_005_54SUE_20260718T065835_0713_02",
+        "ECOv002_L2T_LSTE_45548_005_54SVE_20260718T065835_0713_02"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-07-22T05:25:08.237Z",
+      "differenceFromReferenceHours": 844.169,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45610_005_54SUE_20260722T052508_0713_01",
+        "ECOv002_L2T_LSTE_45610_005_54SVE_20260722T052508_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-07-26T03:51:51.715Z",
+      "differenceFromReferenceHours": 938.614,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45671_003_54SUE_20260726T035151_0713_02",
+        "ECOv002_L2T_LSTE_45671_003_54SVE_20260726T035151_0713_02"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-08-01T08:50:47.968Z",
+      "differenceFromReferenceHours": 1087.596,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45767_017_54SUE_20260801T085047_0713_01",
+        "ECOv002_L2T_LSTE_45767_017_54SVE_20260801T085047_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-08-05T07:16:39.601Z",
+      "differenceFromReferenceHours": 1182.027,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45828_019_54SUE_20260805T071639_0713_02",
+        "ECOv002_L2T_LSTE_45828_019_54SVE_20260805T071639_0713_02"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-08-14T20:00:51.473Z",
+      "differenceFromReferenceHours": 1410.764,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45976_008_54SUE_20260814T200051_0713_02",
+        "ECOv002_L2T_LSTE_45976_008_54SVE_20260814T200051_0713_02"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    }
+  ],
+  "selectedGranuleIds": [
+    "ECOv002_L2T_LSTE_45059_007_54SUE_20260616T192743_0713_01",
+    "ECOv002_L2T_LSTE_45059_007_54SVE_20260616T192743_0713_01",
+    "ECOv002_L2T_LSTE_45094_019_54SUE_20260619T020005_0713_01",
+    "ECOv002_L2T_LSTE_45094_019_54SVE_20260619T020005_0713_01",
+    "ECOv002_L2T_LSTE_45094_020_54SUE_20260619T020057_0713_01",
+    "ECOv002_L2T_LSTE_45094_020_54SVE_20260619T020057_0713_01",
+    "ECOv002_L2T_LSTE_44972_019_54SUE_20260611T050752_0713_01",
+    "ECOv002_L2T_LSTE_44972_019_54SVE_20260611T050752_0713_01",
+    "ECOv002_L2T_LSTE_44850_018_54SUE_20260603T081826_0713_02",
+    "ECOv002_L2T_LSTE_44850_018_54SVE_20260603T081826_0713_02",
+    "ECOv002_L2T_LSTE_44815_005_54SUE_20260601T014608_0713_01",
+    "ECOv002_L2T_LSTE_44815_005_54SVE_20260601T014608_0713_01",
+    "ECOv002_L2T_LSTE_45400_019_54SUE_20260708T181104_0713_01",
+    "ECOv002_L2T_LSTE_45400_019_54SVE_20260708T181104_0713_01",
+    "ECOv002_L2T_LSTE_45426_003_54SUE_20260710T100432_0713_01",
+    "ECOv002_L2T_LSTE_45426_003_54SVE_20260710T100432_0713_01",
+    "ECOv002_L2T_LSTE_45487_004_54SUE_20260714T083137_0713_01",
+    "ECOv002_L2T_LSTE_45487_004_54SVE_20260714T083137_0713_01",
+    "ECOv002_L2T_LSTE_45522_017_54SUE_20260716T150523_0713_01",
+    "ECOv002_L2T_LSTE_45522_017_54SVE_20260716T150523_0713_01",
+    "ECOv002_L2T_LSTE_45548_005_54SUE_20260718T065835_0713_02",
+    "ECOv002_L2T_LSTE_45548_005_54SVE_20260718T065835_0713_02",
+    "ECOv002_L2T_LSTE_45610_005_54SUE_20260722T052508_0713_01",
+    "ECOv002_L2T_LSTE_45610_005_54SVE_20260722T052508_0713_01",
+    "ECOv002_L2T_LSTE_45671_003_54SUE_20260726T035151_0713_02",
+    "ECOv002_L2T_LSTE_45671_003_54SVE_20260726T035151_0713_02",
+    "ECOv002_L2T_LSTE_45767_017_54SUE_20260801T085047_0713_01",
+    "ECOv002_L2T_LSTE_45767_017_54SVE_20260801T085047_0713_01",
+    "ECOv002_L2T_LSTE_45828_019_54SUE_20260805T071639_0713_02",
+    "ECOv002_L2T_LSTE_45828_019_54SVE_20260805T071639_0713_02",
+    "ECOv002_L2T_LSTE_45976_008_54SUE_20260814T200051_0713_02",
+    "ECOv002_L2T_LSTE_45976_008_54SVE_20260814T200051_0713_02"
+  ],
+  "status": "ready_for_authenticated_download",
+  "outputsPromoted": false,
+  "limitations": [
+    "Metadata proximity does not establish cloud-free or boundary-complete coverage.",
+    "Every downloaded tile must pass QC, boundary masking, provenance, and independent-sensor comparison before promotion.",
+    "Earthdata credentials and session cookies are runtime-only and are never written to this plan."
+  ]
+}

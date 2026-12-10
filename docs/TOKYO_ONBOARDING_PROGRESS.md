@@ -218,6 +218,12 @@ honest and intended state for this pass.
   in `462` gap regions. This remains a targeting diagnostic, not an
   instantaneous observation, and no individual overpass meets the shared
   `80%` review floor.
+- Inventory screen: the remaining registered inventory contains twelve
+  unprocessed paired two-tile overpasses after August 5. Metadata does not
+  expose a trustworthy cloud-free coverage forecast, so the next candidate is
+  the earliest remaining paired overpass, August 14, 2026. A 16-overpass
+  checksum-bound plan is recorded at
+  `metadata/ecostress_acquisition_selection_extended16.json` (index `15`).
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
