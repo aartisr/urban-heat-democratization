@@ -94,7 +94,10 @@ async function stageCityOverlayAssets() {
       }
     }
 
-    const graphPath = manifest.layers?.graphCoolingAccess;
+    // The graph-cooling surface is optional. A registered Cheeger/cooling
+    // pair is also sufficient for the shared derived action-readiness
+    // contract, so use Cheeger as the generic temperature source fallback.
+    const graphPath = manifest.layers?.graphCoolingAccess ?? manifest.layers?.cheeger;
     const coolingPath = manifest.layers?.coolingAccess;
     const explicitActionPath = manifest.layers?.actionReadiness;
     let explicitActionValid = false;
