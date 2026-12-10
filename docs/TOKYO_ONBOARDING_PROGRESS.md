@@ -46,6 +46,7 @@ outline.
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Complete and registered | Three accountable reviews approved; canonical mainland geometry is checksum-bound and registered through the shared promotion gate |
 | Thermal acquisition | Promoted thermal-only; ECOSTRESS coverage insufficient | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the reviewed top Landsat candidate is released as scoped thermal evidence, while the two processed ECOSTRESS overpasses cover only 58.84% and 68.13% of the boundary |
+| Independent ECOSTRESS comparison | Four overpasses processed; coverage still insufficient | June 3, 11, 16, and 19 are checksum-bound and compared; individual coverage is 0.52%, 13.44%, 58.84%, and 68.13%, while the measured ECOSTRESS-only union reaches 88.78% and remains below the review threshold |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
 | Full release/deployment parity | Blocked by independent-sensor coverage and downstream gates | Thermal-only release is active; independent ECOSTRESS comparison, spectral triad, action-readiness, and full-study review remain required |
@@ -160,6 +161,12 @@ honest and intended state for this pass.
   boundary coverage is `58.84%` and `68.13%`, below the shared `80%` review
   floor. Correlation and hotspot metrics are retained for diagnosis, while no
   independent-sensor review eligibility or promotion is inferred.
+- Complementary-overpass follow-up: June 3 and June 11 were processed and
+  added to the comparison. Across all four available ECOSTRESS observations,
+  the union of valid masks covers `88.7810%` of the registered boundary; the
+  remaining `35,773` boundary pixels have no valid ECOSTRESS observation. The
+  individual comparison remains `independent_sensor_data_insufficient`, and
+  the union is not treated as an instantaneous surface.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -187,12 +194,15 @@ Boundary review and registration are complete for the explicitly selected
 Tokyo Metropolis mainland scope. Thermal inventory discovery, candidate
 ranking, processing, review, and scoped thermal-only promotion are complete.
 Independent ECOSTRESS selection, authenticated download, QC processing, and
-comparison are complete for two overpasses. Their coverage is below the
-shared review floor, so the next active slice is to select and process an
-additional coverage-complementary overpass (or revise the selection window
-with evidence) before independent-sensor review. Full-study release remains
-blocked until independent-sensor evidence, spectral/cooling layers,
-action-readiness, and their accountable review contracts pass.
+comparison are complete for four overpasses. Their combined valid-mask union
+reaches `88.7810%`, but the individual observations remain below the shared
+80% review floor and the union still has 35,773 uncovered boundary pixels.
+The next active slice is to acquire the next paired candidate (the June 19
+02:00:57 overpass, selection index 2) and measure whether it closes the gap;
+the current runtime lacks Earthdata credentials, so that download is the
+explicit blocker. Full-study release remains blocked until independent-sensor
+evidence, spectral/cooling layers, action-readiness, and their accountable
+review contracts pass.
 
 ## Release principles
 
