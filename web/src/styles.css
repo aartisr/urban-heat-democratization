@@ -3558,6 +3558,52 @@ th {
   font-size: 12px;
 }
 
+.city-pipeline-promotion-diagnostics {
+  margin-top: 14px;
+}
+
+.city-pipeline-gate-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.city-pipeline-gate {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 7px;
+  padding: 9px;
+  border: 1px solid rgba(100, 116, 139, 0.2);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.city-pipeline-gate.is-ready {
+  border-color: rgba(15, 118, 110, 0.28);
+}
+
+.city-pipeline-gate > span {
+  grid-row: span 2;
+  color: #0f766e;
+  font-weight: 900;
+}
+
+.city-pipeline-gate.is-pending > span {
+  color: #64748b;
+}
+
+.city-pipeline-gate strong {
+  color: #173b4a;
+  font-size: 12px;
+}
+
+.city-pipeline-gate small {
+  color: #475569;
+  font-size: 11px;
+  text-transform: capitalize;
+}
+
 .code-block {
   font-family: var(--mono-font);
   border-radius: 22px;

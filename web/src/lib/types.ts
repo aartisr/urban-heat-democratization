@@ -510,6 +510,7 @@ export type CityOnboardingContract = {
   errors: string[];
   warnings: string[];
   nextSteps: string[];
+  onboardingGates?: Record<string, boolean | string | null>;
 };
 
 export type Point = {

@@ -64,6 +64,7 @@ from core.city_strategies import (
     normalize_planning_mode,
 )
 from core.scenario_evidence import resolve_scenario_evidence
+from core.scenario_audit_contract import validate_scenario_audit_export
 from core.cities import city_onboarding_summary, city_release_stage, get_city_profile, is_bundled_city, list_city_profiles, normalize_city_key, resolve_boundary_path, validate_boundary_bounds
 from core.percolation import percolation_scan
 from core.graph import build_weighted_grid
@@ -4382,12 +4383,20 @@ def _scenario_audit_export(record: dict[str, object]) -> dict[str, object]:
     }
 
 
+def _validated_scenario_audit_export(record: dict[str, object]) -> dict[str, object]:
+    payload = _scenario_audit_export(record)
+    validation = validate_scenario_audit_export(payload)
+    if validation.get("valid") is not True:
+        raise RuntimeError(f"Generated scenario audit export failed schema validation: {validation.get('errors', [])}")
+    return payload
+
+
 @app.get("/api/v1/scenarios/{scenario_id}/export")
 async def export_scenario_audit(scenario_id: str):
     record = next((item for item in _SCENARIO_STORE if str(item.get("id")) == scenario_id), None)
     if not isinstance(record, dict):
         raise HTTPException(status_code=404, detail="Durable scenario not found; previews must be exported from the generated response.")
-    payload = _scenario_audit_export(record)
+    payload = _validated_scenario_audit_export(record)
     safe_id = re.sub(r"[^A-Za-z0-9._-]+", "-", scenario_id)[:120] or "scenario"
     return JSONResponse(
         content=payload,
@@ -4433,7 +4442,7 @@ async def export_preview_scenario_audit(
     selected_target_id: Annotated[str | None, Query(max_length=160)] = None,
 ):
     record = _preview_scenario_record(city_id, budget_usd, planning_mode, label, preset_key, selected_target_id)
-    payload = _scenario_audit_export(record)
+    payload = _validated_scenario_audit_export(record)
     safe_id = re.sub(r"[^A-Za-z0-9._-]+", "-", str(record["id"]))[:120] or "scenario-preview"
     return JSONResponse(
         content=payload,

@@ -21,8 +21,9 @@
 - **Completed:** generation now validates every intervention applicability contract and withholds spectral targeting when a required contract is invalid or a non-partial coverage policy is not met; the generic action remains visible with an explicit reason.
 - **Completed:** city release validation now checks the shared applicability and coverage contract before a spectral package can be released, and durable scenarios expose a lineage-preserving audit JSON export with source artifacts, checksums, target IDs, scores, rules, and limitations.
 - **Completed:** stateless previews now use the same deterministic scenario builder and audit serializer, with a direct download path that preserves the preview’s evidence lineage without requiring runtime storage.
+- **Completed:** audit exports now pass a versioned schema validator before download, and the onboarding pipeline exposes promotion diagnostics for boundary, thermal, independent-sensor, and scoped spectral gates.
 - **Completed:** focused regression tests and frontend type/build validation.
-- **Next:** add richer promotion diagnostics to the onboarding UI and verify audit exports against a versioned schema in CI.
+- **Next:** add a machine-readable audit-schema fixture to release CI and expose schema-validation results in the exports page.
 
 ## 1. Executive decision
 

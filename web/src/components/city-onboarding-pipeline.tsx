@@ -85,6 +85,19 @@ export function CityOnboardingPipeline({ cityId }: { cityId: string }) {
         </div>
         <p className="muted">Progress reflects verified evidence, not files that have merely been named or staged.</p>
       </div>
+      {contract.onboardingGates ? (
+        <div className="city-pipeline-callout city-pipeline-promotion-diagnostics" role="status">
+          <strong>Promotion diagnostics</strong>
+          <p>These gates explain why a city is released, review-only, or still held. A false gate is an explicit blocker, not an inferred missing file.</p>
+          <div className="city-pipeline-gate-grid">
+            {Object.entries(contract.onboardingGates).map(([key, value]) => {
+              const ready = value === true || value === "ready" || value === "approved";
+              const label = key.replace(/([A-Z])/g, " $1").replace(/^./, (letter) => letter.toUpperCase());
+              return <div key={key} className={`city-pipeline-gate ${ready ? "is-ready" : "is-pending"}`}><span aria-hidden="true">{ready ? "✓" : "•"}</span><strong>{label}</strong><small>{typeof value === "string" ? value.replaceAll("_", " ") : ready ? "verified" : "not verified"}</small></div>;
+            })}
+          </div>
+        </div>
+      ) : null}
       {contract.candidateEvidence.length > 0 ? (
         <div className="city-pipeline-callout city-pipeline-candidate-review">
           <strong>{scopedReview ? "Validated evidence ready for scoped review" : "Candidate evidence ready for review"}</strong>
