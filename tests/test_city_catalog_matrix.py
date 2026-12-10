@@ -130,6 +130,13 @@ def test_every_city_map_has_a_truthful_neutral_or_bundled_state(city_id: str):
         assert payload["accessGeojson"]["features"]
 
 
+def test_review_scoped_cities_do_not_claim_they_need_a_boundary_again():
+    for city_id in ("london", "tokyo"):
+        experience = resolve_city_experience(city_id)
+        assert "verified boundary" in experience.summary
+        assert "Add a real boundary" not in experience.summary
+
+
 def test_all_city_api_heat_sink_requests_preserve_city_identity():
     async def request_all():
         transport = httpx.ASGITransport(app=app)

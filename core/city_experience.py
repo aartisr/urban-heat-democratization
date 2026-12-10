@@ -466,6 +466,10 @@ def resolve_city_experience(city_id: str | None) -> CityExperienceSpec:
         summary=(
             f"{profile.name} is bundled for immediate study in this workspace."
             if bundled
+            else f"{profile.name} has a verified boundary and review-scoped evidence available in this workspace. The layers are not citywide production claims."
+            if release_stage == "validated_review"
+            else f"{profile.name} has released thermal evidence available for inspection; spectral and planning layers remain evidence-gated."
+            if release_stage == "thermal_only"
             else f"{profile.name} is configured as a plug-and-play onboarding city. Add a real boundary and local inputs to unlock deeper analysis."
         ),
         readiness_label=exception_label or ("Bundled study city" if bundled else "Validated review city" if release_stage == "validated_review" else "Upload-first city"),
