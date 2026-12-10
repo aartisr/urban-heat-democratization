@@ -13,6 +13,7 @@ describe("canonical city catalog", () => {
       "houston",
       "bengaluru",
       "london",
+      "tokyo",
       "custom",
     ]);
     expect(CITY_CATALOG.find((city) => city.id === "bengaluru")).toMatchObject({

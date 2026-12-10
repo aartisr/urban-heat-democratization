@@ -295,7 +295,13 @@ export async function listCities(): Promise<CityProfile[]> {
     if (!Array.isArray(payload.cities) || payload.cities.length === 0) {
       throw new Error("The city API returned an empty catalog");
     }
-    return payload.cities;
+    // A successful but stale API deployment must not hide a newly registered
+    // city. Keep API readiness authoritative for identities it knows, while
+    // reconciling any catalog identities missing from that response from the
+    // same canonical build-time catalog used by the offline fallback.
+    const apiById = new Map(payload.cities.map((city) => [city.id, city]));
+    const missingCanonicalCities = CITY_CATALOG.filter((city) => !apiById.has(city.id));
+    return [...payload.cities, ...missingCanonicalCities];
   } catch (apiError) {
     // The catalog is generated from data/city_catalog.json during every build.
     // It keeps the directory usable during a transient/API deployment failure

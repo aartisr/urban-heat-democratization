@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { API_TIMEOUT_MS, CITY_MAP_TIMEOUT_MS, HEAT_SINK_TIMEOUT_MS, ApiError, createWhatIfScenarios, getCity, getCityExperience, getCityMap, getCityReadiness, getHeatSinkAnalysis, getMitigationLabGraphDelta, heatSinkAnalysisQueryKey, listCities, previewWhatIfScenario, runRobustnessExperiment } from "./api";
+import { CITY_CATALOG } from "./city-catalog";
 import { defaultStudyCityId } from "./study-city";
 
 afterEach(() => {
@@ -101,8 +102,9 @@ describe("api client", () => {
 
     const cities = await listCities();
 
-    expect(cities).toHaveLength(1);
+    expect(cities).toHaveLength(CITY_CATALOG.length);
     expect(cities[0]?.id).toBe(defaultStudyCityId);
+    expect(cities.find((city) => city.id === "tokyo")?.name).toBe("Tokyo");
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
@@ -120,6 +122,7 @@ describe("api client", () => {
       "houston",
       "bengaluru",
       "london",
+      "tokyo",
       "custom",
     ]);
     expect(cities.find((city) => city.id === "boston")?.releaseStage).toBe("bundled");

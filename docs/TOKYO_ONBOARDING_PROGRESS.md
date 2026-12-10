@@ -37,6 +37,7 @@ outline.
 | Jurisdiction notification capture | Complete, review-required | Official Tokyo Metropolitan Government municipality page captured with checksum for reviewer dossier use |
 | Reviewer evidence dossier | Complete, reviewer-ready | `boundary_review_evidence.json` validates against checksum-bound source receipts and the cross-check report; it records scope mismatch and unresolved human questions |
 | Runtime gate performance | Complete | Promotion/onboarding validation now checks checksum-bound review evidence without repeating native GIS overlays; explicit `--recompute-crosscheck` remains available for CI/research |
+| City-directory visibility | Complete | Frontend catalog reconciliation now retains every canonical catalog identity when a successful API response is stale or incomplete; Tokyo is included in offline/static/API paths |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Review required | `metadata/boundary_promotion.json` passes the shared contract with all three required reviews pending; candidate is valid and within 1% of independent TMG area check |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
@@ -106,6 +107,10 @@ honest and intended state for this pass.
   checksum-bound; CI/research can rerun the full spatial comparison. The
   dossier remains `promotionAllowed=false` and all three promotion reviews
   remain pending.
+- City-directory regression coverage: web tests now assert Tokyo is present in
+  the canonical catalog and that a successful API response missing Tokyo is
+  reconciled with the canonical build-time catalog. PWA preparation also stages
+  Tokyo in `web/public/city-catalog.json`.
 - Boundary promotion gate: `validate_city_boundary_promotion.py --city-id
   tokyo` passed with `contractValid=true`, `status=review_required`, and three
   pending reviews. No review decision was invented from automated checks.
