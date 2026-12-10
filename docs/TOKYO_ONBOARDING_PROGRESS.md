@@ -45,10 +45,10 @@ outline.
 | Thermal acquisition planning | Inventory-ready | Tokyo now has a valid Landsat-primary/ECOSTRESS-secondary acquisition plan, an approved June–September inventory window, captured provider metadata, explicit QA rules, and no-promote semantics |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Complete and registered | Three accountable reviews approved; canonical mainland geometry is checksum-bound and registered through the shared promotion gate |
-| Thermal acquisition | Promoted thermal-only; ECOSTRESS comparison pending credentials | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the reviewed top Landsat candidate is released as scoped thermal evidence with 95.99% valid boundary coverage |
+| Thermal acquisition | Promoted thermal-only; ECOSTRESS coverage insufficient | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the reviewed top Landsat candidate is released as scoped thermal evidence, while the two processed ECOSTRESS overpasses cover only 58.84% and 68.13% of the boundary |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
-| Full release/deployment parity | Blocked by Earthdata authentication and downstream gates | Thermal-only release is active; independent ECOSTRESS comparison, spectral triad, action-readiness, and full-study review remain required |
+| Full release/deployment parity | Blocked by independent-sensor coverage and downstream gates | Thermal-only release is active; independent ECOSTRESS comparison, spectral triad, action-readiness, and full-study review remain required |
 
 ## Validation performed
 
@@ -153,6 +153,13 @@ honest and intended state for this pass.
   are present in the runtime environment. Authenticated download is therefore
   blocked at the correct boundary; credentials must be supplied only through
   process environment variables and will never be written to the repository.
+- Independent thermal comparison: the quoted-glob failure was fixed in the
+  generic comparison CLI; it now expands metadata patterns before applying
+  the existing city-scope checks. Both Tokyo overpasses compare successfully,
+  but the report is `independent_sensor_data_insufficient`: ECOSTRESS valid
+  boundary coverage is `58.84%` and `68.13%`, below the shared `80%` review
+  floor. Correlation and hotspot metrics are retained for diagnosis, while no
+  independent-sensor review eligibility or promotion is inferred.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -179,12 +186,13 @@ dataset is captured; this is a scope decision, not boundary approval.
 Boundary review and registration are complete for the explicitly selected
 Tokyo Metropolis mainland scope. Thermal inventory discovery, candidate
 ranking, processing, review, and scoped thermal-only promotion are complete.
-Independent ECOSTRESS selection is also complete; the next active slice is
-authenticated download of the selected overpasses, followed by QC masking,
-boundary coverage measurement, and comparison against the promoted Landsat
-observation. Full-study release remains blocked until independent-sensor
-evidence, spectral/cooling layers, action-readiness, and their accountable
-review contracts pass.
+Independent ECOSTRESS selection, authenticated download, QC processing, and
+comparison are complete for two overpasses. Their coverage is below the
+shared review floor, so the next active slice is to select and process an
+additional coverage-complementary overpass (or revise the selection window
+with evidence) before independent-sensor review. Full-study release remains
+blocked until independent-sensor evidence, spectral/cooling layers,
+action-readiness, and their accountable review contracts pass.
 
 ## Release principles
 

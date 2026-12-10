@@ -4,10 +4,20 @@
 from __future__ import annotations
 
 import argparse
+import glob
 import json
 from pathlib import Path
 
 from core.independent_sensor_comparison import compare_independent_sensors
+
+
+def _expand_metadata_paths(paths: list[Path]) -> list[Path]:
+    """Expand quoted CLI globs without weakening core city-scope checks."""
+    expanded: list[Path] = []
+    for path in paths:
+        matches = sorted(Path(item) for item in glob.glob(str(path)))
+        expanded.extend(matches or [path])
+    return expanded
 
 
 def main() -> int:
@@ -20,8 +30,8 @@ def main() -> int:
     report = compare_independent_sensors(
         Path(__file__).resolve().parents[1],
         args.city_id,
-        reference_metadata=args.reference_metadata,
-        independent_metadata=args.independent_metadata,
+        reference_metadata=_expand_metadata_paths(args.reference_metadata),
+        independent_metadata=_expand_metadata_paths(args.independent_metadata),
         output_path=args.output,
     )
     print(json.dumps({
