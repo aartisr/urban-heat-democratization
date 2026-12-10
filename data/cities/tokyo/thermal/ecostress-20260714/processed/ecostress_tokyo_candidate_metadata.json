@@ -1,0 +1,80 @@
+{
+  "cityId": "tokyo",
+  "source": "NASA ECOSTRESS ECO_L2T_LSTE.002",
+  "sensor": "ECOSTRESS",
+  "capturedAt": "2026-07-14T08:31:37.084Z",
+  "downloadManifest": "data/cities/tokyo/thermal/ecostress-20260714/download_manifest.json",
+  "downloadManifestSha256": "e2f96818792a074c2cdfb6945ed18ea4043daa88805219282cc9976770847212",
+  "crs": "EPSG:4326",
+  "transform_wgs84": [
+    0.0007460191562932655,
+    0.0,
+    138.77760353347995,
+    0.0,
+    -0.0007460191562932655,
+    36.14489390952032,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "bounds_wgs84": [
+    138.77760353347995,
+    35.135529991055535,
+    141.1081673777401,
+    36.14489390952032
+  ],
+  "shape": [
+    1353,
+    3124
+  ],
+  "validPixelCount": 59753,
+  "totalPixelCount": 4226772,
+  "studyAreaPixelCount": 318860,
+  "coverageFraction": 0.18739572226055323,
+  "units": "degrees Celsius",
+  "conversion": "LST Kelvin - 273.15",
+  "sourceReports": [
+    {
+      "granuleId": "ECOv002_L2T_LSTE_45487_004_54SUE_20260714T083137_0713_01",
+      "validPixelCount": 346133,
+      "totalPixelCount": 2458624,
+      "validFraction": 0.14078321858079967,
+      "crs": "EPSG:32654",
+      "bounds": [
+        300000.0,
+        3890260.0,
+        409760.0,
+        4000020.0
+      ],
+      "qcRule": "(QC & 3) == 0",
+      "cloudRule": "cloud == 0",
+      "waterRule": "water == 0"
+    },
+    {
+      "granuleId": "ECOv002_L2T_LSTE_45487_004_54SVE_20260714T083137_0713_01",
+      "validPixelCount": 284264,
+      "totalPixelCount": 2458624,
+      "validFraction": 0.11561914306538942,
+      "crs": "EPSG:32654",
+      "bounds": [
+        399960.0,
+        3890260.0,
+        509720.0,
+        4000020.0
+      ],
+      "qcRule": "(QC & 3) == 0",
+      "cloudRule": "cloud == 0",
+      "waterRule": "water == 0"
+    }
+  ],
+  "arrayPath": "data/cities/tokyo/thermal/ecostress-20260714/processed/ecostress_tokyo_candidate_lst_celsius.npy",
+  "validMaskPath": "data/cities/tokyo/thermal/ecostress-20260714/processed/ecostress_tokyo_candidate_valid_mask.npy",
+  "truthStatus": "observed_candidate",
+  "outputsPromoted": false,
+  "limitations": [
+    "Instantaneous ECOSTRESS land-surface temperature, not air temperature or personal exposure.",
+    "Candidate contains exactly one selected overpass and uses strict QC/cloud/water masking.",
+    "Coverage fraction is computed within the tokyo boundary, not across the full tile mosaic.",
+    "Not yet harmonized with Landsat or registered as a production tokyo source."
+  ]
+}
