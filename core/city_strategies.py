@@ -458,7 +458,12 @@ def attach_spatial_evidence(
     cheeger_max = max(cheeger_values, default=0.0)
     fiedler_max = max(fiedler_values, default=0.0)
     used_target_ids: set[str] = set()
+    used_component_ids: set[str] = set()
     selected_target_id = evidence_context.get("selectedTargetId")
+    component_targets: dict[str, dict[str, object]] = {}
+    for candidate in targets:
+        component_id = str(candidate.get("componentId", candidate.get("component_id", "unscoped")))
+        component_targets.setdefault(component_id, candidate)
 
     def target_signal(target: dict[str, object], action: dict[str, object]) -> tuple[float, list[str]]:
         applicability = action.get("spatialEvidence")
@@ -496,11 +501,21 @@ def attach_spatial_evidence(
             ),
             None,
         ) if index == 0 else None
-        target = selected_candidate or next((candidate for candidate in ranked_targets if str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids), ranked_targets[0])
+        coverage_candidate = next(
+            (
+                candidate for component_id, candidate in sorted(component_targets.items())
+                if index < len(component_targets)
+                and component_id not in used_component_ids
+                and str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids
+            ),
+            None,
+        ) if index < len(component_targets) else None
+        target = selected_candidate or coverage_candidate or next((candidate for candidate in ranked_targets if str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids), ranked_targets[0])
         target_id = str(target.get("targetId", target.get("target_id")))
         target_score = float(target.get("actionReadinessScore", target.get("action_readiness_score", 0)) or 0)
         spatial_score, evidence_fields = target_signal(target, action)
         used_target_ids.add(target_id)
+        used_component_ids.add(str(target.get("componentId", target.get("component_id", "unscoped"))))
         generic_score = float(action.get("rankingScore", 50.0) or 50.0)
         combined_score = round(0.6 * generic_score + 0.4 * spatial_score, 2)
         action.update({
@@ -898,6 +913,7 @@ def benchmark_scenario(
         planning_mode=planning_mode,
     )
     actions = attach_spatial_evidence(actions, evidence_context)
+    covered_components = sorted({str(action.get("componentId")) for action in actions if action.get("componentId")})
     ordered_interventions = [str(item.get("name")) for item in actions]
     summary_parts = [strategy.summary_template.format(city_name=city_name, budget_usd=budget_usd)]
     summary_parts.append(f"Planning mode: {planning_mode_label(planning_mode)}.")
@@ -933,6 +949,8 @@ def benchmark_scenario(
             "targetCount": int(evidence_context.get("targetCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
             "eligibleTargetCount": int(evidence_context.get("eligibleTargetCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
             "componentCount": int(evidence_context.get("componentCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
+            "coveredComponents": covered_components,
+            "componentCoveragePct": round(len(covered_components) / max(1, int(evidence_context.get("componentCount", 0) or 0)), 4) if isinstance(evidence_context, dict) and evidence_context.get("available") else 0.0,
             "selectedTarget": evidence_context.get("selectedTarget") if isinstance(evidence_context, dict) and isinstance(evidence_context.get("selectedTarget"), dict) else None,
             "limitations": [str(item) for item in evidence_context.get("limitations", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else ["Generic comparative benchmark; spectral evidence was not used."],
             "diagnostics": [str(item) for item in evidence_context.get("diagnostics", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else [],

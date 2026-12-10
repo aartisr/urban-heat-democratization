@@ -119,6 +119,8 @@ export type ScenarioEvidenceContext = {
   targetCount?: number;
   eligibleTargetCount?: number;
   componentCount?: number;
+  coveredComponents?: string[];
+  componentCoveragePct?: number;
   limitations?: string[];
   diagnostics?: string[];
   selectedTarget?: Record<string, unknown> | null;

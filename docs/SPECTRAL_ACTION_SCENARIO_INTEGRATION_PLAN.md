@@ -14,8 +14,10 @@
 - **Completed:** data-driven intervention applicability configuration and evidence-aware combined scoring.
 - **Completed:** deterministic target selection across the highest-scoring bounded targets and spectral-aware redistribution of ranking-only budget shares.
 - **Completed:** stable map-selected target IDs now travel into scenario preview/generation, are validated against the current artifact index, and return bounded target geometry metadata.
+- **Completed:** best-effort component coverage now selects one deterministic target per available spectral component before repeating targets, and reports coverage in the scenario evidence summary.
+- **Completed:** selected target bounds are drawn as a lightweight outline on the synchronized before/after/difference comparison maps.
 - **Completed:** focused regression tests and frontend type/build validation.
-- **Next:** add component-coverage constraints and richer intervention-specific applicability validation; then expose bounded selected-target geometry as an optional map highlight layer.
+- **Next:** add explicit minimum component-coverage policies per planning mode and richer intervention-specific applicability validation.
 
 ## 1. Executive decision
 

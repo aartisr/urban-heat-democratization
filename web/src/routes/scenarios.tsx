@@ -1301,6 +1301,7 @@ export function ScenariosPage() {
           isPreview={!exactComparisonScenario}
           budgetUsd={budgetUsd}
           planningMode={planningMode}
+          selectedTargetBounds={comparisonScenario?.recommendedActions.find((action) => action.targetBounds)?.targetBounds ?? null}
           onBudgetChange={(nextBudget) => {
             setBudgetUsd(nextBudget);
             createScenarioMutation.reset();
@@ -2326,7 +2327,7 @@ export function ScenariosPage() {
                       </strong>
                       <p>
                         {scenario.scenarioEvidence.mode === "spectral_action_readiness"
-                          ? `Actions are linked to ${scenario.scenarioEvidence.eligibleTargetCount ?? 0} bounded Action Readiness target(s) across ${scenario.scenarioEvidence.componentCount ?? 0} component(s). Rule: ${scenario.scenarioEvidence.ruleVersion ?? "versioned evidence rule"}.`
+                          ? `Actions are linked to ${scenario.scenarioEvidence.eligibleTargetCount ?? 0} bounded Action Readiness target(s) across ${scenario.scenarioEvidence.componentCount ?? 0} component(s); ${Math.round((scenario.scenarioEvidence.componentCoveragePct ?? 0) * 100)}% component coverage in this action set. Rule: ${scenario.scenarioEvidence.ruleVersion ?? "versioned evidence rule"}.`
                           : "This scenario does not claim to use city-specific spectral evidence."}
                       </p>
                       {scenario.scenarioEvidence.limitations?.length ? (

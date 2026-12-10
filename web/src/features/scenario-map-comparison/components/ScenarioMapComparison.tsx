@@ -221,7 +221,7 @@ function StreetMapContext({ bounds, onStatus }: { bounds: NonNullable<CityMapDat
 }
 
 function MiniMap({
-  label, cityName, boundary, overlays, contextOverlays, values, maxValue, selectedId, onSelect, kind, bounds, camera, onCameraChange, showStreetContext,
+  label, cityName, boundary, overlays, contextOverlays, values, maxValue, selectedId, onSelect, kind, bounds, camera, onCameraChange, showStreetContext, selectedTargetBounds,
 }: {
   label: string;
   cityName: string;
@@ -237,6 +237,7 @@ function MiniMap({
   camera: MapCamera;
   onCameraChange: (next: MapCamera) => void;
   showStreetContext: boolean;
+  selectedTargetBounds?: [number, number, number, number] | null;
 }) {
   const dragRef = useRef<{ clientX: number; clientY: number; camera: MapCamera; moved: boolean } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -314,7 +315,18 @@ function MiniMap({
         selected ? 3 : 0.75,
       );
     }
-  }, [boundary, bounds, canvasSize.height, canvasSize.width, contextOverlays, kind, maxValue, overlays, safeCamera.x, safeCamera.y, selectedId, span, values]);
+    if (selectedTargetBounds) {
+      const [minLng, minLat, maxLng, maxLat] = selectedTargetBounds;
+      const topLeft = toCanvas({ x: minLng, y: maxLat });
+      const bottomRight = toCanvas({ x: maxLng, y: minLat });
+      context.save();
+      context.setLineDash([6, 4]);
+      context.strokeStyle = "#0f766e";
+      context.lineWidth = 2.5;
+      context.strokeRect(topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);
+      context.restore();
+    }
+  }, [boundary, bounds, canvasSize.height, canvasSize.width, contextOverlays, kind, maxValue, overlays, safeCamera.x, safeCamera.y, selectedId, selectedTargetBounds, span, values]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -371,7 +383,7 @@ function MiniMap({
   );
 }
 
-export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMode, onBudgetChange, onRetryComparison, loadingComparison = false, comparisonError = null, isPreview = false }: {
+export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMode, onBudgetChange, onRetryComparison, loadingComparison = false, comparisonError = null, isPreview = false, selectedTargetBounds = null }: {
   cityMap: CityComparisonMapData;
   scenario: ScenarioRecord | null;
   budgetUsd: number;
@@ -381,6 +393,7 @@ export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMo
   loadingComparison?: boolean;
   comparisonError?: string | null;
   isPreview?: boolean;
+  selectedTargetBounds?: [number, number, number, number] | null;
 }) {
   const [view, setView] = useState<ComparisonView>("side-by-side");
   const [mobileView, setMobileView] = useState<MobileView>("baseline");
@@ -415,7 +428,7 @@ export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMo
   }
 
   const drawableBounds = comparisonBounds ?? cityMap.bounds;
-  const mapProps = { cityName: cityMap.cityName, boundary: cityMap.boundary, overlays, contextOverlays: showCoolingContext ? cityMap.accessZones : [], selectedId, onSelect: setSelectedId, bounds: drawableBounds, camera, onCameraChange: setCamera, showStreetContext };
+  const mapProps = { cityName: cityMap.cityName, boundary: cityMap.boundary, overlays, contextOverlays: showCoolingContext ? cityMap.accessZones : [], selectedId, onSelect: setSelectedId, bounds: drawableBounds, camera, onCameraChange: setCamera, showStreetContext, selectedTargetBounds };
   const baselineMap = <MiniMap label="Before · baseline evidence and priority" values={baselineById} maxValue={maxPriority} kind="priority" {...mapProps} />;
   const scenarioMap = <MiniMap label={`After · ${comparisonScenarioTitle("planning", "priority")}`} values={scenarioById} maxValue={maxPriority} kind="priority" {...mapProps} />;
   const differenceMap = <MiniMap label="Difference · modeled priority reduction" values={deltaById} maxValue={maxReduction} kind="difference" {...mapProps} />;

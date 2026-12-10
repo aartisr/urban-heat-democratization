@@ -106,3 +106,22 @@ def test_selected_target_is_first_class_and_geometry_is_bounded():
 
     assert enriched[0]["targetId"] == target.target_id
     assert enriched[0]["targetBounds"] == (list(target.geometry_bounds) if target.geometry_bounds else None)
+
+
+def test_target_selection_covers_components_before_repeating_targets():
+    actions = [
+        {"interventionId": "a", "priorityRank": 1, "rankingScore": 100.0, "costStatus": "ranking_only", "allocatedBudgetUsd": 100, "allocationBasis": "ranked"},
+        {"interventionId": "b", "priorityRank": 2, "rankingScore": 90.0, "costStatus": "ranking_only", "allocatedBudgetUsd": 100, "allocationBasis": "ranked"},
+    ]
+    enriched = attach_spatial_evidence(actions, {
+        "available": True,
+        "cityId": "boston",
+        "ruleVersion": "spectral-action-v1",
+        "targets": [
+            {"targetId": "target-a", "componentId": "component-a", "actionReadinessScore": 100},
+            {"targetId": "target-b", "componentId": "component-b", "actionReadinessScore": 90},
+        ],
+        "limitations": [],
+    })
+
+    assert {item["componentId"] for item in enriched} == {"component-a", "component-b"}
