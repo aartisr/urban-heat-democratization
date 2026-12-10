@@ -186,6 +186,33 @@
       "bundled": false
     },
     {
+      "id": "tokyo",
+      "name": "Tokyo",
+      "region": "Kanto, Japan",
+      "population": "Unknown",
+      "baselineTempC": null,
+      "canopyCoverage": "Unknown",
+      "planningCostMultiplier": 1.0,
+      "defaultCrs": "EPSG:4326",
+      "boundaryCandidates": [],
+      "expectedBounds": null,
+      "aliases": ["tokyo-japan", "tokyo-to"],
+      "description": "Tokyo identity registered for evidence-gated onboarding. Tokyo Metropolis, the 23 special wards, mainland Tokyo, the islands, and Greater Tokyo are distinct study scopes; no local evidence is released until the selected jurisdiction and boundary contracts pass.",
+      "onboarding": {
+        "jurisdictionRequired": true,
+        "scopeNotice": "Choose the legal study geography before uploading a boundary. Tokyo Metropolis, mainland Tokyo, the 23 special wards, individual wards, island municipalities, and Greater Tokyo are not interchangeable scopes.",
+        "jurisdictionOptions": [
+          {"id": "tokyo-metropolis", "type": "tokyo_metropolis", "label": "Tokyo Metropolis", "description": "The prefecture-level Tokyo administrative area; the boundary must explicitly state whether remote island municipalities are included."},
+          {"id": "tokyo-metropolis-mainland", "type": "tokyo_metropolis_mainland", "label": "Tokyo Metropolis mainland", "description": "A mainland study scope covering the declared 23 wards and Tama municipalities; excluded island geography must remain documented."},
+          {"id": "tokyo-23-wards", "type": "special_wards", "label": "Tokyo 23 special wards", "description": "A ward-core study scope; it must not be presented as all of Tokyo Metropolis or Greater Tokyo."},
+          {"id": "named-tokyo-municipality", "type": "municipality_or_ward", "label": "Named Tokyo municipality or ward", "description": "A bounded local study; record the municipality or ward name, legal parent, and boundary vintage in provenance."},
+          {"id": "greater-tokyo", "type": "metropolitan_region", "label": "Greater Tokyo", "description": "A multi-prefecture metropolitan region; select only if a separate regional boundary and scope contract are supplied."}
+        ]
+      },
+      "requiresUploadedBoundary": true,
+      "bundled": false
+    },
+    {
       "id": "custom",
       "name": "Custom City",
       "region": "Custom",
