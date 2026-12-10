@@ -30,6 +30,7 @@ outline.
 | Boundary source reconnaissance | Complete | TMG open-data catalog, GSI, and MLIT N03 administrative data were evaluated |
 | Boundary source capture | Complete for candidate | MLIT N03 2023 Tokyo archive captured with checksum-bound receipt |
 | Candidate provenance receipt | Complete | Derived mainland candidate captured through the shared immutable source-receipt path; receipt remains linked to the MLIT source URL |
+| Independent reference capture | Complete, quarantined | ArcGIS Tokyo administrative reference captured with checksum; its broader apparent scope is explicitly not treated as a mainland match |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Review required | `metadata/boundary_promotion.json` passes the shared contract with all three required reviews pending; candidate is valid and within 1% of independent TMG area check |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
@@ -72,6 +73,11 @@ honest and intended state for this pass.
 - Derived candidate receipt: `mlit-n03-20230101-tokyo-mainland-boundary.json`
   is checksum-bound to the candidate GeoJSON and retains the MLIT archive URL,
   publisher, reuse terms, and quarantine status.
+- Independent reference receipt:
+  `arcgis-tokyo-administrative-reference-20240506.json` is checksum-bound to a
+  captured ArcGIS Tokyo administrative layer. The layer is retained as
+  reference-only because its single Tokyo feature appears broader than the
+  selected mainland scope; no automatic geometry match is claimed.
 - Boundary promotion gate: `validate_city_boundary_promotion.py --city-id
   tokyo` passed with `contractValid=true`, `status=review_required`, and three
   pending reviews. No review decision was invented from automated checks.
@@ -95,10 +101,11 @@ dataset is captured; this is a scope decision, not boundary approval.
 ## Next sequential slice
 
 Record the three accountable reviews (`jurisdiction_scope`, `reuse_terms`,
-`geometry_qa`) against the candidate and its immutable source receipt. Use the
-shared one-way review command; do not mark a review approved without an
-accountable reviewer and evidence. The candidate is still not a legally
-promoted study boundary.
+`geometry_qa`) against the candidate, the MLIT receipt, and the quarantined
+independent reference. The reference scope mismatch must be resolved in the
+jurisdiction and geometry reviews. Use the shared one-way review command; do
+not mark a review approved without an accountable reviewer and evidence. The
+candidate is still not a legally promoted study boundary.
 
 The next implementation slice after those reviews is to generate the
 boundary-registration artifact and then run the all-city catalog validator.

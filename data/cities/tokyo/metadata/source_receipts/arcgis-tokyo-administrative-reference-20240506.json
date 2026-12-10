@@ -1,0 +1,18 @@
+{
+  "acquisitionMethod": "Captured GeoJSON query with where=1=1, returnGeometry=true, outSR=4326, and f=geojson; reference is not promoted.",
+  "artifact": "data/cities/tokyo/sources/arcgis-tokyo-administrative-reference-20240506.geojson",
+  "bytes": 15291549,
+  "cityId": "tokyo",
+  "immutable": true,
+  "mediaType": "application/octet-stream",
+  "promotionStatus": "quarantined",
+  "publisher": "ArcGIS administrative Tokyo layer; publisher attribution requires verification",
+  "retrievedAt": "2026-12-10",
+  "reuseEvidenceUrl": "https://services.arcgis.com/wlVTGRSYTzAbjjiC/arcgis/rest/services/map_%E9%A7%85%E5%91%A8%E8%BE%BA%E4%BA%BA%E5%8F%A3/FeatureServer/7",
+  "reuseTerms": "Reuse and attribution terms require verification from the service publisher; reference remains quarantined.",
+  "schemaVersion": 1,
+  "sha256": "07ea03f0e92f4679310418bcc24edb161201074e2818b448c4ce09fe15002b6d",
+  "sourceId": "arcgis-tokyo-administrative-reference-20240506",
+  "sourceRole": "jurisdiction_reference",
+  "sourceUrl": "https://services.arcgis.com/wlVTGRSYTzAbjjiC/arcgis/rest/services/map_%E9%A7%85%E5%91%A8%E8%BE%BA%E4%BA%BA%E5%8F%A3/FeatureServer/7"
+}

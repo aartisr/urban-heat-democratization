@@ -24,6 +24,24 @@
       "independentExpectedAreaKm2": 1787.32,
       "independentAreaCrosscheckResult": "matched_within_1_percent",
       "notes": "The archive contains 6,177 Tokyo administrative-area features. The mainland candidate selects 151 features for the 23 wards, Tama municipalities, and mainland towns/villages; remote-island and other excluded features remain in the immutable source archive."
+    },
+    {
+      "id": "arcgis-tokyo-administrative-reference-20240506",
+      "role": "jurisdiction_reference",
+      "publisher": "ArcGIS administrative Tokyo layer; publisher attribution requires verification",
+      "sourceUrl": "https://services.arcgis.com/wlVTGRSYTzAbjjiC/arcgis/rest/services/map_%E9%A7%85%E5%91%A8%E8%BE%BA%E4%BA%BA%E5%8F%A3/FeatureServer/7",
+      "retrievedAt": "2026-12-10",
+      "decisionStatus": "reference_only_scope_mismatch_pending_review",
+      "machineReadable": true,
+      "registrationEligible": false,
+      "jurisdictionScope": "Single ArcGIS feature labelled Tokyo; appears to represent a broader Tokyo administrative scope than the selected mainland study area and is not used as the promoted boundary.",
+      "licenseOrReuseTerms": "Reuse and attribution terms require verification from the service publisher; reference remains quarantined.",
+      "sourceReceipt": "data/cities/tokyo/metadata/source_receipts/arcgis-tokyo-administrative-reference-20240506.json",
+      "capturedArtifact": "data/cities/tokyo/sources/arcgis-tokyo-administrative-reference-20240506.geojson",
+      "sourceSha256": "07ea03f0e92f4679310418bcc24edb161201074e2818b448c4ce09fe15002b6d",
+      "sourceCrs": "EPSG:4326",
+      "datasetVersion": "ArcGIS layer last edited 2024-05-06",
+      "notes": "Captured as an independent reference candidate. It must not be treated as a mainland match until its legal scope, island inclusion, publisher, and reuse terms are verified."
     }
   ]
 }
