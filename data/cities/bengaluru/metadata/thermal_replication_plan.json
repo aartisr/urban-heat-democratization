@@ -7,7 +7,7 @@
   "reviewer": "project-owner",
   "reviewedAt": "2026-12-08",
   "primaryPromotion": "data/cities/bengaluru/metadata/thermal_promotion.json",
-  "primaryPromotionSha256": "c418c1dbb64d882a60276603113c315c9f25e6693806df9c1f6b1b52a68013c6",
+  "primaryPromotionSha256": "f376f4c571fcb8f905874bb5eb024294fda9a24e4b144bf3c0aca81d1bf15bad",
   "sceneQaReport": "data/cities/bengaluru/thermal/qa/landsat_boundary_qa.json",
   "sceneQaReportSha256": "6ef3031235ab05a24d0d979ba9eead379c75d54038a0a91332fe9c58292243c6",
   "selectedCandidate": {

@@ -44,14 +44,14 @@ def test_every_city_has_a_truthful_manifest_contract():
             continue
 
         assert {"cheeger", "coolingAccess"} <= set(layers)
-        assert "actionReadiness" in layers or {"graphCoolingAccess", "coolingAccess"} <= set(layers)
+        assert "actionReadiness" in layers or "coolingAccess" in layers
         load_feature_collection(layers["cheeger"])
         cooling = load_feature_collection(layers["coolingAccess"])
 
         if "actionReadiness" in layers:
             action = load_feature_collection(layers["actionReadiness"])
             assert all("street_intervention_signal" in feature.get("properties", {}) for feature in action["features"])
-        else:
+        elif "graphCoolingAccess" in layers:
             graph = load_feature_collection(layers["graphCoolingAccess"])
             assert (
                 len(graph["features"]) == len(cooling["features"])

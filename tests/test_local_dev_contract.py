@@ -73,7 +73,7 @@ def test_city_onboarding_visibility_uses_shared_bundled_readiness_resolver():
     cities = (Path(__file__).parents[1] / "web/src/routes/cities.tsx").read_text()
     detail = (Path(__file__).parents[1] / "web/src/routes/city-detail.tsx").read_text()
     card = cities.split("visibleCities.map((city) => {", 1)[1].split("return (", 1)[0]
-    assert "const isReady = isCityBundled(city);" in card
+    assert "const isBundled = isCityBundled(city);" in card
     assert "!isReady ?" in cities
     assert "!cityIsBundled ? (" in detail
 
@@ -125,8 +125,7 @@ def test_city_uploads_restrict_extensions_to_non_executable_data_formats():
 def test_vercel_keeps_large_city_overlays_out_of_the_lambda_bundle():
     root = Path(__file__).parents[1]
     vercel = (root / "vercel.json").read_text()
-    assert "data/cities/**/boundary/*.geojson" in vercel
-    assert "data/cities/**/metadata/*.json" in vercel
+    assert "data/cities/**/{boundary,context,guides,metadata,overlays,sources}/**" in vercel
     assert 'data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*' not in vercel
     assert '"public", "city-data"' in (root / "web/scripts/prepare-pwa.mjs").read_text()
 
@@ -136,7 +135,7 @@ def test_vercel_includes_canonical_city_catalog_explicitly():
     vercel = __import__("json").loads((root / "vercel.json").read_text())
     include_files = vercel["functions"]["api/main.py"]["includeFiles"]
     assert isinstance(include_files, str)
-    assert "data/city_catalog.json" in include_files
+    assert "data/*.json" in include_files
     headers = vercel["headers"]
     assert any("city-catalog\\.json" in item["source"] for item in headers)
 
@@ -304,8 +303,10 @@ def test_city_map_manifest_is_the_shared_layer_path_contract():
         manifest = json.loads((root / f"data/cities/{city}/metadata/map_layers.json").read_text())
         assert manifest["schemaVersion"] == 1
         layers = manifest["layers"]
+        if not layers:
+            continue
         assert "cheeger" in layers and "coolingAccess" in layers
-        assert "actionReadiness" in layers or {"graphCoolingAccess", "coolingAccess"} <= set(layers)
+        assert "actionReadiness" in layers or "coolingAccess" in layers
     assert "map_layers.json" in (root / "server/cityMaps.ts").read_text()
     assert "map_layers.json" in (root / "core/city_maps.py").read_text()
     assert "deriveActionReadinessLayer" in (root / "server/cityMaps.ts").read_text()

@@ -4,8 +4,10 @@
   "status": "review_packet_ready",
   "truthStatus": "review_aid_not_released_evidence",
   "reviewDossier": "data/cities/bengaluru/metadata/independent_sensor_review.json",
-  "reviewDossierSha256": "59cb1685b7f01895919a3eeafb55a28eadd50506e7ed86b62fe4a26b9a894716",
+  "reviewDossierSha256": "04eea341e8f82f384de0a0dcd3544493b4da39d4a49f9e80e2d2c81b0096e13d",
   "dossierStatus": "approved",
+  "comparisonStatus": "independent_sensor_review_required",
+  "comparisonReviewEligible": true,
   "comparisonReport": "data/cities/bengaluru/metadata/independent_sensor_comparison.json",
   "boundary": "data/cities/bengaluru/boundary/municipal_boundary.geojson",
   "weatherContextReceipt": "data/cities/bengaluru/thermal/provider_responses/nasa-power-20260324-20260407_receipt.json",
@@ -112,5 +114,5 @@
   "outputsPromoted": false,
   "nextStep": "Assign accountable reviewers and record each final decision against the checksum-current dossier.",
   "markdown": "data/cities/bengaluru/metadata/independent_sensor_review_packet.md",
-  "markdownSha256": "e19ad9c3d8907872323312decbae6001fa2ab73460fd26e21cc2f2d11878103a"
+  "markdownSha256": "ecbd309f944735a2ee79c52a6d64b9f6fff882b35002eb5d2273d61d82715b48"
 }

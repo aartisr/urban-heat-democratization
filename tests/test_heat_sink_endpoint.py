@@ -25,9 +25,8 @@ def test_vercel_includes_only_registered_runtime_city_assets():
     config = json.loads((Path(__file__).parents[1] / "vercel.json").read_text())
     include_files = config["functions"]["api/main.py"]["includeFiles"]
     assert len(include_files) <= 256
-    assert "data/cities/**/boundary/*.geojson" in include_files
-    assert "data/cities/**/metadata/*.json" in include_files
-    assert "data/cities/**/thermal/**/*.npy" in include_files
+    assert "data/cities/**/{boundary,context,guides,metadata,overlays,sources}/**" in include_files
+    assert "data/cities/**/thermal/**/*.{json,npy}" in include_files
     assert "data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*" not in include_files
     assert "/raw/" not in include_files
     assert "valid_mask" not in include_files
@@ -174,8 +173,8 @@ def test_vercel_caches_static_city_overlay_assets():
 def test_vercel_includes_registered_city_thermal_arrays():
     config = json.loads((Path(__file__).parents[1] / "vercel.json").read_text())
     include_files = config["functions"]["api/main.py"]["includeFiles"]
-    assert "data/cities/**/thermal/**/*.npy" in include_files
-    assert "data/cities/**/metadata/*.json" in include_files
+    assert "data/cities/**/thermal/**/*.{json,npy}" in include_files
+    assert "data/cities/**/{boundary,context,guides,metadata,overlays,sources}/**" in include_files
 
 
 def test_boston_exposes_the_same_static_overlay_contract():

@@ -52,7 +52,7 @@ from core.city_experience import (
 from core.city_artifact_contract import load_manifest
 from core.city_maps import city_map_payload
 from core.city_package_contract import validate_bundled_package
-from core.city_onboarding_contract import validate_city_onboarding, validate_city_onboarding_runtime
+from core.city_onboarding_contract import validate_city_onboarding_runtime
 from core.city_strategies import (
     _is_unit_cost_status,
     allocation_summary,

@@ -17,7 +17,7 @@ def test_bengaluru_review_packet_is_current_non_decisional_and_complete():
     packet = build_review_packet(ROOT, "bengaluru")
     assert packet["outputsPromoted"] is False
     assert packet["truthStatus"] == "review_aid_not_released_evidence"
-    assert [gate["decision"] for gate in packet["reviewGates"]] == ["pending"] * 3
+    assert [gate["decision"] for gate in packet["reviewGates"]] == ["approved"] * 3
     assert all(gate["guidance"] for gate in packet["reviewGates"])
 
 

@@ -4,8 +4,10 @@
   "status": "review_packet_ready",
   "truthStatus": "review_aid_not_released_evidence",
   "reviewDossier": "data/cities/london/metadata/independent_sensor_review.json",
-  "reviewDossierSha256": "8b3fad90d41e32fdc7ded8f66a5bee8eaca838ff973d2fa59c28199bd835d2f0",
+  "reviewDossierSha256": "141780ad1b0e7f64eb60ad58494de843ff4e2a0290e46ce8380aa5bef1044ca2",
   "dossierStatus": "approved",
+  "comparisonStatus": "independent_sensor_review_required",
+  "comparisonReviewEligible": true,
   "comparisonReport": "data/cities/london/metadata/independent_sensor_comparison.json",
   "boundary": "data/cities/london/boundary/municipal_boundary.geojson",
   "weatherContextReceipt": "data/cities/london/thermal/provider_responses/nasa-power-20250615-20250811_receipt.json",
@@ -80,5 +82,5 @@
   "outputsPromoted": false,
   "nextStep": "Assign accountable reviewers and record each final decision against the checksum-current dossier.",
   "markdown": "data/cities/london/metadata/independent_sensor_review_packet.md",
-  "markdownSha256": "3287beb112691bd0fcfcedb0a8aaeb84370f9b6b965fd0fe363a16e3bf6f1179"
+  "markdownSha256": "c302cbfba69e2071656c43487151aeede88a6b06cf473313602386dd6f5216cf"
 }

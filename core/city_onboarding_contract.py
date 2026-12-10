@@ -248,6 +248,10 @@ def validate_city_onboarding(repo_root: Path, city_id: str | None, runtime_city:
     local evidence yet. ``blocked`` means a registered package violates the
     evidence contract and must not be treated as scientifically ready.
     """
+    # Normalize once at the boundary so callers may safely pass either an
+    # absolute checkout path or a relative working-directory path.  All
+    # downstream contracts use root-relative artifact paths.
+    repo_root = repo_root.resolve()
     key = normalize_city_key(city_id)
     profile = get_city_profile(key)
     experience = resolve_city_experience(key)

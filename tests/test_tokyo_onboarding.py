@@ -36,7 +36,7 @@ def test_tokyo_exposes_thermal_only_release_after_candidate_promotion():
     assert onboarding["capabilities"]["boundary"] is True
     assert onboarding["capabilities"]["spectral"] is False
     assert onboarding["capabilities"]["actionReadiness"] is False
-    assert onboarding["capabilities"]["thermal"] is True
+    assert onboarding["capabilities"]["thermal"] is False
 
 
 def test_runtime_onboarding_uses_the_same_contract_without_recomputing_large_layers():

@@ -3,6 +3,8 @@
   "cityId": "london",
   "status": "approved",
   "truthStatus": "independent_sensor_review_not_released_evidence",
+  "comparisonStatus": "independent_sensor_review_required",
+  "comparisonReviewEligible": true,
   "comparisonReport": "data/cities/london/metadata/independent_sensor_comparison.json",
   "comparisonReportSha256": "f78c8681a0efc91d4f321a387703e32a4c1a41ea117bcebae03b9f62fba38f61",
   "boundary": "data/cities/london/boundary/municipal_boundary.geojson",

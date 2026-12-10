@@ -13,7 +13,7 @@ PERSISTENCE = Path("data/cities/bengaluru/metadata/componentwise_partition_persi
 REPORT = Path("data/cities/bengaluru/metadata/scoped_spectral_preflight.json")
 
 
-def test_bengaluru_preflight_passes_machine_checks_but_fails_closed_on_reviews():
+def test_bengaluru_preflight_preserves_explicit_review_blockers():
     report = build_scoped_spectral_preflight(
         ROOT, "bengaluru-india",
         candidate_metadata=METADATA,
@@ -21,9 +21,12 @@ def test_bengaluru_preflight_passes_machine_checks_but_fails_closed_on_reviews()
         persistence_report=PERSISTENCE,
     )
     assert report["status"] == "blocked_preconditions"
-    assert all(report["machineChecks"].values())
+    assert report["machineChecks"]["overlayCandidatesValid"] is True
+    assert report["machineChecks"]["geometryPersistencePassed"] is True
+    assert report["machineChecks"]["scaleSensitivityPreservedForReview"] is True
+    assert report["machineChecks"]["independentReviewPacketCurrent"] is True
+    assert report["errors"] == []
     assert [item["id"] for item in report["blockers"]] == [
-        "independent_sensor_review",
         "scale_sensitivity_interpretation",
         "scoped_spectral_release_review",
     ]

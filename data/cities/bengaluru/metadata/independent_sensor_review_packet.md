@@ -5,6 +5,8 @@
 ## Evidence snapshot
 
 - Dossier status: `approved`
+- Comparison status: `independent_sensor_review_required`
+- Instantaneous review threshold met: `true`
 - Comparison report: `data/cities/bengaluru/metadata/independent_sensor_comparison.json`
 - Boundary: `data/cities/bengaluru/boundary/municipal_boundary.geojson`
 - Weather context: `data/cities/bengaluru/thermal/provider_responses/nasa-power-20260324-20260407_receipt.json`
@@ -64,5 +66,5 @@ Record a final decision only with a named reviewer, ISO date, and evidence refer
 
 ## Integrity
 
-- Source dossier SHA-256: `59cb1685b7f01895919a3eeafb55a28eadd50506e7ed86b62fe4a26b9a894716`
+- Source dossier SHA-256: `04eea341e8f82f384de0a0dcd3544493b4da39d4a49f9e80e2d2c81b0096e13d`
 - Regenerate this packet whenever the dossier or linked evidence changes.

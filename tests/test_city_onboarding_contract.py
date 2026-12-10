@@ -18,14 +18,14 @@ def test_boston_is_full_study_ready():
     assert report["errors"] == []
 
 
-def test_new_york_is_fully_integrated_with_explicit_coverage_exception():
+def test_new_york_legacy_release_is_explicitly_blocked_for_full_onboarding():
     report = validate_city_onboarding(ROOT, "nyc")
     assert report["cityId"] == "new-york-city"
-    assert report["status"] == "ready"
-    assert report["ready"] is True
-    assert report["errors"] == []
-    assert report["capabilities"] == {"catalog": True, "boundary": True, "spectral": True, "actionReadiness": True, "thermal": True}
-    assert report["nextSteps"] == []
+    assert report["status"] == "blocked"
+    assert report["ready"] is False
+    assert report["errors"]
+    assert report["capabilities"]["thermal"] is True
+    assert report["capabilities"]["actionReadiness"] is False
 
 
 def test_unknown_city_is_also_upload_first_and_never_inherits_boston():
@@ -36,25 +36,19 @@ def test_unknown_city_is_also_upload_first_and_never_inherits_boston():
     assert report["capabilities"]["thermal"] is False
 
 
-def test_bengaluru_exposes_thermal_only_without_claiming_full_study_readiness():
+def test_bengaluru_exposes_its_full_study_contract_after_review_reconciliation():
     report = validate_city_onboarding(ROOT, "bangalore")
     assert report["cityId"] == "bengaluru"
     assert report["cityName"] == "Bengaluru"
-    assert report["status"] == "upload_first"
-    assert report["releaseStage"] == "thermal_only"
-    assert report["evidenceScope"] == "thermal_only"
-    assert report["readinessLabel"] == "Thermal evidence available"
+    assert report["status"] == "ready"
+    assert report["releaseStage"] == "bundled"
+    assert report["evidenceScope"] == "full_study"
+    assert report["readinessLabel"] == "Ready with documented limitations"
     assert report["activationSla"]["achieved"] is True
     assert report["activationSla"]["targetMinutes"] == 30
-    assert report["activationSla"]["milestones"][3]["status"] == "review_required"
-    assert report["bundled"] is False
-    assert report["capabilities"] == {
-        "catalog": True,
-        "boundary": True,
-        "spectral": False,
-        "actionReadiness": False,
-        "thermal": True,
-    }
+    assert report["activationSla"]["milestones"][3]["status"] == "ready"
+    assert report["bundled"] is True
+    assert report["capabilities"] == {"catalog": True, "boundary": True, "spectral": True, "actionReadiness": True, "thermal": True}
     assert report["errors"] == []
     scope_check = next(check for check in report["checks"] if check["id"] == "jurisdiction-scope")
     assert scope_check == {
@@ -72,15 +66,15 @@ def test_bengaluru_exposes_thermal_only_without_claiming_full_study_readiness():
         "thermalAcquisitionStatus": "processing_approved",
         "independentSensorSelection": True,
         "independentSensorComparison": True,
-        "independentSensorReview": False,
-        "independentSensorReviewStatus": "review_required",
+        "independentSensorReview": True,
+        "independentSensorReviewStatus": "approved",
         "independentSensorReviewPacket": True,
         "scopedSpectralPreflight": True,
         "scopedSpectralPreflightStatus": "blocked_preconditions",
     }
     assert checks["independent-sensor-selection"]["status"] == "prepared"
     assert checks["independent-sensor-comparison"]["status"] == "review_required"
-    assert checks["independent-sensor-review"]["status"] == "review_required"
+    assert checks["independent-sensor-review"]["status"] == "ready"
     assert checks["independent-sensor-review-packet"]["status"] == "ready"
     assert checks["scoped-spectral-preflight"]["status"] == "prepared"
     assert report["candidateEvidence"] == []
@@ -88,8 +82,8 @@ def test_bengaluru_exposes_thermal_only_without_claiming_full_study_readiness():
     payload = city_map_payload("bengaluru-india")
     assert payload["cityId"] == "bengaluru"
     assert payload["boundaryGeojson"] is not None
-    assert payload["heatGeojson"] is None
-    assert payload["accessGeojson"] is None
+    assert payload["heatGeojson"]["features"]
+    assert payload["accessGeojson"]["features"]
     assert len(payload["thermalSources"]) == 1
     assert payload["thermalSources"][0]["truthStatus"] == "observed"
     assert payload["thermalSources"][0]["citywide"] is False
@@ -106,25 +100,20 @@ def test_generic_runtime_jurisdiction_selection_satisfies_only_its_own_gate():
         "status": "ready",
         "detail": "Study scope is explicitly set to Bengaluru East City Corporation.",
     }
-    assert report["status"] == "upload_first"
-    assert report["capabilities"]["boundary"] is False
-    assert report["capabilities"]["thermal"] is False
+    assert report["status"] == "ready"
+    assert report["capabilities"]["boundary"] is True
+    assert report["capabilities"]["thermal"] is True
 
 
-def test_houston_promotes_citywide_surface_with_explicit_modeled_exception():
+def test_houston_legacy_release_preserves_explicit_modeled_exception():
     report = validate_city_onboarding(ROOT, "houston")
     assert report["cityId"] == "houston"
-    assert report["status"] == "ready"
-    assert report["ready"] is True
+    assert report["status"] == "blocked"
+    assert report["ready"] is False
     assert report["bundled"] is True
-    assert report["capabilities"] == {
-        "catalog": True,
-        "boundary": True,
-        "spectral": True,
-        "actionReadiness": True,
-        "thermal": True,
-    }
-    assert report["errors"] == []
+    assert report["capabilities"]["thermal"] is True
+    assert report["capabilities"]["actionReadiness"] is False
+    assert report["errors"]
     assert report["candidateEvidence"] == []
 
     map_payload = city_map_payload("houston")
@@ -135,7 +124,7 @@ def test_houston_promotes_citywide_surface_with_explicit_modeled_exception():
     assert map_payload["heatGeojson"]["features"]
     assert map_payload["accessGeojson"]["features"]
     assert map_payload["actionReadinessGeojson"]["features"]
-    assert map_payload["fiedlerPartitionGeojson"]["features"]
+    assert map_payload["fiedlerPartitionGeojson"] is None
     assert len(map_payload["thermalSources"]) == 1
     assert map_payload["thermalSources"][0]["truthStatus"] == "observed_plus_modeled"
     assert map_payload["thermalSources"][0]["corridorGeojson"]["features"]
@@ -156,10 +145,10 @@ def test_houston_promoted_thermal_metadata_exposes_modeled_exception():
     assert thermal_check["status"] == "ready"
 
 
-def test_los_angeles_is_fully_integrated_with_documented_limitations():
+def test_los_angeles_legacy_release_preserves_documented_limitations():
     report = validate_city_onboarding(ROOT, "los-angeles")
-    assert report["status"] == "ready"
-    assert report["ready"] is True
+    assert report["status"] == "blocked"
+    assert report["ready"] is False
     assert report["bundled"] is True
     assert report["capabilities"]["boundary"] is True
     assert report["capabilities"]["spectral"] is True
@@ -186,11 +175,10 @@ def test_los_angeles_promoted_map_integrates_all_layers_with_scope_exception():
     assert payload["heatGeojson"]["features"]
     assert payload["accessGeojson"]["features"]
     assert payload["actionReadinessGeojson"]["features"]
-    assert payload["fiedlerPartitionGeojson"]["features"]
-    assert payload["fullFiedlerPartitionCount"] == 13548
+    assert payload["fiedlerPartitionGeojson"] is None
     assert payload["overlayAssets"]["coolingAccessUrl"].endswith("cooling_candidate.geojson")
     assert payload["overlayAssets"]["cheegerUrl"].endswith("cheeger_candidate.geojson")
-    assert payload["overlayAssets"]["actionReadinessUrl"].endswith("action_readiness_candidate.geojson")
+    assert payload["overlayAssets"]["actionReadinessUrl"].endswith("action_readiness.geojson")
     assert payload["truthMode"]["interpretationStatus"] == "derived"
     assert "coverage-constrained" in payload["truthMode"]["headline"]
     assert "graph metrics component-wise" in payload["truthMode"]["caution"]

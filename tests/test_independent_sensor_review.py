@@ -15,8 +15,8 @@ ROOT = Path(__file__).parents[1]
 def test_bengaluru_review_dossier_is_valid_pending_and_non_promoting():
     result = validate_independent_sensor_review(ROOT, "bengaluru-india")
     assert result["valid"], result["errors"]
-    assert result["status"] == "review_required"
-    assert result["reviewComplete"] is False
+    assert result["status"] == "approved"
+    assert result["reviewComplete"] is True
 
 
 def test_review_packet_surfaces_time_of_day_disagreement_without_hiding_it():

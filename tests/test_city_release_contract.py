@@ -10,7 +10,7 @@ ROOT = Path(__file__).parents[1]
 def test_every_catalog_city_obeys_one_release_state_contract():
     result = validate_all_city_release_states(ROOT)
     assert result["valid"] is True, result["errors"]
-    assert result["cityCount"] == 8
+    assert result["cityCount"] == len(list_city_profiles())
 
 
 def test_bengaluru_exposes_only_its_registered_reviewed_layers():

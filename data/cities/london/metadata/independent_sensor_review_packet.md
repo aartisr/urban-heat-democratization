@@ -5,6 +5,8 @@
 ## Evidence snapshot
 
 - Dossier status: `approved`
+- Comparison status: `independent_sensor_review_required`
+- Instantaneous review threshold met: `true`
 - Comparison report: `data/cities/london/metadata/independent_sensor_comparison.json`
 - Boundary: `data/cities/london/boundary/municipal_boundary.geojson`
 - Weather context: `data/cities/london/thermal/provider_responses/nasa-power-20250615-20250811_receipt.json`
@@ -53,5 +55,5 @@ Record a final decision only with a named reviewer, ISO date, and evidence refer
 
 ## Integrity
 
-- Source dossier SHA-256: `8b3fad90d41e32fdc7ded8f66a5bee8eaca838ff973d2fa59c28199bd835d2f0`
+- Source dossier SHA-256: `141780ad1b0e7f64eb60ad58494de843ff4e2a0290e46ce8380aa5bef1044ca2`
 - Regenerate this packet whenever the dossier or linked evidence changes.
