@@ -2313,6 +2313,25 @@ export function ScenariosPage() {
                   <p className="muted">Planning mode: {planningModeLabel(scenario.planningMode)}</p>
                   <p>{scenario.summary}</p>
                   <p className="muted">Evidence readiness: {scenario.evidenceSummary.readinessLabel}</p>
+                  {scenario.scenarioEvidence ? (
+                    <div className="city-pipeline-callout city-pipeline-candidate-review" role="note">
+                      <strong>
+                        {scenario.scenarioEvidence.mode === "spectral_action_readiness"
+                          ? "Spectral evidence connected"
+                          : scenario.scenarioEvidence.mode === "evidence_unavailable"
+                            ? "Spatial evidence unavailable"
+                            : "Generic comparative benchmark"}
+                      </strong>
+                      <p>
+                        {scenario.scenarioEvidence.mode === "spectral_action_readiness"
+                          ? `Actions are linked to ${scenario.scenarioEvidence.eligibleTargetCount ?? 0} bounded Action Readiness target(s) across ${scenario.scenarioEvidence.componentCount ?? 0} component(s). Rule: ${scenario.scenarioEvidence.ruleVersion ?? "versioned evidence rule"}.`
+                          : "This scenario does not claim to use city-specific spectral evidence."}
+                      </p>
+                      {scenario.scenarioEvidence.limitations?.length ? (
+                        <ul>{scenario.scenarioEvidence.limitations.slice(0, 3).map((item) => <li key={item}>{item}</li>)}</ul>
+                      ) : null}
+                    </div>
+                  ) : null}
                   <div className={`truth-badge ${scenario.evidenceSummary.verifiedUnitCostCount > 0 ? "observed" : scenario.evidenceSummary.benchmarkOnlyCount > 0 ? "estimated" : "derived"}`}>
                     {scenario.evidenceSummary.readinessLabel}
                   </div>
@@ -2458,6 +2477,11 @@ export function ScenariosPage() {
                       </p>
                       <p className="muted">{action.rankingMethod ?? "Comparative priority rank; not a causal effect estimate."}</p>
                       <p className="muted">Uncertainty: {action.uncertaintyLevel?.replaceAll("_", " ") ?? "high"}. Site suitability is not established.</p>
+                      {action.evidenceMode === "spectral_action_readiness" ? (
+                        <p className="muted">
+                          Spatial evidence: target {action.targetId ?? "unavailable"} · component {action.componentId ?? "unscoped"} · Action Readiness {action.targetScore?.toFixed(2) ?? "—"}/100.
+                        </p>
+                      ) : null}
                       <p className="muted">
                         {actionCostLabel(action)}
                       </p>

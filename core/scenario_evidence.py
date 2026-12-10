@@ -1,0 +1,265 @@
+"""Validated, city-scoped evidence context for scenario generation.
+
+This module is intentionally independent from the web layer and the scenario
+allocator.  It turns a city's released artifact manifest into a small,
+deterministic target index.  The allocator can therefore consume the same
+contract for every city without reading the full map payload or relying on
+city-name conditionals.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, asdict
+from functools import lru_cache
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+from .city_artifact_contract import load_manifest, validate_manifest_artifacts
+from .city_release_contract import validate_city_release_state
+from .cities import get_city_profile, normalize_city_key
+
+
+SCENARIO_EVIDENCE_SCHEMA_VERSION = 1
+SCENARIO_EVIDENCE_RULE_VERSION = "spectral-action-v1"
+MAX_SCENARIO_TARGETS = 256
+
+
+@dataclass(frozen=True)
+class ScenarioTarget:
+    target_id: str
+    city_id: str
+    component_id: str
+    action_readiness_score: float
+    action_readiness_class: str | None
+    cooling_access_score: float | None
+    cheeger_priority: float | None
+    fiedler_leverage: float | None
+    source_artifact_id: str
+    source_checksum: str
+    truth_status: str
+
+    def to_dict(self) -> dict[str, object]:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class ScenarioEvidenceContext:
+    schema_version: int
+    city_id: str
+    release_stage: str
+    evidence_scope: str
+    truth_status: str
+    mode: str
+    available: bool
+    status: str
+    rule_version: str
+    source_artifact_id: str | None
+    source_checksum: str | None
+    score_field: str
+    target_count: int
+    eligible_target_count: int
+    component_count: int
+    targets: tuple[ScenarioTarget, ...]
+    limitations: tuple[str, ...]
+    diagnostics: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, object]:
+        payload = asdict(self)
+        payload["targets"] = [target.to_dict() for target in self.targets]
+        return payload
+
+
+def _checksum(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _number(properties: dict[str, object], *keys: str) -> float | None:
+    for key in keys:
+        value = properties.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return float(value)
+    return None
+
+
+def _feature_id(feature: dict[str, object], properties: dict[str, object], index: int) -> str:
+    for key in ("cellId", "cell_id", "targetId", "id", "gridId"):
+        value = feature.get(key, properties.get(key))
+        if isinstance(value, (str, int)) and str(value).strip():
+            return str(value).strip()
+    return f"feature-{index}"
+
+
+def _load_payload(root: Path, relative_path: str) -> tuple[Path | None, dict[str, object] | None, str | None]:
+    candidate = (root / relative_path).resolve()
+    city_root = (root / "data" / "cities").resolve()
+    if not candidate.is_file() or not candidate.is_relative_to(city_root):
+        return None, None, "Evidence artifact is missing or outside the city data root."
+    try:
+        payload = json.loads(candidate.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return candidate, None, f"Evidence artifact is unreadable: {exc}"
+    if not isinstance(payload, dict) or payload.get("type") != "FeatureCollection" or not isinstance(payload.get("features"), list):
+        return candidate, None, "Evidence artifact must be a GeoJSON FeatureCollection."
+    return candidate, payload, None
+
+
+def _derived_action_features(cooling_payload: dict[str, object]) -> list[dict[str, object]]:
+    features = [feature for feature in cooling_payload.get("features", []) if isinstance(feature, dict)]
+    temperatures = [
+        _number(feature.get("properties", {}) if isinstance(feature.get("properties"), dict) else {}, "temperatureC", "temp_c", "lst")
+        for feature in features
+    ]
+    temperatures = [value for value in temperatures if value is not None]
+    if not temperatures:
+        return []
+    minimum, maximum = min(temperatures), max(temperatures)
+    span = maximum - minimum
+    derived: list[dict[str, object]] = []
+    for feature in features:
+        properties = feature.get("properties")
+        if not isinstance(properties, dict):
+            continue
+        temperature = _number(properties, "temperatureC", "temp_c", "lst")
+        access = _number(properties, "coolingAccessScore", "cooling_access_score", "cooling_access")
+        if temperature is None or access is None:
+            continue
+        heat_need = 50.0 if span == 0 else ((temperature - minimum) / span) * 100.0
+        signal = max(0.0, min(100.0, 0.6 * heat_need + 0.4 * (100.0 - access)))
+        derived.append({
+            **feature,
+            "properties": {
+                **properties,
+                "street_intervention_signal": round(signal, 2),
+                "actionReadinessScore": round(signal, 2),
+                "derivationMethod": "0.6 normalized temperature need + 0.4 cooling-access constraint",
+                "truthStatus": "observed_derived_candidate",
+            },
+        })
+    return derived
+
+
+def _empty_context(city_id: str, *, status: str, diagnostics: list[str], release_stage: str = "upload_first", evidence_scope: str = "upload_first", truth_status: str = "unknown") -> ScenarioEvidenceContext:
+    return ScenarioEvidenceContext(
+        schema_version=SCENARIO_EVIDENCE_SCHEMA_VERSION,
+        city_id=city_id,
+        release_stage=release_stage,
+        evidence_scope=evidence_scope,
+        truth_status=truth_status,
+        mode="evidence_unavailable",
+        available=False,
+        status=status,
+        rule_version=SCENARIO_EVIDENCE_RULE_VERSION,
+        source_artifact_id=None,
+        source_checksum=None,
+        score_field="street_intervention_signal",
+        target_count=0,
+        eligible_target_count=0,
+        component_count=0,
+        targets=(),
+        limitations=(
+            "Spatial action generation requires a promoted Action Readiness artifact.",
+            "No spectral-derived action claim is made when that evidence is unavailable.",
+        ),
+        diagnostics=tuple(diagnostics),
+    )
+
+
+@lru_cache(maxsize=32)
+def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceContext:
+    """Resolve a bounded, immutable evidence index for one canonical city.
+
+    The cache key includes the repository root and city ID.  Callers should
+    clear this cache after promoting or replacing an artifact package.
+    """
+    root = Path(repo_root).resolve()
+    key = normalize_city_key(city_id)
+    profile = get_city_profile(key)
+    if profile is None:
+        return _empty_context(key, status="city_not_found", diagnostics=["Canonical city profile does not exist."])
+
+    release = validate_city_release_state(root, key)
+    release_stage = "bundled" if profile.bundled and release.get("mode") == "full_study" else "validated_review" if release.get("mode") == "scoped_review" else str(release.get("mode", "upload_first"))
+    evidence_scope = "full_study" if release_stage == "bundled" else "coverage_constrained_review" if release_stage == "validated_review" else "upload_first"
+    report = validate_manifest_artifacts(root, key)
+    manifest, manifest_errors = load_manifest(root, key)
+    diagnostics = [str(item) for item in release.get("errors", [])] + [str(item) for item in manifest_errors] + [str(item) for item in report.get("errors", [])]
+    if manifest is None:
+        return _empty_context(key, status="manifest_unavailable", diagnostics=diagnostics, release_stage=release_stage, evidence_scope=evidence_scope)
+    if release_stage != "bundled":
+        return _empty_context(key, status="review_only" if release_stage == "validated_review" else "not_releasable", diagnostics=diagnostics or ["City is not released for spatial scenario recommendations."], release_stage=release_stage, evidence_scope=evidence_scope, truth_status="review_only" if release_stage == "validated_review" else "not_released")
+    if release.get("valid") is not True or report.get("valid") is not True:
+        return _empty_context(key, status="contract_error", diagnostics=diagnostics or ["City release contract is invalid."], release_stage=release_stage, evidence_scope=evidence_scope)
+
+    role = "actionReadiness" if manifest.layers.get("actionReadiness") else "coolingAccess"
+    relative_path = manifest.layers.get(role)
+    if not relative_path:
+        return _empty_context(key, status="action_readiness_missing", diagnostics=["No Action Readiness or derivable cooling-access layer is registered."], release_stage=release_stage, evidence_scope=evidence_scope)
+    path, payload, load_error = _load_payload(root, relative_path)
+    if load_error or path is None or payload is None:
+        return _empty_context(key, status="artifact_unavailable", diagnostics=[load_error or "Action Readiness artifact is unavailable."], release_stage=release_stage, evidence_scope=evidence_scope)
+    if role == "coolingAccess":
+        features = _derived_action_features(payload)
+        score_field = "street_intervention_signal"
+    else:
+        features = [feature for feature in payload.get("features", []) if isinstance(feature, dict)]
+        score_field = "street_intervention_signal"
+    checksum = _checksum(path)
+    targets: list[ScenarioTarget] = []
+    for index, feature in enumerate(features):
+        properties = feature.get("properties")
+        if not isinstance(properties, dict):
+            continue
+        score = _number(properties, score_field, "actionReadinessScore")
+        if score is None or not 0 <= score <= 100:
+            continue
+        component = str(properties.get("componentId") or properties.get("spectralComponentId") or "unscoped")
+        target_id = f"{key}:{checksum[:12]}:{_feature_id(feature, properties, index)}"
+        targets.append(ScenarioTarget(
+            target_id=target_id,
+            city_id=key,
+            component_id=component,
+            action_readiness_score=round(score, 4),
+            action_readiness_class=str(properties.get("actionReadinessClass") or properties.get("priority_class") or properties.get("access_class")) if properties.get("actionReadinessClass") or properties.get("priority_class") or properties.get("access_class") else None,
+            cooling_access_score=_number(properties, "coolingAccessScore", "cooling_access_score", "cooling_access"),
+            cheeger_priority=_number(properties, "cheegerPriority", "cheeger_priority", "priority"),
+            fiedler_leverage=_number(properties, "fiedlerLeverage", "fiedler_leverage"),
+            source_artifact_id=role,
+            source_checksum=checksum,
+            truth_status=str(properties.get("truthStatus") or "derived_planning_proxy"),
+        ))
+    targets.sort(key=lambda target: (-target.action_readiness_score, target.component_id, target.target_id))
+    bounded_targets = tuple(targets[:MAX_SCENARIO_TARGETS])
+    components = {target.component_id for target in targets}
+    if not bounded_targets:
+        return _empty_context(key, status="no_valid_targets", diagnostics=["Action Readiness artifact contains no finite scores in [0, 100]."], release_stage=release_stage, evidence_scope=evidence_scope)
+    return ScenarioEvidenceContext(
+        schema_version=SCENARIO_EVIDENCE_SCHEMA_VERSION,
+        city_id=key,
+        release_stage=release_stage,
+        evidence_scope=evidence_scope,
+        truth_status="promoted_evidence",
+        mode="spectral_action_readiness",
+        available=True,
+        status="ready",
+        rule_version=SCENARIO_EVIDENCE_RULE_VERSION,
+        source_artifact_id=role,
+        source_checksum=checksum,
+        score_field=score_field,
+        target_count=len(targets),
+        eligible_target_count=len(bounded_targets),
+        component_count=len(components),
+        targets=bounded_targets,
+        limitations=(
+            "Action Readiness is a derived comparative investigation priority, not a measured temperature or health outcome.",
+            "Spatial targets require local feasibility, engineering, procurement, and community review.",
+            f"The scenario uses the top {len(bounded_targets)} deterministic targets from {len(targets)} valid cells for bounded request-time performance.",
+        ),
+        diagnostics=tuple(diagnostics),
+    )
+

@@ -424,6 +424,54 @@ def _attach_ranking_metadata(
     return actions
 
 
+def attach_spatial_evidence(
+    actions: list[dict[str, object]],
+    evidence_context: dict[str, object] | None,
+) -> list[dict[str, object]]:
+    """Attach deterministic spectral target lineage to generated actions.
+
+    Allocation remains budget/evidence driven, while this boundary makes the
+    spatial evidence used by a released scenario explicit and replayable.  A
+    context without promoted targets is intentionally left generic; it is
+    never decorated with fabricated spectral provenance.
+    """
+    if not isinstance(evidence_context, dict) or evidence_context.get("available") is not True:
+        return actions
+    raw_targets = evidence_context.get("targets")
+    if not isinstance(raw_targets, list) or not raw_targets:
+        return actions
+    targets = [
+        target for target in raw_targets
+        if isinstance(target, dict) and isinstance(target.get("targetId", target.get("target_id")), str)
+    ]
+    targets.sort(key=lambda target: (-float(target.get("actionReadinessScore", target.get("action_readiness_score", 0)) or 0), str(target.get("targetId", target.get("target_id")))))
+    if not targets:
+        return actions
+    fields = ["street_intervention_signal", "cooling_access", "cheeger_priority", "fiedler_leverage"]
+    source_artifact_id = evidence_context.get("sourceArtifactId")
+    source_checksum = evidence_context.get("sourceChecksum")
+    limitations = [str(item) for item in evidence_context.get("limitations", []) if isinstance(item, str)]
+    for index, action in enumerate(actions):
+        target = targets[index % len(targets)]
+        target_id = str(target.get("targetId", target.get("target_id")))
+        target_score = float(target.get("actionReadinessScore", target.get("action_readiness_score", 0)) or 0)
+        action.update({
+            "targetId": target_id,
+            "cityId": str(evidence_context.get("cityId", "")),
+            "componentId": str(target.get("componentId", target.get("component_id", "unscoped"))),
+            "targetScore": round(target_score, 4),
+            "evidenceMode": "spectral_action_readiness",
+            "evidenceFields": fields,
+            "evidenceRuleVersion": str(evidence_context.get("ruleVersion", "spectral-action-v1")),
+            "sourceArtifactIds": [str(source_artifact_id)] if source_artifact_id else [],
+            "sourceChecksums": [str(source_checksum)] if source_checksum else [],
+            "truthStatus": "derived_planning_proxy",
+            "limitations": limitations,
+            "allocationBasis": f"{action.get('allocationBasis', '')} Spatial target selected by {evidence_context.get('ruleVersion', 'spectral-action-v1')} from promoted Action Readiness evidence (score {target_score:.2f}/100).",
+        })
+    return actions
+
+
 def _whole_city_benchmark_actions(
     budget_usd: int,
     interventions: list[dict[str, object]],
@@ -778,6 +826,7 @@ def benchmark_scenario(
         allocation_method_label=f"{planning_mode_label(planning_mode)} mode. {strategy.allocation_method_label}",
         planning_mode=planning_mode,
     )
+    actions = attach_spatial_evidence(actions, evidence_context)
     ordered_interventions = [str(item.get("name")) for item in actions]
     summary_parts = [strategy.summary_template.format(city_name=city_name, budget_usd=budget_usd)]
     summary_parts.append(f"Planning mode: {planning_mode_label(planning_mode)}.")
@@ -804,6 +853,18 @@ def benchmark_scenario(
         "confidence": confidence_score(actions, planning_mode=planning_mode, benchmark_cost=benchmark_cost if benchmark_cost > 0 else None),
         "summary": " ".join(summary_parts),
         "recommendedActions": actions,
+        "scenarioEvidence": {
+            "schemaVersion": 1,
+            "mode": str(evidence_context.get("mode", "generic_comparative_benchmark")) if isinstance(evidence_context, dict) else "generic_comparative_benchmark",
+            "available": bool(evidence_context.get("available", False)) if isinstance(evidence_context, dict) else False,
+            "status": str(evidence_context.get("status", "not_requested")) if isinstance(evidence_context, dict) else "not_requested",
+            "ruleVersion": str(evidence_context.get("ruleVersion", "generic-benchmark-v1")) if isinstance(evidence_context, dict) else "generic-benchmark-v1",
+            "targetCount": int(evidence_context.get("targetCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
+            "eligibleTargetCount": int(evidence_context.get("eligibleTargetCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
+            "componentCount": int(evidence_context.get("componentCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
+            "limitations": [str(item) for item in evidence_context.get("limitations", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else ["Generic comparative benchmark; spectral evidence was not used."],
+            "diagnostics": [str(item) for item in evidence_context.get("diagnostics", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else [],
+        },
         "allocationSummary": allocation_summary(
             budget_usd,
             actions,

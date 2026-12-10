@@ -73,6 +73,7 @@ export type ScenarioRecord = {
   evidenceSummary: ScenarioEvidenceSummary;
   benchmarkSummary: ScenarioBenchmarkSummary;
   exhaustiveEstimateSummary: ScenarioExhaustiveEstimateSummary;
+  scenarioEvidence?: ScenarioEvidenceContext;
 };
 
 export type ScenarioAction = {
@@ -92,6 +93,30 @@ export type ScenarioAction = {
   rankingMethod?: string;
   evidenceBasis?: string;
   uncertaintyLevel?: string;
+  targetId?: string | null;
+  cityId?: string | null;
+  componentId?: string | null;
+  targetScore?: number | null;
+  evidenceMode?: "spectral_action_readiness" | "generic_comparative_benchmark" | "evidence_unavailable";
+  evidenceFields?: string[];
+  evidenceRuleVersion?: string | null;
+  sourceArtifactIds?: string[];
+  sourceChecksums?: string[];
+  truthStatus?: string;
+  limitations?: string[];
+};
+
+export type ScenarioEvidenceContext = {
+  schemaVersion?: number;
+  mode: "spectral_action_readiness" | "generic_comparative_benchmark" | "evidence_unavailable" | string;
+  available: boolean;
+  status: string;
+  ruleVersion?: string;
+  targetCount?: number;
+  eligibleTargetCount?: number;
+  componentCount?: number;
+  limitations?: string[];
+  diagnostics?: string[];
 };
 
 export type ScenarioAllocationSummary = {

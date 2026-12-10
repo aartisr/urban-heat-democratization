@@ -1,0 +1,51 @@
+from pathlib import Path
+
+from core.city_strategies import attach_spatial_evidence
+from core.scenario_evidence import resolve_scenario_evidence
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_bundled_city_resolves_bounded_promoted_targets():
+    resolve_scenario_evidence.cache_clear()
+    context = resolve_scenario_evidence(str(ROOT), "boston")
+
+    assert context.available is True
+    assert context.mode == "spectral_action_readiness"
+    assert context.target_count > context.eligible_target_count
+    assert context.eligible_target_count <= 256
+    assert context.targets[0].city_id == "boston"
+    assert context.targets[0].source_checksum
+
+
+def test_review_city_fails_closed_without_promoting_candidate_targets():
+    resolve_scenario_evidence.cache_clear()
+    context = resolve_scenario_evidence(str(ROOT), "tokyo")
+
+    assert context.available is False
+    assert context.status == "review_only"
+    assert context.targets == ()
+
+
+def test_spatial_lineage_accepts_serialized_target_context():
+    actions = [{"interventionId": "street-trees", "allocationBasis": "ranked"}]
+    enriched = attach_spatial_evidence(actions, {
+        "available": True,
+        "cityId": "boston",
+        "ruleVersion": "spectral-action-v1",
+        "sourceArtifactId": "actionReadiness",
+        "sourceChecksum": "abc123",
+        "limitations": ["planning proxy"],
+        "targets": [{
+            "target_id": "boston:target-1",
+            "component_id": "source-2",
+            "action_readiness_score": 91.5,
+        }],
+    })
+
+    assert enriched[0]["evidenceMode"] == "spectral_action_readiness"
+    assert enriched[0]["targetId"] == "boston:target-1"
+    assert enriched[0]["componentId"] == "source-2"
+    assert enriched[0]["targetScore"] == 91.5
+    assert enriched[0]["sourceChecksums"] == ["abc123"]

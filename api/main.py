@@ -63,6 +63,7 @@ from core.city_strategies import (
     exhaustive_estimate_summary,
     normalize_planning_mode,
 )
+from core.scenario_evidence import resolve_scenario_evidence
 from core.cities import city_onboarding_summary, city_release_stage, get_city_profile, is_bundled_city, list_city_profiles, normalize_city_key, resolve_boundary_path, validate_boundary_bounds
 from core.percolation import percolation_scan
 from core.graph import build_weighted_grid
@@ -227,6 +228,17 @@ class ScenarioActionResponse(BaseModel):
     rankingMethod: str = "Comparative priority rank; not a causal effect estimate."
     evidenceBasis: str = "comparative_source"
     uncertaintyLevel: str = "high"
+    targetId: str | None = None
+    cityId: str | None = None
+    componentId: str | None = None
+    targetScore: float | None = None
+    evidenceMode: str = "generic_comparative_benchmark"
+    evidenceFields: list[str] = []
+    evidenceRuleVersion: str | None = None
+    sourceArtifactIds: list[str] = []
+    sourceChecksums: list[str] = []
+    truthStatus: str = "derived_planning_proxy"
+    limitations: list[str] = []
 
 
 class ScenarioAllocationSummaryResponse(BaseModel):
@@ -283,6 +295,7 @@ class ScenarioRecordResponse(BaseModel):
     evidenceSummary: ScenarioEvidenceSummaryResponse
     benchmarkSummary: ScenarioBenchmarkSummaryResponse
     exhaustiveEstimateSummary: ScenarioExhaustiveEstimateSummaryResponse
+    scenarioEvidence: dict[str, object] = {}
 
 
 class RunRecordResponse(BaseModel):
@@ -2633,13 +2646,27 @@ def _recommendation_evidence_context(city_id: str) -> dict[str, object]:
     for source in registered_sources:
         limitations.extend(str(item) for item in source.get("limitations", []) if isinstance(item, str))
     limitations.append("Ranked actions are planning proxies, not guaranteed temperature reductions, health outcomes, or approved projects.")
+    scenario_evidence = resolve_scenario_evidence(str(_repo_root()), city_key).to_dict()
     return {
         "cityName": profile.name,
-        "releaseStage": contract.get("releaseStage", "upload_first"),
-        "evidenceScope": contract.get("evidenceScope", "upload_first"),
-        "actionReadiness": bool(contract.get("capabilities", {}).get("actionReadiness")),
+        "cityId": city_key,
+        "releaseStage": scenario_evidence.get("release_stage") or contract.get("releaseStage", "upload_first"),
+        "evidenceScope": scenario_evidence.get("evidence_scope") or contract.get("evidenceScope", "upload_first"),
+        "actionReadiness": bool(scenario_evidence.get("available")),
         "truthStatus": truth_status,
-        "limitations": list(dict.fromkeys(limitations)),
+        "limitations": list(dict.fromkeys(limitations + [str(item) for item in scenario_evidence.get("limitations", []) if isinstance(item, str)])),
+        "schemaVersion": scenario_evidence.get("schema_version", 1),
+        "mode": scenario_evidence.get("mode", "generic_comparative_benchmark"),
+        "available": bool(scenario_evidence.get("available")),
+        "status": scenario_evidence.get("status", "not_requested"),
+        "ruleVersion": scenario_evidence.get("rule_version", "generic-benchmark-v1"),
+        "sourceArtifactId": scenario_evidence.get("source_artifact_id"),
+        "sourceChecksum": scenario_evidence.get("source_checksum"),
+        "targetCount": scenario_evidence.get("target_count", 0),
+        "eligibleTargetCount": scenario_evidence.get("eligible_target_count", 0),
+        "componentCount": scenario_evidence.get("component_count", 0),
+        "targets": [target for target in scenario_evidence.get("targets", []) if isinstance(target, dict)],
+        "diagnostics": [str(item) for item in scenario_evidence.get("diagnostics", []) if isinstance(item, str)],
     }
 
 
