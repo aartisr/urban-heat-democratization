@@ -12,6 +12,6 @@ parser = argparse.ArgumentParser(description="Validate a scoped spectral release
 parser.add_argument("--city-id", required=True)
 parser.add_argument("--report", required=True, type=Path)
 args = parser.parse_args()
-result = validate_scoped_spectral_preflight(Path(__file__).resolve().parents[1], args.city_id, args.report)
+result = validate_scoped_spectral_preflight(Path(__file__).resolve().parents[1], args.city_id, args.report, deep=True)
 print(json.dumps(result, indent=2))
 raise SystemExit(0 if result["valid"] else 1)

@@ -5,6 +5,8 @@ from __future__ import annotations
 from hashlib import sha256
 import json
 from pathlib import Path
+from functools import lru_cache
+import threading
 from typing import Any
 
 from .cities import normalize_city_key, resolve_boundary_path
@@ -15,6 +17,72 @@ from .independent_sensor_review_packet import validate_review_packet
 
 def _sha(path: Path) -> str:
     return sha256(path.read_bytes()).hexdigest()
+
+
+_FAST_VALIDATION_LOCK = threading.Lock()
+
+
+def _artifact_fingerprint(path: Path) -> tuple[str, int, int]:
+    try:
+        stat = path.stat()
+    except OSError:
+        return (str(path), 0, 0)
+    return (str(path), stat.st_mtime_ns, stat.st_size)
+
+
+@lru_cache(maxsize=64)
+def _cached_fast_validation(
+    report_path: str,
+    report_fingerprint: tuple[str, int, int],
+    artifact_fingerprints: tuple[tuple[str, int, int], ...],
+    repo_root: str,
+    city_id: str,
+) -> dict[str, Any]:
+    """Validate the checksum-bound handoff without reparsing large GeoJSON.
+
+    API requests need a bounded contract check. Full geometry validation remains
+    available through the explicit CLI deep-validation path below. Fingerprints
+    are part of the cache key so edits invalidate the runtime result.
+    """
+    del report_fingerprint, artifact_fingerprints
+    root = Path(repo_root)
+    path = Path(report_path)
+    errors: list[str] = []
+    try:
+        actual = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        return {"cityId": city_id, "valid": False, "errors": [str(exc)]}
+    if actual.get("cityId") != city_id:
+        errors.append("Scoped spectral preflight cityId does not match the requested city.")
+    if actual.get("schemaVersion") != 1:
+        errors.append("Scoped spectral preflight schemaVersion must be 1.")
+    if actual.get("truthStatus") != "scoped_spectral_preflight_not_released_evidence":
+        errors.append("Scoped spectral preflight truthStatus is invalid.")
+    if actual.get("outputsPromoted") is not False or actual.get("releaseEligible") is not False:
+        errors.append("Scoped spectral preflight must remain non-promoted and release-ineligible.")
+    if actual.get("status") not in {"blocked_preconditions", "ready_for_scoped_release_review", "invalid"}:
+        errors.append("Scoped spectral preflight status is invalid.")
+    city_root = (root / "data" / "cities" / city_id).resolve()
+    artifacts = actual.get("artifacts") if isinstance(actual.get("artifacts"), list) else []
+    if not artifacts:
+        errors.append("Scoped spectral preflight must declare checksum-bound artifacts.")
+    for item in artifacts:
+        if not isinstance(item, dict) or not isinstance(item.get("path"), str) or not isinstance(item.get("sha256"), str):
+            errors.append("Every preflight artifact must declare path and sha256.")
+            continue
+        candidate = (root / item["path"]).resolve()
+        if not candidate.is_file() or city_root not in candidate.parents:
+            errors.append(f"Preflight artifact is missing or outside the city root: {item['path']}")
+            continue
+        if _sha(candidate) != item["sha256"]:
+            errors.append(f"Preflight artifact checksum drifted: {item['path']}")
+    return {
+        "cityId": city_id,
+        "valid": not errors,
+        "status": actual.get("status"),
+        "blockers": actual.get("blockers", []),
+        "errors": errors,
+    }
 
 
 def _city_file(root: Path, city_root: Path, value: Path) -> Path:
@@ -120,10 +188,27 @@ def build_scoped_spectral_preflight(
     }
 
 
-def validate_scoped_spectral_preflight(repo_root: Path, city_id: str, report_path: Path) -> dict[str, Any]:
+def validate_scoped_spectral_preflight(
+    repo_root: Path, city_id: str, report_path: Path, *, deep: bool = False,
+) -> dict[str, Any]:
     root = repo_root.resolve()
     key = normalize_city_key(city_id)
     path = report_path.resolve() if report_path.is_absolute() else (root / report_path).resolve()
+    if not deep:
+        try:
+            raw = json.loads(path.read_text(encoding="utf-8"))
+            artifact_fingerprints = tuple(
+                _artifact_fingerprint((root / item["path"]).resolve())
+                for item in raw.get("artifacts", [])
+                if isinstance(item, dict) and isinstance(item.get("path"), str)
+            )
+        except (OSError, ValueError, TypeError, json.JSONDecodeError) as exc:
+            return {"cityId": key, "valid": False, "errors": [str(exc)]}
+        with _FAST_VALIDATION_LOCK:
+            return _cached_fast_validation(
+                str(path), _artifact_fingerprint(path), artifact_fingerprints,
+                str(root), key,
+            )
     try:
         actual = json.loads(path.read_text(encoding="utf-8"))
         artifacts = actual.get("artifacts", [])
