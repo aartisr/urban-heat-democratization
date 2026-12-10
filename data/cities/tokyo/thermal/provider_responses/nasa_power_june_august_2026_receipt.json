@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "provider": "NASA POWER",
+  "sourceUrl": "https://power.larc.nasa.gov/api/temporal/hourly/point?parameters=T2M%2CALLSKY_SFC_SW_DWN%2CCLOUD_AMT%2CPRECTOTCORR&community=RE&longitude=139.438136&latitude=35.714102&start=20260601&end=20260814&format=JSON&time-standard=UTC",
+  "fetchedAt": "2026-12-10T15:00:00Z",
+  "startDate": "20260601",
+  "endDate": "20260814",
+  "boundary": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+  "boundarySha256": "af5cfd75bb8b9c0556ded9764ae30c09243af624dd38199bbc760b27bf0a6882",
+  "response": "data/cities/tokyo/thermal/provider_responses/nasa_power_june_august_2026.json",
+  "responseSha256": "62bd98f61723a2e0d7f8d48db4fe2d9ba8c0891a1654259b9cea724f0a29db4d",
+  "parameters": [
+    "T2M",
+    "ALLSKY_SFC_SW_DWN",
+    "CLOUD_AMT",
+    "PRECTOTCORR"
+  ],
+  "timeStandard": "UTC",
+  "truthStatus": "modeled_hourly_context_not_surface_temperature_validation",
+  "outputsPromoted": false
+}

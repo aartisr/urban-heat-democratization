@@ -37,6 +37,7 @@ outline.
 | Independent geometry cross-check | Complete, review evidence | Candidate coverage is 99.9958%; broader reference-only area is 417.35 km² and is retained as explicit scope-mismatch evidence (`IoU 0.8102`) |
 | Jurisdiction notification capture | Complete, review-required | Official Tokyo Metropolitan Government municipality page captured with checksum for reviewer dossier use |
 | Reviewer evidence dossier | Complete, reviewer-ready | `boundary_review_evidence.json` validates against checksum-bound source receipts and the cross-check report; it records scope mismatch and unresolved human questions |
+| Independent-sensor review packet | Complete, review-required | 13 ECOSTRESS comparisons, the bounded NASA POWER context receipt, sparse-pass handling, and all three accountable review gates are checksum-bound; packet is review-ready but not promotion-eligible |
 | Runtime gate performance | Complete | Promotion/onboarding validation now checks checksum-bound review evidence without repeating native GIS overlays; explicit `--recompute-crosscheck` remains available for CI/research |
 | City-directory visibility | Complete | Frontend catalog reconciliation now retains every canonical catalog identity when a successful API response is stale or incomplete; Tokyo is included in offline/static/API paths |
 | Generic new-city bootstrap | Complete | `scripts/init_city.py` now registers the canonical catalog entry, creates a clean upload-first workspace, validates identity inputs, and prints the shared next-step commands |
@@ -49,7 +50,7 @@ outline.
 | Independent ECOSTRESS comparison | Thirteen overpasses processed; 98.92% temporal union | June 3, 11, 16, 19, July 8, July 10, July 14, July 16, July 18, July 22, August 1, August 5, and August 14 are checksum-bound and compared; the measured ECOSTRESS-only union remains 98.9215% with 3,439 boundary pixels still uncovered |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
-| Full release/deployment parity | Blocked by independent-sensor coverage and downstream gates | Thermal-only release is active; independent ECOSTRESS comparison, spectral triad, action-readiness, and full-study review remain required |
+| Full release/deployment parity | Blocked by independent-sensor decision and downstream gates | Thermal-only release is active; the independent-sensor packet is ready for accountable review, while spectral triad, action-readiness, and full-study review remain required |
 
 ## Validation performed
 
@@ -229,6 +230,11 @@ honest and intended state for this pass.
   negative result confirms that metadata-only date selection cannot reliably
   improve instantaneous coverage; the acquisition experiment is closed and
   the evidence should move to independent-sensor review.
+- Independent-sensor packet: extended the bounded NASA POWER hourly context
+  receipt through August 14, made review-dossier construction tolerant of a
+  scientifically valid but below-threshold comparison, and made null metrics
+  from sparse passes explicit instead of crashing. The dossier and Markdown/
+  JSON reviewer packet both validate with three pending accountable gates.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -242,8 +248,9 @@ honest and intended state for this pass.
   from independent promotion until provenance-complete migrations are done.
 
 The all-city catalog gate is passing. Tokyo is not yet a full-study release
-candidate because independent-sensor review is not eligible and the spectral,
-cooling-access, and Action Readiness contracts have no registered inputs.
+candidate because the independent-sensor packet is awaiting accountable review
+and the spectral, cooling-access, and Action Readiness contracts have no
+registered inputs.
 
 The selected scope is recorded at
 `data/cities/tokyo/metadata/jurisdiction_decision.json`. The canonical
@@ -259,10 +266,10 @@ Independent ECOSTRESS selection, authenticated download, QC processing, and
 comparison are complete for thirteen overpasses. Their combined valid-mask union
 remains `98.9215%`, leaving 3,439 uncovered boundary pixels, while the
 individual observations remain below the shared 80% review floor. Further
-blind acquisition is not justified by the registered inventory. The next
-slice is the checksum-bound independent-sensor review packet, which must
-present the temporal union as a diagnostic and request an accountable
-decision on the 80% instantaneous-observation gate. Full-study release remains blocked until
+blind acquisition is not justified by the registered inventory. The
+checksum-bound independent-sensor review packet is now ready and must present
+the temporal union as a diagnostic while requesting an accountable decision on
+the 80% instantaneous-observation gate. Full-study release remains blocked until
 independent-sensor evidence, spectral/cooling layers, action-readiness, and
 their accountable review contracts pass.
 

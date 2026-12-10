@@ -41,6 +41,9 @@ def _paths(root: Path, key: str) -> tuple[Path, Path, Path]:
 
 
 def _markdown(packet: dict[str, Any]) -> str:
+    def metric(value: Any, digits: int = 4) -> str:
+        return f"{value:.{digits}f}" if isinstance(value, (int, float)) else "unavailable (insufficient aligned pixels)"
+
     lines = [
         f"# {packet['cityId']} independent-sensor review packet",
         "",
@@ -49,6 +52,8 @@ def _markdown(packet: dict[str, Any]) -> str:
         "## Evidence snapshot",
         "",
         f"- Dossier status: `{packet['dossierStatus']}`",
+        f"- Comparison status: `{packet['comparisonStatus']}`",
+        f"- Instantaneous review threshold met: `{str(packet['comparisonReviewEligible']).lower()}`",
         f"- Comparison report: `{packet['comparisonReport']}`",
         f"- Boundary: `{packet['boundary']}`",
         f"- Weather context: `{packet['weatherContextReceipt']}`",
@@ -63,9 +68,9 @@ def _markdown(packet: dict[str, Any]) -> str:
             f"- Nearest reference: `{finding['nearestReferenceCapturedAt']}`",
             f"- Local-solar separation: **{finding['localSolarTimeSeparationHours']} hours**",
             f"- Boundary coverage: **{finding['boundaryCoverageFraction']:.2%}**",
-            f"- Spatial correlation: **{finding['spatialCorrelation']:.4f}**",
-            f"- Relative-hotspot Jaccard: **{finding['hotspotJaccard']:.4f}**",
-            f"- Raw mean offset: **{finding['rawMeanOffsetC']:.2f} °C** (not a correction)",
+            f"- Spatial correlation: **{metric(finding['spatialCorrelation'])}**",
+            f"- Relative-hotspot Jaccard: **{metric(finding['hotspotJaccard'])}**",
+            f"- Raw mean offset: **{metric(finding['rawMeanOffsetC'], 2)} °C** (not a correction)",
             f"- Disagreement investigation required: **{str(finding['requiresDisagreementInvestigation']).lower()}**",
             f"- Automated note: {finding['automatedInterpretation']}",
             "",
@@ -109,6 +114,8 @@ def build_review_packet(repo_root: Path, city_id: str) -> dict[str, Any]:
         "reviewDossier": str(dossier_path.relative_to(root)),
         "reviewDossierSha256": _sha(dossier_path),
         "dossierStatus": dossier["status"],
+        "comparisonStatus": dossier["comparisonStatus"],
+        "comparisonReviewEligible": dossier["comparisonReviewEligible"],
         "comparisonReport": dossier["comparisonReport"],
         "boundary": dossier["boundary"],
         "weatherContextReceipt": dossier["weatherContextReceipt"],

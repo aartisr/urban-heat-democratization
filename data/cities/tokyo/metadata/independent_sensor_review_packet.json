@@ -1,0 +1,470 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "status": "review_packet_ready",
+  "truthStatus": "review_aid_not_released_evidence",
+  "reviewDossier": "data/cities/tokyo/metadata/independent_sensor_review.json",
+  "reviewDossierSha256": "9753cc4706a7cee8d89060cffbce0400c7eae1a7f2498fa7159d90d2bf7d10fa",
+  "dossierStatus": "review_required",
+  "comparisonStatus": "independent_sensor_data_insufficient",
+  "comparisonReviewEligible": false,
+  "comparisonReport": "data/cities/tokyo/metadata/independent_sensor_comparison.json",
+  "boundary": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+  "weatherContextReceipt": "data/cities/tokyo/thermal/provider_responses/nasa_power_june_august_2026_receipt.json",
+  "automatedFindings": [
+    {
+      "independentCapturedAt": "2026-06-03T08:18:26.026Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 328.943,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 17.603,
+      "independentDaypart": "late_afternoon",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 7.057,
+      "boundaryCoverageFraction": 0.005159003951577494,
+      "sourceTileValidFractionMin": 0.00018302920658059142,
+      "sourceTileValidFractionMax": 0.15136840769471055,
+      "alignedValidPixelCount": 6275,
+      "spatialCorrelation": 0.6585708366341133,
+      "hotspotJaccard": 0.244796828543112,
+      "rawMeanOffsetC": -13.964362136111317,
+      "independentWeatherContext": {
+        "T2M": 19.2,
+        "ALLSKY_SFC_SW_DWN": 84.22,
+        "CLOUD_AMT": 93.87,
+        "PRECTOTCORR": 0.08
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    },
+    {
+      "independentCapturedAt": "2026-06-11T05:07:52.393Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 140.119,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 14.427,
+      "independentDaypart": "early_afternoon",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 3.881,
+      "boundaryCoverageFraction": 0.13442890296681928,
+      "sourceTileValidFractionMin": 0.0477055458663057,
+      "sourceTileValidFractionMax": 0.07153391490524781,
+      "alignedValidPixelCount": 229939,
+      "spatialCorrelation": 0.2950770817777589,
+      "hotspotJaccard": 0.17496872367043684,
+      "rawMeanOffsetC": -20.15506305333083,
+      "independentWeatherContext": {
+        "T2M": 21.8,
+        "ALLSKY_SFC_SW_DWN": 464.62,
+        "CLOUD_AMT": 95.24,
+        "PRECTOTCORR": 0.04
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    },
+    {
+      "independentCapturedAt": "2026-06-16T19:27:43.278Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 5.788,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 4.758,
+      "independentDaypart": "early_morning",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 5.788,
+      "boundaryCoverageFraction": 0.5883898889794894,
+      "sourceTileValidFractionMin": 0.09696602652540608,
+      "sourceTileValidFractionMax": 0.4935659132913369,
+      "alignedValidPixelCount": 970941,
+      "spatialCorrelation": 0.6766034700514233,
+      "hotspotJaccard": 0.17109742650381715,
+      "rawMeanOffsetC": -23.464230728891774,
+      "independentWeatherContext": {
+        "T2M": 15.72,
+        "ALLSKY_SFC_SW_DWN": 6.45,
+        "CLOUD_AMT": 33.46,
+        "PRECTOTCORR": 0.0
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    },
+    {
+      "independentCapturedAt": "2026-06-19T02:00:05.253Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 48.751,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 11.297,
+      "independentDaypart": "late_morning",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 0.751,
+      "boundaryCoverageFraction": 0.6812550962804993,
+      "sourceTileValidFractionMin": 0.11514001327571845,
+      "sourceTileValidFractionMax": 0.4974412516920033,
+      "alignedValidPixelCount": 1150672,
+      "spatialCorrelation": 0.4713575061581954,
+      "hotspotJaccard": 0.26663529618958776,
+      "rawMeanOffsetC": -7.6947924856530125,
+      "independentWeatherContext": {
+        "T2M": 28.27,
+        "ALLSKY_SFC_SW_DWN": 718.35,
+        "CLOUD_AMT": 82.57,
+        "PRECTOTCORR": 0.01
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    },
+    {
+      "independentCapturedAt": "2026-07-08T18:11:04.592Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 520.934,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 3.48,
+      "independentDaypart": "early_morning",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 7.066,
+      "boundaryCoverageFraction": 0.7502258044282757,
+      "sourceTileValidFractionMin": 0.06106586448354852,
+      "sourceTileValidFractionMax": 0.5936706873438151,
+      "alignedValidPixelCount": 1232700,
+      "spatialCorrelation": 0.7327939748233215,
+      "hotspotJaccard": 0.19690607359537343,
+      "rawMeanOffsetC": -18.063734500772366,
+      "independentWeatherContext": {
+        "T2M": 19.29,
+        "ALLSKY_SFC_SW_DWN": 0.0,
+        "CLOUD_AMT": 23.14,
+        "PRECTOTCORR": 0.0
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    },
+    {
+      "independentCapturedAt": "2026-07-10T10:04:32.932Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 560.825,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 19.371,
+      "independentDaypart": "evening_or_night",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 8.825,
+      "boundaryCoverageFraction": 0.756300570783416,
+      "sourceTileValidFractionMin": 0.15976212710849647,
+      "sourceTileValidFractionMax": 0.5574780853029988,
+      "alignedValidPixelCount": 1250506,
+      "spatialCorrelation": 0.8847742633320476,
+      "hotspotJaccard": 0.23095711291925344,
+      "rawMeanOffsetC": -13.386567310734225,
+      "independentWeatherContext": {
+        "T2M": 22.42,
+        "ALLSKY_SFC_SW_DWN": 0.0,
+        "CLOUD_AMT": 39.16,
+        "PRECTOTCORR": 0.0
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    },
+    {
+      "independentCapturedAt": "2026-07-14T08:31:37.084Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 655.277,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 17.823,
+      "independentDaypart": "late_afternoon",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 7.277,
+      "boundaryCoverageFraction": 0.18739572226055323,
+      "sourceTileValidFractionMin": 0.11561914306538942,
+      "sourceTileValidFractionMax": 0.14078321858079967,
+      "alignedValidPixelCount": 315767,
+      "spatialCorrelation": 0.5777481348762787,
+      "hotspotJaccard": 0.21548225790941436,
+      "rawMeanOffsetC": -13.84482550109036,
+      "independentWeatherContext": {
+        "T2M": 28.92,
+        "ALLSKY_SFC_SW_DWN": 131.02,
+        "CLOUD_AMT": 95.01,
+        "PRECTOTCORR": 0.0
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    },
+    {
+      "independentCapturedAt": "2026-07-16T15:05:23.244Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 709.839,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 0.386,
+      "independentDaypart": "early_morning",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 10.16,
+      "boundaryCoverageFraction": 0.002932321394969579,
+      "sourceTileValidFractionMin": 0.0,
+      "sourceTileValidFractionMax": 0.046114411963765096,
+      "alignedValidPixelCount": 3891,
+      "spatialCorrelation": 0.6738607961722428,
+      "hotspotJaccard": 0.3347602739726027,
+      "rawMeanOffsetC": -15.452720549158164,
+      "independentWeatherContext": {
+        "T2M": 25.67,
+        "ALLSKY_SFC_SW_DWN": 0.0,
+        "CLOUD_AMT": 78.19,
+        "PRECTOTCORR": 1.21
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": false,
+      "automatedInterpretation": "Spatial anomalies and relative hotspots meet the diagnostic agreement markers; accountable review is still required."
+    },
+    {
+      "independentCapturedAt": "2026-07-18T06:58:35.090Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 749.726,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 16.272,
+      "independentDaypart": "late_afternoon",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 5.726,
+      "boundaryCoverageFraction": 0.04467791507244559,
+      "sourceTileValidFractionMin": 0.004105141737817576,
+      "sourceTileValidFractionMax": 0.05730359745939192,
+      "alignedValidPixelCount": 75081,
+      "spatialCorrelation": 0.6779685089164149,
+      "hotspotJaccard": 0.20452815067120816,
+      "rawMeanOffsetC": -5.928984242044735,
+      "independentWeatherContext": {
+        "T2M": 28.05,
+        "ALLSKY_SFC_SW_DWN": 342.75,
+        "CLOUD_AMT": 69.79,
+        "PRECTOTCORR": 0.06
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    },
+    {
+      "independentCapturedAt": "2026-07-22T05:25:08.237Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 844.169,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 14.715,
+      "independentDaypart": "early_afternoon",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 4.169,
+      "boundaryCoverageFraction": 0.3957442137615254,
+      "sourceTileValidFractionMin": 0.03046622826426489,
+      "sourceTileValidFractionMax": 0.37010579901603496,
+      "alignedValidPixelCount": 659582,
+      "spatialCorrelation": 0.8530932809632943,
+      "hotspotJaccard": 0.4085364552206949,
+      "rawMeanOffsetC": 4.7487580582720135,
+      "independentWeatherContext": {
+        "T2M": 33.59,
+        "ALLSKY_SFC_SW_DWN": 677.92,
+        "CLOUD_AMT": 20.6,
+        "PRECTOTCORR": 0.0
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": false,
+      "automatedInterpretation": "Spatial anomalies and relative hotspots meet the diagnostic agreement markers; accountable review is still required."
+    },
+    {
+      "independentCapturedAt": "2026-08-01T08:50:47.968Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 1087.596,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 18.142,
+      "independentDaypart": "evening_or_night",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 7.596,
+      "boundaryCoverageFraction": 0.01757824750674277,
+      "sourceTileValidFractionMin": 0.008250143169512702,
+      "sourceTileValidFractionMax": 0.008909861776343191,
+      "alignedValidPixelCount": 24613,
+      "spatialCorrelation": 0.35397633086805697,
+      "hotspotJaccard": 0.11002252252252252,
+      "rawMeanOffsetC": -5.462424362591628,
+      "independentWeatherContext": {
+        "T2M": 32.24,
+        "ALLSKY_SFC_SW_DWN": 109.75,
+        "CLOUD_AMT": 94.1,
+        "PRECTOTCORR": 0.12
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    },
+    {
+      "independentCapturedAt": "2026-08-05T07:16:39.601Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 1182.027,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 16.573,
+      "independentDaypart": "late_afternoon",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 6.027,
+      "boundaryCoverageFraction": 0.5076146271090761,
+      "sourceTileValidFractionMin": 0.13360888041441066,
+      "sourceTileValidFractionMax": 0.5255370483652645,
+      "alignedValidPixelCount": 817453,
+      "spatialCorrelation": 0.7326403111648018,
+      "hotspotJaccard": 0.14814944845067654,
+      "rawMeanOffsetC": -8.105398728672382,
+      "independentWeatherContext": {
+        "T2M": 27.8,
+        "ALLSKY_SFC_SW_DWN": 295.5,
+        "CLOUD_AMT": 41.1,
+        "PRECTOTCORR": 0.0
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
+    },
+    {
+      "independentCapturedAt": "2026-08-14T20:00:51.473Z",
+      "nearestReferenceCapturedAt": "2026-06-17T01:15:01.611681Z",
+      "absoluteTimeDifferenceHours": 1410.764,
+      "boundaryCentroidLongitude": 139.438136,
+      "independentLocalSolarHour": 5.31,
+      "independentDaypart": "early_morning",
+      "referenceLocalSolarHour": 10.546,
+      "referenceDaypart": "late_morning",
+      "localSolarTimeSeparationHours": 5.236,
+      "boundaryCoverageFraction": 9.408517844822179e-06,
+      "sourceTileValidFractionMin": 0.014141649963556852,
+      "sourceTileValidFractionMax": 0.043633756117242815,
+      "alignedValidPixelCount": 0,
+      "spatialCorrelation": null,
+      "hotspotJaccard": null,
+      "rawMeanOffsetC": null,
+      "independentWeatherContext": {
+        "T2M": 23.08,
+        "ALLSKY_SFC_SW_DWN": 24.45,
+        "CLOUD_AMT": 92.87,
+        "PRECTOTCORR": 0.52
+      },
+      "referenceWeatherContext": {
+        "T2M": 24.66,
+        "ALLSKY_SFC_SW_DWN": 881.05,
+        "CLOUD_AMT": 9.11,
+        "PRECTOTCORR": 0.0
+      },
+      "requiresDisagreementInvestigation": true,
+      "automatedInterpretation": "The comparison did not have enough aligned valid pixels for correlation or hotspot metrics; treat this pass as insufficient evidence and investigate coverage/QA before any release decision."
+    }
+  ],
+  "reviewGates": [
+    {
+      "id": "technical_sensor_and_qa",
+      "decision": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "evidence": null,
+      "guidance": "Confirm product identity, QA masks, boundary coverage, spatial alignment, and that reported disagreement remains visible."
+    },
+    {
+      "id": "local_climate_interpretation",
+      "decision": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "evidence": null,
+      "guidance": "Assess acquisition time, radiation and weather context, seasonality, sensor response, and locally meaningful omissions."
+    },
+    {
+      "id": "release_scope_and_limitations",
+      "decision": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "evidence": null,
+      "guidance": "Approve or reject the exact public claims, scope, labels, and limitations; do not infer automatic fusion, correction, or promotion."
+    }
+  ],
+  "limitations": [
+    "Acquisitions differ in date, local time, sensor response, and spatial resolution.",
+    "Temperature offsets are reported but never applied as automatic corrections.",
+    "Hotspots are relative within each aligned acquisition, not fixed hazard thresholds.",
+    "This report requires technical and local/domain review and cannot release spectral, priority, action, or scenario layers.",
+    "Local solar time is longitude-derived context, not a substitute for weather or field observations.",
+    "Automated agreement markers organize review; they are not scientific acceptance thresholds."
+  ],
+  "outputsPromoted": false,
+  "nextStep": "Assign accountable reviewers and record each final decision against the checksum-current dossier.",
+  "markdown": "data/cities/tokyo/metadata/independent_sensor_review_packet.md",
+  "markdownSha256": "6ad8d43512a61902f3c76e80d7bb7d720c18e7da5de35ff067770847b8f245eb"
+}

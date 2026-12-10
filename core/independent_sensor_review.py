@@ -85,9 +85,11 @@ def build_independent_sensor_review(repo_root: Path, city_id: str) -> dict[str, 
     key = normalize_city_key(city_id)
     report_path = root / "data" / "cities" / key / "metadata" / "independent_sensor_comparison.json"
     validation = validate_independent_sensor_comparison(root, key, report_path)
-    if validation.get("reviewEligible") is not True:
-        raise ValueError(f"Independent comparison is not review-eligible: {validation.get('errors', [])}")
+    if validation.get("valid") is not True:
+        raise ValueError(f"Independent comparison is invalid: {validation.get('errors', [])}")
     report = json.loads(report_path.read_text(encoding="utf-8"))
+    if not report.get("comparisons"):
+        raise ValueError("Independent comparison must contain at least one comparison before review.")
     boundary_path, longitude = _boundary_longitude(root, key)
     observation_times = sorted({
         timestamp
@@ -114,9 +116,26 @@ def build_independent_sensor_review(repo_root: Path, city_id: str) -> dict[str, 
         ]
         independent_solar = _solar_hour(independent_time, longitude)
         reference_solar = _solar_hour(comparison["referenceCapturedAt"], longitude)
-        correlation = comparison["medianCenteredSpatialPearsonCorrelation"]
-        hotspot = comparison["relativeTopQuintileHotspotJaccard"]
-        disagreement = correlation < 0.50 or hotspot < 0.30
+        correlation = comparison.get("medianCenteredSpatialPearsonCorrelation")
+        hotspot = comparison.get("relativeTopQuintileHotspotJaccard")
+        disagreement = (
+            not isinstance(correlation, (int, float))
+            or not isinstance(hotspot, (int, float))
+            or correlation < 0.50
+            or hotspot < 0.30
+        )
+        if not isinstance(correlation, (int, float)) or not isinstance(hotspot, (int, float)):
+            interpretation = (
+                "The comparison did not have enough aligned valid pixels for correlation or hotspot metrics; "
+                "treat this pass as insufficient evidence and investigate coverage/QA before any release decision."
+            )
+        elif disagreement:
+            interpretation = (
+                "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, "
+                "and sensor response must be investigated before any release decision."
+            )
+        else:
+            interpretation = "Spatial anomalies and relative hotspots meet the diagnostic agreement markers; accountable review is still required."
         findings.append({
             "independentCapturedAt": independent_time,
             "nearestReferenceCapturedAt": comparison["referenceCapturedAt"],
@@ -137,11 +156,7 @@ def build_independent_sensor_review(repo_root: Path, city_id: str) -> dict[str, 
             "independentWeatherContext": observation_context(root, weather_receipt_path, independent_time),
             "referenceWeatherContext": observation_context(root, weather_receipt_path, comparison["referenceCapturedAt"]),
             "requiresDisagreementInvestigation": disagreement,
-            "automatedInterpretation": (
-                "Spatial anomalies and relative hotspots meet the diagnostic agreement markers; accountable review is still required."
-                if not disagreement else
-                "Spatial agreement is weak or hotspot overlap is low; acquisition time, QA distribution, weather context, and sensor response must be investigated before any release decision."
-            ),
+            "automatedInterpretation": interpretation,
         })
 
     return {
@@ -149,6 +164,8 @@ def build_independent_sensor_review(repo_root: Path, city_id: str) -> dict[str, 
         "cityId": key,
         "status": "review_required",
         "truthStatus": "independent_sensor_review_not_released_evidence",
+        "comparisonStatus": report.get("status"),
+        "comparisonReviewEligible": validation.get("reviewEligible") is True,
         "comparisonReport": str(report_path.relative_to(root)),
         "comparisonReportSha256": file_sha256(report_path),
         "boundary": str(boundary_path.relative_to(root)),
@@ -198,7 +215,8 @@ def validate_independent_sensor_review(repo_root: Path, city_id: str) -> dict[st
             }
         raise
     for field in (
-        "schemaVersion", "cityId", "truthStatus", "comparisonReport",
+        "schemaVersion", "cityId", "truthStatus", "comparisonStatus",
+        "comparisonReviewEligible", "comparisonReport",
         "comparisonReportSha256", "boundary", "boundarySha256",
         "weatherContextReceipt", "weatherContextReceiptSha256",
         "automatedFindings", "outputsPromoted", "limitations",
