@@ -1,23 +1,9 @@
 {
+  "schemaVersion": 1,
   "cityId": "boston",
-  "status": "promoted",
-  "promotionEligible": true,
-  "boundaryId": "boston-boundary",
-  "source": "Official GIS",
-  "sourcePath": null,
-  "checksum": null,
-  "featureCount": null,
-  "geometry": "MultiPolygon",
-  "areaKm2": null,
-  "acquisitionDate": null,
-  "qa": {
-    "topologyValid": true,
-    "projectionValid": "EPSG:4326",
-    "featuresDense": true
-  },
-  "approvedBy": "admin",
-  "approvedAt": "2026-12-09T02:06:47.713511Z",
-  "registeredAt": "data/cities/boston/boundary/registered/boundary.geojson",
-  "registeredChecksum": null,
-  "notes": "Boundary registered from existing data"
+  "status": "blocked",
+  "blockingReasons": [
+    "Legacy boundary promotion metadata was not checksum-bound to a source receipt and cannot be treated as a current approval.",
+    "The bundled Boston boundary remains governed by the canonical city release manifest; a provenance-complete boundary review migration is required before this promotion record can be used independently."
+  ]
 }

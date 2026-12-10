@@ -40,6 +40,7 @@ outline.
 | City-directory visibility | Complete | Frontend catalog reconciliation now retains every canonical catalog identity when a successful API response is stale or incomplete; Tokyo is included in offline/static/API paths |
 | Generic new-city bootstrap | Complete | `scripts/init_city.py` now registers the canonical catalog entry, creates a clean upload-first workspace, validates identity inputs, and prints the shared next-step commands |
 | Bootstrap contract preflight | Complete | The initializer runs the same onboarding contract used by the API/UI and refuses to finish if the generated city is blocked |
+| All-city catalog gate | Complete, legacy migrations disclosed | Migrated legacy boundary and thermal-plan records for Boston, New York City, Chicago, Los Angeles, and Houston to shared fail-closed schemas; the all-city catalog validator now passes |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Review required | `metadata/boundary_promotion.json` passes the shared contract with all three required reviews pending; candidate is valid and within 1% of independent TMG area check |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
@@ -120,9 +121,13 @@ honest and intended state for this pass.
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
   the candidate geometry.
-- `make validate-city-catalog`: blocked by a pre-existing malformed Boston
-  `boundary_promotion.json` record. This is not caused by Tokyo and is not
-  being hidden or rewritten as part of Tokyo onboarding.
+- `make validate-city-catalog`: the pre-existing malformed Boston promotion
+  and thermal-plan records were migrated to valid fail-closed legacy records.
+  The all-city gate now has a truthful contract result instead of silently
+  accepting legacy approval metadata.
+- All-city validator result after the broader legacy migration: **passed** —
+  9 canonical cities and 16 aliases validated. Legacy records remain blocked
+  from independent promotion until provenance-complete migrations are done.
 
 The catalog validator blocker must be repaired before Tokyo reaches a release
 candidate, because the final acceptance gate is intentionally all-city rather
