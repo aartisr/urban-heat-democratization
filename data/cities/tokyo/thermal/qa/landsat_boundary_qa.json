@@ -1,0 +1,228 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "status": "diagnostic",
+  "inventory": "data/cities/tokyo/thermal/scene_inventory.json",
+  "inventorySha256": "44b7020eef5f14903b430ea7cbbbf748021b1e9b3fcba0c6bf1b31c9246d9d95",
+  "boundary": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+  "boundarySha256": "af5cfd75bb8b9c0556ded9764ae30c09243af624dd38199bbc760b27bf0a6882",
+  "truthStatus": "qa_diagnostic_not_observation",
+  "outputsPromoted": false,
+  "maxCloudCover": 25.0,
+  "candidateCount": 5,
+  "scannedCount": 5,
+  "scenes": [
+    {
+      "sceneId": "LC08_L2SP_107035_20260617_20260626_02_T1_ST",
+      "shape": [
+        1494,
+        2932
+      ],
+      "stMaskedPixels": 2457511,
+      "qaMaskedPixels": 2401305,
+      "qaInvalidPixelsAnyBits": 77524,
+      "qaRadsatInvalidPixels": 32,
+      "qaInvalidByBit": {
+        "0": 56206,
+        "1": 8942,
+        "2": 4,
+        "3": 5113,
+        "4": 10888,
+        "5": 0
+      },
+      "validPixelsBeforeReprojection": 1901554,
+      "validFractionBeforeReprojection": 0.4341043117444768,
+      "boundaryPixelsBeforeReprojection": 1979103,
+      "validFractionWithinBoundary": 0.9608160868838055,
+      "acquiredAt": "2026-06-17T01:15:01.611681Z",
+      "validRowRangeBeforeReprojection": [
+        13,
+        1492
+      ],
+      "sourceTransform": [
+        30.0,
+        0.0,
+        314235.0,
+        0.0,
+        -30.0,
+        3974505.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "interpretation": "This report describes the clipped source window before reprojection; it does not promote a thermal surface.",
+      "reportedCloudCover": 22.65,
+      "qaRank": 1
+    },
+    {
+      "sceneId": "LC08_L2SP_108035_20260710_20260716_02_T1_ST",
+      "shape": [
+        1494,
+        2866
+      ],
+      "stMaskedPixels": 3056363,
+      "qaMaskedPixels": 2310078,
+      "qaInvalidPixelsAnyBits": 973987,
+      "qaRadsatInvalidPixels": 59,
+      "qaInvalidByBit": {
+        "0": 746285,
+        "1": 84355,
+        "2": 0,
+        "3": 80148,
+        "4": 104606,
+        "5": 0
+      },
+      "validPixelsBeforeReprojection": 997680,
+      "validFractionBeforeReprojection": 0.23300459339100996,
+      "boundaryPixelsBeforeReprojection": 1971726,
+      "validFractionWithinBoundary": 0.5059932262393456,
+      "acquiredAt": "2026-07-10T01:21:25.299145Z",
+      "validRowRangeBeforeReprojection": [
+        10,
+        1492
+      ],
+      "sourceTransform": [
+        30.0,
+        0.0,
+        314235.0,
+        0.0,
+        -30.0,
+        3974505.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "interpretation": "This report describes the clipped source window before reprojection; it does not promote a thermal surface.",
+      "reportedCloudCover": 10.27,
+      "qaRank": 2
+    },
+    {
+      "sceneId": "LC08_L2SP_107035_20260601_20260612_02_T1_ST",
+      "shape": [
+        1494,
+        2932
+      ],
+      "stMaskedPixels": 2445640,
+      "qaMaskedPixels": 2401305,
+      "qaInvalidPixelsAnyBits": 1731220,
+      "qaRadsatInvalidPixels": 10,
+      "qaInvalidByBit": {
+        "0": 44335,
+        "1": 170207,
+        "2": 1367907,
+        "3": 1374309,
+        "4": 230656,
+        "5": 0
+      },
+      "validPixelsBeforeReprojection": 247877,
+      "validFractionBeforeReprojection": 0.05658765119596165,
+      "boundaryPixelsBeforeReprojection": 1979103,
+      "validFractionWithinBoundary": 0.125247144792363,
+      "acquiredAt": "2026-06-01T01:14:54.552601Z",
+      "validRowRangeBeforeReprojection": [
+        143,
+        1492
+      ],
+      "sourceTransform": [
+        30.0,
+        0.0,
+        314235.0,
+        0.0,
+        -30.0,
+        3974505.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "interpretation": "This report describes the clipped source window before reprojection; it does not promote a thermal surface.",
+      "reportedCloudCover": 15.19,
+      "qaRank": 3
+    },
+    {
+      "sceneId": "LC08_L2SP_107036_20260601_20260612_02_T1_ST",
+      "shape": [
+        631,
+        2932
+      ],
+      "stMaskedPixels": 1824487,
+      "qaMaskedPixels": 1266999,
+      "qaInvalidPixelsAnyBits": 557736,
+      "qaRadsatInvalidPixels": 0,
+      "qaInvalidByBit": {
+        "0": 557488,
+        "1": 21,
+        "2": 48,
+        "3": 7,
+        "4": 190,
+        "5": 0
+      },
+      "validPixelsBeforeReprojection": 25357,
+      "validFractionBeforeReprojection": 0.013705804900513055,
+      "boundaryPixelsBeforeReprojection": 583093,
+      "validFractionWithinBoundary": 0.043487059525667435,
+      "acquiredAt": "2026-06-01T01:15:18.439405Z",
+      "validRowRangeBeforeReprojection": [
+        247,
+        629
+      ],
+      "sourceTransform": [
+        30.0,
+        0.0,
+        314235.0,
+        0.0,
+        -30.0,
+        3948615.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "interpretation": "This report describes the clipped source window before reprojection; it does not promote a thermal surface.",
+      "reportedCloudCover": 6.11,
+      "qaRank": 4
+    },
+    {
+      "sceneId": "LC08_L2SP_107036_20260820_20260824_02_T1_ST",
+      "shape": [
+        631,
+        2932
+      ],
+      "stMaskedPixels": 1822648,
+      "qaMaskedPixels": 1266999,
+      "qaInvalidPixelsAnyBits": 574696,
+      "qaRadsatInvalidPixels": 0,
+      "qaInvalidByBit": {
+        "0": 555649,
+        "1": 4917,
+        "2": 9,
+        "3": 10708,
+        "4": 6741,
+        "5": 0
+      },
+      "validPixelsBeforeReprojection": 8397,
+      "validFractionBeforeReprojection": 0.004538693210932213,
+      "boundaryPixelsBeforeReprojection": 583093,
+      "validFractionWithinBoundary": 0.014400790268447743,
+      "acquiredAt": "2026-08-20T01:15:58.530439Z",
+      "validRowRangeBeforeReprojection": [
+        234,
+        629
+      ],
+      "sourceTransform": [
+        30.0,
+        0.0,
+        314235.0,
+        0.0,
+        -30.0,
+        3948615.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "interpretation": "This report describes the clipped source window before reprojection; it does not promote a thermal surface.",
+      "reportedCloudCover": 20.72,
+      "qaRank": 5
+    }
+  ],
+  "rankingPolicy": "qa_valid_boundary_coverage_then_recency",
+  "interpretation": "Ranked acquisition-window diagnostics only; metadata cloud cover only limits the scan and no scene is promoted automatically."
+}

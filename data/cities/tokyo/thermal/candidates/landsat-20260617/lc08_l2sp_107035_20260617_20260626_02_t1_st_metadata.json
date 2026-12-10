@@ -1,0 +1,90 @@
+{
+  "cityId": "tokyo",
+  "sceneId": "LC08_L2SP_107035_20260617_20260626_02_T1_ST",
+  "source": "Landsat Collection 2 Level-2 Surface Temperature",
+  "provider": "USGS LandsatLook STAC",
+  "sourceUrl": "https://landsatlook.usgs.gov/stac-server/collections/landsat-c2l2-st/items",
+  "sceneAssetUrl": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2026/107/035/LC08_L2SP_107035_20260617_20260626_02_T1/LC08_L2SP_107035_20260617_20260626_02_T1_ST_B10.TIF",
+  "qaAssetUrl": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2026/107/035/LC08_L2SP_107035_20260617_20260626_02_T1/LC08_L2SP_107035_20260617_20260626_02_T1_QA_PIXEL.TIF",
+  "qaRadsatAssetUrl": "https://landsateuwest.blob.core.windows.net/landsat-c2/level-2/standard/oli-tirs/2026/107/035/LC08_L2SP_107035_20260617_20260626_02_T1/LC08_L2SP_107035_20260617_20260626_02_T1_QA_RADSAT.TIF",
+  "accessMirror": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/landsat-c2-l2/items/LC08_L2SP_107035_20260617_02_T1",
+  "capturedAt": "2026-06-17T01:15:01.611681Z",
+  "retrievedAt": "2026-12-10T15:55:07.627476+00:00",
+  "crs": "EPSG:4326",
+  "sourceCrs": "EPSG:32654",
+  "sourceResolutionM": 100,
+  "bounds_wgs84": [
+    138.94167461182778,
+    35.4933588028653,
+    139.92152451404527,
+    35.90996518601252
+  ],
+  "transform_wgs84": [
+    0.00032062842424485473,
+    0.0,
+    138.94167461182778,
+    0.0,
+    -0.00032062842424485473,
+    35.90996518601252,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "gridResolutionDegrees": [
+    0.00032062842424485473,
+    0.00032062842424485473
+  ],
+  "resampling": "nearest",
+  "units": "degrees Celsius",
+  "conversion": "C = DN * 0.00341802 + 149.0 - 273.15",
+  "qaMaskBitsExcluded": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "shape": [
+    1299,
+    3056
+  ],
+  "validPixelCount": 1656937,
+  "totalPixelCount": 3969744,
+  "coverageFraction": 0.41739139853854557,
+  "boundaryPixelCount": 1726197,
+  "coverageFractionWithinBoundary": 0.9598771171540675,
+  "minTempC": 20.1348876953125,
+  "maxTempC": 58.085174560546875,
+  "meanTempC": 39.15864944458008,
+  "stdTempC": 8.224040031433105,
+  "truthStatus": "observed",
+  "limitations": [
+    "Land-surface temperature is not near-surface air temperature or personal exposure.",
+    "Cloud, shadow, snow, fill, and related QA pixels were excluded using QA_PIXEL bits.",
+    "Radiometric saturation and terrain occlusion were excluded using QA_RADSAT.",
+    "This is one daytime scene and does not represent a seasonal or citywide average."
+  ],
+  "arrayPath": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_lst_celsius.npy",
+  "validMaskPath": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_valid_mask.npy",
+  "arraySha256": "17af27ec9ae8fd75f9e77013cb8afbc20bd04f72bda0be96f988b61115e60a23",
+  "validMaskSha256": "e144381f5db0772875212539c4a8f23696cd62c2aa6998ab185ff046303c4a72",
+  "outputsPromoted": false,
+  "promotionStatus": "candidate_not_promoted",
+  "processingApproval": {
+    "plan": "data/cities/tokyo/metadata/thermal_acquisition_plan.json",
+    "planSha256": "1e8dc58a7a20bf46abbc9703e49e8159e50db78bcba2703800db4b38754349cd",
+    "sceneQaSha256": "7a055f071be7d0d0a96de182703f74dc1fd4e1d39e937240494f5211c82574c2",
+    "reviewer": "project-owner",
+    "reviewedAt": "2026-12-10",
+    "processingInputs": {
+      "cityId": "tokyo",
+      "qaReport": "data/cities/tokyo/thermal/qa/landsat_boundary_qa.json",
+      "qaReportSha256": "7a055f071be7d0d0a96de182703f74dc1fd4e1d39e937240494f5211c82574c2",
+      "inventory": "data/cities/tokyo/thermal/scene_inventory.json",
+      "inventorySha256": "44b7020eef5f14903b430ea7cbbbf748021b1e9b3fcba0c6bf1b31c9246d9d95",
+      "boundary": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+      "boundarySha256": "af5cfd75bb8b9c0556ded9764ae30c09243af624dd38199bbc760b27bf0a6882"
+    }
+  }
+}

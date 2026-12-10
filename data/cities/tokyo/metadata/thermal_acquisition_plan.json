@@ -65,11 +65,23 @@
   },
   "nextStep": "Query both adapters for the approved window, preserve provider responses and rejected candidates, then rank only by QA-valid coverage inside the registered mainland boundary.",
   "outputsPromoted": false,
+  "processingReview": {
+    "decision": "approved",
+    "evidence": "Approved the top-ranked Tokyo Landsat candidate for bounded processing only. The checksum-bound diagnostic reports 96.0816% valid pixels within the registered mainland boundary before reprojection; lower-ranked candidates are retained for audit. This approval does not promote a thermal observation or establish citywide coverage.",
+    "reviewedAt": "2026-12-10",
+    "reviewer": "project-owner",
+    "sceneQaSha256": "7a055f071be7d0d0a96de182703f74dc1fd4e1d39e937240494f5211c82574c2",
+    "selectedSceneId": "LC08_L2SP_107035_20260617_20260626_02_T1_ST"
+  },
   "sceneInventory": {
     "path": "data/cities/tokyo/thermal/scene_inventory.json",
     "sha256": "44b7020eef5f14903b430ea7cbbbf748021b1e9b3fcba0c6bf1b31c9246d9d95"
   },
+  "sceneQa": {
+    "path": "data/cities/tokyo/thermal/qa/landsat_boundary_qa.json",
+    "sha256": "7a055f071be7d0d0a96de182703f74dc1fd4e1d39e937240494f5211c82574c2"
+  },
   "schemaVersion": 1,
-  "status": "inventory_ready",
+  "status": "processing_approved",
   "truthStatus": "planned_not_observed"
 }

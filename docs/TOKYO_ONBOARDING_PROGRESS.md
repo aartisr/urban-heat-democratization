@@ -45,7 +45,7 @@ outline.
 | Thermal acquisition planning | Inventory-ready | Tokyo now has a valid Landsat-primary/ECOSTRESS-secondary acquisition plan, an approved June–September inventory window, captured provider metadata, explicit QA rules, and no-promote semantics |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Complete and registered | Three accountable reviews approved; canonical mainland geometry is checksum-bound and registered through the shared promotion gate |
-| Thermal acquisition | Inventory ready, not promoted | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured for 2026-06-01 through 2026-09-30; exact responses and hashes are registered, but no scene is treated as an observation |
+| Thermal acquisition | Candidate processed, review required | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the top Landsat candidate is QA-masked, 95.99% valid within the boundary, and remains explicitly non-promoted |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
 | Full release/deployment parity | Blocked by all evidence gates | Must pass clean-checkout, asset, API, browser, and production checks |
@@ -127,6 +127,17 @@ honest and intended state for this pass.
   now reports `status=inventory_ready`; `scene_inventory.json` and both exact
   provider responses are checksum-bound, with `truthStatus` explicitly set to
   `provider_metadata_not_observations` and `outputsPromoted=false`.
+- Thermal QA ranking and processing: five Landsat candidates met the bounded
+  25% reported-cloud scan filter. The top candidate,
+  `LC08_L2SP_107035_20260617_20260626_02_T1_ST`, measured 96.0816% valid
+  coverage before reprojection and processed to 95.9877% valid coverage within
+  the canonical boundary. The resulting observed candidate contains
+  1,656,937 valid pixels, is checksum-bound to the inventory, QA report,
+  boundary, and processing approval, and remains `candidate_not_promoted`.
+- Thermal candidate review: `thermal_candidate_review.json` validates with
+  all automated checks passing, but remains `review_required` with all three
+  accountable review gates pending. No released thermal map or downstream
+  spectral/action layer is inferred from this candidate.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -151,12 +162,12 @@ dataset is captured; this is a scope decision, not boundary approval.
 ## Next sequential slice
 
 Boundary review and registration are complete for the explicitly selected
-Tokyo Metropolis mainland scope. Thermal scene discovery is also complete as
-an inventory-only transaction. The next active slice is to rank candidates by
-QA-valid boundary coverage, download a selected Landsat/ECOSTRESS candidate,
-apply source-specific masks, and produce a non-promoted QA report. No thermal
-surface, spectral layer, or action-readiness result may be released from
-inventory metadata alone.
+Tokyo Metropolis mainland scope. Thermal inventory discovery, candidate
+ranking, and one Landsat processing pass are complete. The next active slice
+is accountable review of source/QA, spatial coverage, and interpretation/scope
+for the non-promoted candidate, followed by independent ECOSTRESS selection
+and comparison. No released thermal surface, spectral layer, or
+action-readiness result may be inferred from this candidate alone.
 
 ## Release principles
 

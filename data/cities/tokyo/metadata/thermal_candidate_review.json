@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "status": "review_required",
+  "truthStatus": "candidate_review_not_released_evidence",
+  "outputsPromoted": false,
+  "candidate": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_metadata.json",
+  "candidateSha256": "4c0e144ded35920f34a055e90ab1f23d7222085eb670da64be9f447f2c62f0c5",
+  "sceneId": "LC08_L2SP_107035_20260617_20260626_02_T1_ST",
+  "evidenceChain": {
+    "boundary": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+    "boundarySha256": "af5cfd75bb8b9c0556ded9764ae30c09243af624dd38199bbc760b27bf0a6882",
+    "sceneQa": "data/cities/tokyo/thermal/qa/landsat_boundary_qa.json",
+    "sceneQaSha256": "7a055f071be7d0d0a96de182703f74dc1fd4e1d39e937240494f5211c82574c2",
+    "processingPlan": "data/cities/tokyo/metadata/thermal_acquisition_plan.json",
+    "processingPlanSha256": "1e8dc58a7a20bf46abbc9703e49e8159e50db78bcba2703800db4b38754349cd"
+  },
+  "automatedChecks": [
+    {
+      "id": "candidate_contract",
+      "passed": true,
+      "detail": "Candidate arrays, mask, units, paths, checksums, and non-promotion state passed."
+    },
+    {
+      "id": "qa_selection",
+      "passed": true,
+      "detail": "Candidate matches the approved top-ranked QA scene."
+    },
+    {
+      "id": "boundary_binding",
+      "passed": true,
+      "detail": "QA report remains bound to the canonical boundary checksum."
+    },
+    {
+      "id": "within_boundary_coverage",
+      "passed": true,
+      "detail": "Post-reprojection valid coverage is 95.987712%; the generic review floor is 95%."
+    },
+    {
+      "id": "non_promotion",
+      "passed": true,
+      "detail": "Candidate remains unavailable to released map and scenario capabilities."
+    }
+  ],
+  "reviewGates": [
+    {
+      "id": "source_and_qa",
+      "decision": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "evidence": null
+    },
+    {
+      "id": "spatial_coverage",
+      "decision": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "evidence": null
+    },
+    {
+      "id": "interpretation_and_scope",
+      "decision": "pending",
+      "reviewer": null,
+      "reviewedAt": null,
+      "evidence": null
+    }
+  ],
+  "promotionEligible": false,
+  "limitations": [
+    "Land-surface temperature is not near-surface air temperature or personal exposure.",
+    "Cloud, shadow, snow, fill, and related QA pixels were excluded using QA_PIXEL bits.",
+    "Radiometric saturation and terrain occlusion were excluded using QA_RADSAT.",
+    "This is one daytime scene and does not represent a seasonal or citywide average."
+  ],
+  "nextStep": "Assign accountable reviewers for source/QA, spatial coverage, and interpretation/scope. Promotion remains impossible while any decision is pending."
+}
