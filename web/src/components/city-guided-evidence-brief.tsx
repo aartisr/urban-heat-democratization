@@ -25,6 +25,7 @@ type CityGuidedEvidenceBriefProps = {
     focus: undefined;
     sourceLayer: undefined;
     selectedLabel: undefined;
+    selectedTargetId: undefined;
   };
   onOpenAtlas: () => void;
 };

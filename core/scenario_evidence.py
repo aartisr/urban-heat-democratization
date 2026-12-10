@@ -14,7 +14,6 @@ from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
 
 from .city_artifact_contract import load_manifest, validate_manifest_artifacts
 from .city_release_contract import validate_city_release_state
@@ -39,6 +38,8 @@ class ScenarioTarget:
     source_artifact_id: str
     source_checksum: str
     truth_status: str
+    source_feature_id: str
+    geometry_bounds: tuple[float, float, float, float] | None
 
     def to_dict(self) -> dict[str, object]:
         return asdict(self)
@@ -93,6 +94,26 @@ def _feature_id(feature: dict[str, object], properties: dict[str, object], index
         if isinstance(value, (str, int)) and str(value).strip():
             return str(value).strip()
     return f"feature-{index}"
+
+
+def _geometry_bounds(geometry: object) -> tuple[float, float, float, float] | None:
+    coordinates: list[tuple[float, float]] = []
+
+    def visit(value: object) -> None:
+        if isinstance(value, (list, tuple)):
+            if len(value) >= 2 and all(isinstance(item, (int, float)) for item in value[:2]):
+                coordinates.append((float(value[0]), float(value[1])))
+                return
+            for child in value:
+                visit(child)
+
+    if isinstance(geometry, dict):
+        visit(geometry.get("coordinates"))
+    if not coordinates:
+        return None
+    lngs = [point[0] for point in coordinates]
+    lats = [point[1] for point in coordinates]
+    return (min(lngs), min(lats), max(lngs), max(lats))
 
 
 def _load_payload(root: Path, relative_path: str) -> tuple[Path | None, dict[str, object] | None, str | None]:
@@ -219,7 +240,8 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
         if score is None or not 0 <= score <= 100:
             continue
         component = str(properties.get("componentId") or properties.get("spectralComponentId") or "unscoped")
-        target_id = f"{key}:{checksum[:12]}:{_feature_id(feature, properties, index)}"
+        source_feature_id = _feature_id(feature, properties, index)
+        target_id = f"{key}:{checksum[:12]}:{source_feature_id}"
         targets.append(ScenarioTarget(
             target_id=target_id,
             city_id=key,
@@ -232,6 +254,8 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
             source_artifact_id=role,
             source_checksum=checksum,
             truth_status=str(properties.get("truthStatus") or "derived_planning_proxy"),
+            source_feature_id=source_feature_id,
+            geometry_bounds=_geometry_bounds(feature.get("geometry")),
         ))
     targets.sort(key=lambda target: (-target.action_readiness_score, target.component_id, target.target_id))
     bounded_targets = tuple(targets[:MAX_SCENARIO_TARGETS])

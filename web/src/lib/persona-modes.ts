@@ -30,6 +30,7 @@ export const scenarioSearchBase = {
   focus: undefined,
   sourceLayer: undefined,
   selectedLabel: undefined,
+  selectedTargetId: undefined,
 };
 
 export const personaModeProfiles: Record<PersonaModeId, PersonaModeProfile> = {

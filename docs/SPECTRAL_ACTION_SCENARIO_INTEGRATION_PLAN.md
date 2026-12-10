@@ -13,8 +13,9 @@
 - **Completed:** API response contract and scenario UI disclosure for spectral-connected versus generic scenarios.
 - **Completed:** data-driven intervention applicability configuration and evidence-aware combined scoring.
 - **Completed:** deterministic target selection across the highest-scoring bounded targets and spectral-aware redistribution of ranking-only budget shares.
+- **Completed:** stable map-selected target IDs now travel into scenario preview/generation, are validated against the current artifact index, and return bounded target geometry metadata.
 - **Completed:** focused regression tests and frontend type/build validation.
-- **Next:** connect map-selected target IDs to the backend request and add bounded target geometry responses; then add component-coverage constraints and richer intervention-specific applicability validation.
+- **Next:** add component-coverage constraints and richer intervention-specific applicability validation; then expose bounded selected-target geometry as an optional map highlight layer.
 
 ## 1. Executive decision
 

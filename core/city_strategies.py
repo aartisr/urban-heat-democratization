@@ -458,6 +458,7 @@ def attach_spatial_evidence(
     cheeger_max = max(cheeger_values, default=0.0)
     fiedler_max = max(fiedler_values, default=0.0)
     used_target_ids: set[str] = set()
+    selected_target_id = evidence_context.get("selectedTargetId")
 
     def target_signal(target: dict[str, object], action: dict[str, object]) -> tuple[float, list[str]]:
         applicability = action.get("spatialEvidence")
@@ -487,7 +488,15 @@ def attach_spatial_evidence(
             targets[: min(32, len(targets))],
             key=lambda target: (-target_signal(target, action)[0], str(target.get("targetId", target.get("target_id")))),
         )
-        target = next((candidate for candidate in ranked_targets if str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids), ranked_targets[0])
+        selected_candidate = next(
+            (
+                candidate for candidate in targets
+                if selected_target_id
+                and str(candidate.get("sourceFeatureId", candidate.get("source_feature_id"))) == str(selected_target_id)
+            ),
+            None,
+        ) if index == 0 else None
+        target = selected_candidate or next((candidate for candidate in ranked_targets if str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids), ranked_targets[0])
         target_id = str(target.get("targetId", target.get("target_id")))
         target_score = float(target.get("actionReadinessScore", target.get("action_readiness_score", 0)) or 0)
         spatial_score, evidence_fields = target_signal(target, action)
@@ -499,6 +508,11 @@ def attach_spatial_evidence(
             "cityId": str(evidence_context.get("cityId", "")),
             "componentId": str(target.get("componentId", target.get("component_id", "unscoped"))),
             "targetScore": round(target_score, 4),
+            "targetBounds": (
+                list(target.get("geometryBounds", target.get("geometry_bounds")))
+                if isinstance(target.get("geometryBounds", target.get("geometry_bounds")), (list, tuple))
+                else None
+            ),
             "evidenceMode": "spectral_action_readiness",
             "evidenceFields": fields,
             "spatialEvidenceFields": evidence_fields,
@@ -919,6 +933,7 @@ def benchmark_scenario(
             "targetCount": int(evidence_context.get("targetCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
             "eligibleTargetCount": int(evidence_context.get("eligibleTargetCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
             "componentCount": int(evidence_context.get("componentCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
+            "selectedTarget": evidence_context.get("selectedTarget") if isinstance(evidence_context, dict) and isinstance(evidence_context.get("selectedTarget"), dict) else None,
             "limitations": [str(item) for item in evidence_context.get("limitations", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else ["Generic comparative benchmark; spectral evidence was not used."],
             "diagnostics": [str(item) for item in evidence_context.get("diagnostics", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else [],
         },

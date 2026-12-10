@@ -66,7 +66,7 @@ export function RunsPage() {
             {featuredBundledCity ? (
               <Link to="/cities/$cityId" params={{ cityId: featuredBundledCity.cityId }} className="button-link">Open bundled city</Link>
             ) : null}
-            <Link to="/scenarios" search={{ cityId: undefined, budgetUsd: undefined, focus: undefined, sourceLayer: undefined, selectedLabel: undefined }} className="button-link secondary">Test scenarios</Link>
+            <Link to="/scenarios" search={{ cityId: undefined, budgetUsd: undefined, focus: undefined, sourceLayer: undefined, selectedLabel: undefined, selectedTargetId: undefined }} className="button-link secondary">Test scenarios</Link>
           </div>
         </article>
       </div>

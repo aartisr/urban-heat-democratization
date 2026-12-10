@@ -239,6 +239,13 @@ function overlayFeature(overlay: CityMapOverlay): GeoJsonFeature | null {
   };
 }
 
+function overlaySourceTargetId(entry: OverlayEntry | null): string | undefined {
+  if (!entry) return undefined;
+  const properties = entry.overlay.properties ?? {};
+  const candidate = properties.cellId ?? properties.cell_id ?? properties.targetId ?? properties.gridId;
+  return typeof candidate === "string" || typeof candidate === "number" ? String(candidate) : undefined;
+}
+
 function overlayCentroid(overlay: CityMapOverlay) {
   if (!overlay.points.length) {
     return null;
@@ -4035,7 +4042,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                     <Link
                       key={item}
                       to="/scenarios"
-                      search={{ cityId: data.cityId, budgetUsd: selectedScenarioBudget, focus: item, sourceLayer: selectedEntry.layerLabel, selectedLabel: selectedEntry.overlay.label }}
+                      search={{ cityId: data.cityId, budgetUsd: selectedScenarioBudget, focus: item, sourceLayer: selectedEntry.layerLabel, selectedLabel: selectedEntry.overlay.label, selectedTargetId: overlaySourceTargetId(selectedEntry) }}
                       className="mitigation-chip"
                     >
                       {item}
@@ -4308,6 +4315,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                           focus: item,
                           sourceLayer: selectedEntry.layerLabel,
                           selectedLabel: selectedEntry.overlay.label,
+                          selectedTargetId: overlaySourceTargetId(selectedEntry),
                         }}
                         className="mitigation-chip"
                       >

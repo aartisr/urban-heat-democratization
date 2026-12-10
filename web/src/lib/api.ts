@@ -564,14 +564,14 @@ export async function listScenarios(cityId?: string, signal?: AbortSignal): Prom
   return fetchJson<ScenarioRecord[]>(`/v1/scenarios${query}`, { signal });
 }
 
-type WhatIfGenerationOptions = { label?: string; presetKey?: string | null; planningMode?: PlanningMode };
+type WhatIfGenerationOptions = { label?: string; presetKey?: string | null; planningMode?: PlanningMode; selectedTargetId?: string | null };
 
 /** Stateless comparison source; safe across serverless cold starts and deployments. */
 export async function previewWhatIfScenario(
   cityId: string,
   budgetUsd: number,
   planningMode: PlanningMode,
-  options?: Pick<WhatIfGenerationOptions, "label" | "presetKey">,
+  options?: Pick<WhatIfGenerationOptions, "label" | "presetKey" | "selectedTargetId">,
   signal?: AbortSignal,
 ): Promise<ScenarioRecord> {
   return fetchPublicComputation<ScenarioRecord>(
@@ -582,6 +582,7 @@ export async function previewWhatIfScenario(
       planning_mode: planningMode,
       label: options?.label?.trim(),
       preset_key: options?.presetKey?.trim(),
+      selected_target_id: options?.selectedTargetId?.trim(),
     },
     SCENARIO_PREVIEW_TIMEOUT_MS,
     signal,
@@ -617,7 +618,7 @@ export async function createWhatIfScenarios(
 export async function resetAndGenerateScenarios(
   cityId: string,
   budgetUsd: number,
-  options?: { label?: string; presetKey?: string | null; planningMode?: PlanningMode },
+  options?: { label?: string; presetKey?: string | null; planningMode?: PlanningMode; selectedTargetId?: string | null },
 ): Promise<{ clearedCount: number; scenario: ScenarioRecord }> {
   return fetchJson<{ clearedCount: number; scenario: ScenarioRecord }>("/v1/scenarios/reset", {
     method: "POST",
@@ -626,6 +627,7 @@ export async function resetAndGenerateScenarios(
       budgetUsd,
       label: options?.label,
       presetKey: options?.presetKey ?? null,
+      selectedTargetId: options?.selectedTargetId ?? null,
       planningMode: options?.planningMode ?? "best_under_budget",
     }),
   });

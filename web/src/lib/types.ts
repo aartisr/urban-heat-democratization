@@ -105,6 +105,7 @@ export type ScenarioAction = {
   evidenceRuleVersion?: string | null;
   sourceArtifactIds?: string[];
   sourceChecksums?: string[];
+  targetBounds?: [number, number, number, number] | null;
   truthStatus?: string;
   limitations?: string[];
 };
@@ -120,6 +121,7 @@ export type ScenarioEvidenceContext = {
   componentCount?: number;
   limitations?: string[];
   diagnostics?: string[];
+  selectedTarget?: Record<string, unknown> | null;
 };
 
 export type ScenarioAllocationSummary = {

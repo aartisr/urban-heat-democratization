@@ -240,6 +240,7 @@ class ScenarioActionResponse(BaseModel):
     evidenceRuleVersion: str | None = None
     sourceArtifactIds: list[str] = []
     sourceChecksums: list[str] = []
+    targetBounds: list[float] | None = None
     truthStatus: str = "derived_planning_proxy"
     limitations: list[str] = []
 
@@ -756,6 +757,7 @@ class InterventionRecordResponse(BaseModel):
 class ScenarioCreateRequest(BaseModel):
     city_id: str = Field(alias="cityId")
     budget_usd: int = Field(alias="budgetUsd", ge=1)
+    selected_target_id: str | None = Field(default=None, alias="selectedTargetId", max_length=160)
     label: str | None = None
     preset_key: str | None = Field(default=None, alias="presetKey")
     planning_mode: str = Field(default="best_under_budget", alias="planningMode")
@@ -2722,10 +2724,37 @@ def _benchmark_scenario(
     label: str | None = None,
     preset_key: str | None = None,
     planning_mode: str = "best_under_budget",
+    selected_target_id: str | None = None,
 ) -> dict[str, object]:
     try:
         city_name = str(_CITY_STORE.get(city_id, {}).get("name", city_id.replace("-", " ").title()))
         normalized_planning_mode = normalize_planning_mode(planning_mode)
+        evidence_context = _recommendation_evidence_context(city_id)
+        normalized_target = selected_target_id.strip() if selected_target_id and selected_target_id.strip() else None
+        if normalized_target:
+            targets = [target for target in evidence_context.get("targets", []) if isinstance(target, dict)]
+            selected = next(
+                (
+                    target for target in targets
+                    if normalized_target in {
+                        str(target.get("sourceFeatureId", target.get("source_feature_id", ""))),
+                        str(target.get("targetId", target.get("target_id", ""))),
+                    }
+                ),
+                None,
+            )
+            evidence_context = dict(evidence_context)
+            evidence_context["selectedTargetId"] = normalized_target
+            if selected is None:
+                evidence_context["available"] = False
+                evidence_context["mode"] = "evidence_unavailable"
+                evidence_context["status"] = "selected_target_unavailable"
+                evidence_context["diagnostics"] = [
+                    *[str(item) for item in evidence_context.get("diagnostics", []) if isinstance(item, str)],
+                    "The selected target is not present in the current city evidence index; no target was substituted.",
+                ]
+            else:
+                evidence_context["selectedTarget"] = selected
         return benchmark_scenario(
             city_id,
             city_name,
@@ -2735,7 +2764,7 @@ def _benchmark_scenario(
             label=label,
             preset_key=preset_key,
             planning_mode=normalized_planning_mode,
-            evidence_context=_recommendation_evidence_context(city_id),
+            evidence_context=evidence_context,
         )
     except Exception as e:
         logger.error(f"Error creating benchmark scenario for {city_id} with budget ${budget_usd}: {str(e)}", exc_info=True)
@@ -4318,6 +4347,7 @@ async def preview_scenario(
     planning_mode: str = "best_under_budget",
     label: Annotated[str | None, Query(max_length=160)] = None,
     preset_key: Annotated[str | None, Query(max_length=80)] = None,
+    selected_target_id: Annotated[str | None, Query(max_length=160)] = None,
 ):
     """Compute a read-only what-if without relying on serverless storage."""
     if city_id not in _CITY_STORE:
@@ -4331,9 +4361,10 @@ async def preview_scenario(
         label=normalized_label,
         preset_key=normalized_preset,
         planning_mode=normalized_mode,
+        selected_target_id=selected_target_id,
     )
     fingerprint = hashlib.sha256(
-        f"{city_id}|{budget_usd}|{normalized_mode}|{normalized_label or ''}|{normalized_preset or ''}".encode()
+        f"{city_id}|{budget_usd}|{normalized_mode}|{normalized_label or ''}|{normalized_preset or ''}|{selected_target_id or ''}".encode()
     ).hexdigest()[:12]
     record["id"] = f"preview-{fingerprint}"
     return ScenarioRecordResponse.model_validate(record)
@@ -4363,6 +4394,7 @@ async def create_what_if(request: ScenarioCreateRequest, http_request: Request):
             label=request.label,
             preset_key=request.preset_key,
             planning_mode=request.planning_mode,
+            selected_target_id=request.selected_target_id,
         )
         with _RUNTIME_STATE_LOCK:
             _SCENARIO_STORE.insert(0, record)
@@ -4395,6 +4427,7 @@ async def reset_scenarios(request: ScenarioResetRequest, http_request: Request):
             label=request.label,
             preset_key=request.preset_key,
             planning_mode=request.planning_mode,
+            selected_target_id=request.selected_target_id,
         )
         with _RUNTIME_STATE_LOCK:
             _SCENARIO_STORE.insert(0, record)

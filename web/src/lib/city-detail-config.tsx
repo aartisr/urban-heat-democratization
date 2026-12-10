@@ -68,6 +68,7 @@ export function buildScenarioSearch(cityId: string, budgetUsd: number) {
     focus: undefined,
     sourceLayer: undefined,
     selectedLabel: undefined,
+    selectedTargetId: undefined,
   };
 }
 

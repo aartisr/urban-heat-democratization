@@ -70,6 +70,7 @@ function validateScenariosSearch(search: Record<string, unknown>) {
     focus: typeof search.focus === "string" ? search.focus : undefined,
     sourceLayer: typeof search.sourceLayer === "string" ? search.sourceLayer : undefined,
     selectedLabel: typeof search.selectedLabel === "string" ? search.selectedLabel : undefined,
+    selectedTargetId: typeof search.selectedTargetId === "string" ? search.selectedTargetId : undefined,
   };
 }
 
@@ -88,6 +89,7 @@ const baseScenarioSearch = {
   focus: undefined,
   sourceLayer: undefined,
   selectedLabel: undefined,
+  selectedTargetId: undefined,
 };
 
 const navItems: Array<{

@@ -88,3 +88,21 @@ def test_spatial_score_changes_ranking_only_budget_distribution():
     assert enriched[0]["combinedPriorityScore"] > 0
     assert sum(int(item["allocatedBudgetUsd"]) for item in enriched) == 1000
     assert all(item["evidenceMode"] == "spectral_action_readiness" for item in enriched)
+
+
+def test_selected_target_is_first_class_and_geometry_is_bounded():
+    resolve_scenario_evidence.cache_clear()
+    context = resolve_scenario_evidence(str(ROOT), "boston")
+    target = context.targets[0]
+    actions = [{"interventionId": "street-trees", "priorityRank": 1, "rankingScore": 100.0, "costStatus": "ranking_only", "allocatedBudgetUsd": 100, "allocationBasis": "ranked"}]
+    enriched = attach_spatial_evidence(actions, {
+        "available": True,
+        "cityId": "boston",
+        "selectedTargetId": target.source_feature_id,
+        "ruleVersion": "spectral-action-v1",
+        "targets": [target.to_dict()],
+        "limitations": [],
+    })
+
+    assert enriched[0]["targetId"] == target.target_id
+    assert enriched[0]["targetBounds"] == (list(target.geometry_bounds) if target.geometry_bounds else None)

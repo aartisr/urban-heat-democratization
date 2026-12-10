@@ -24,7 +24,7 @@ export function CityContextActions({ cityId }: { cityId: string }) {
         <Link
           to="/scenarios"
           preload="intent"
-          search={{ cityId, budgetUsd: undefined, focus: undefined, sourceLayer: undefined, selectedLabel: undefined }}
+          search={{ cityId, budgetUsd: undefined, focus: undefined, sourceLayer: undefined, selectedLabel: undefined, selectedTargetId: undefined }}
           className="button-link secondary"
         >
           Open scenarios for this city

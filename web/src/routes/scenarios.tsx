@@ -667,6 +667,7 @@ export function ScenariosPage() {
   // Boston study default; choose the first bundled catalog city only after the
   // catalog loads, while preserving a city supplied in the URL.
   const [cityId, setCityId] = useState(search.cityId ?? "");
+  const activeSelectedTargetId = search.cityId === cityId ? search.selectedTargetId : undefined;
   const initialBudgetUsd = search.budgetUsd ?? modePreset.budgetUsd;
   const [budgetUsd, setBudgetUsdState] = useState(initialBudgetUsd);
   const [budgetInput, setBudgetInput] = useState(String(initialBudgetUsd));
@@ -706,8 +707,8 @@ export function ScenariosPage() {
   const interventionsQuery = useQuery({ queryKey: ["interventions"], queryFn: listInterventions });
   const scenariosQuery = useQuery({ queryKey: ["scenarios", cityId], queryFn: ({ signal }) => listScenarios(cityId, signal), enabled: Boolean(cityId) });
   const previewQuery = useQuery({
-    queryKey: ["scenario-preview", cityId, previewBudgetUsd, planningMode],
-    queryFn: ({ signal }) => previewWhatIfScenario(cityId, previewBudgetUsd, planningMode, undefined, signal),
+    queryKey: ["scenario-preview", cityId, previewBudgetUsd, planningMode, activeSelectedTargetId],
+    queryFn: ({ signal }) => previewWhatIfScenario(cityId, previewBudgetUsd, planningMode, { selectedTargetId: activeSelectedTargetId }, signal),
     enabled: Boolean(cityId) && Number.isSafeInteger(previewBudgetUsd) && previewBudgetUsd >= 1,
     staleTime: 5 * 60 * 1000,
   });
@@ -736,6 +737,7 @@ export function ScenariosPage() {
       // map and therefore never performs the expensive in-place teardown.
       const nextUrl = new URL(window.location.href);
       nextUrl.searchParams.set("cityId", nextCityId);
+      nextUrl.searchParams.delete("selectedTargetId");
       window.location.assign(nextUrl);
       return;
     }
@@ -754,8 +756,8 @@ export function ScenariosPage() {
     mutationFn: ({ nextCityId, nextBudgetUsd, nextOptions }: {
       nextCityId: string;
       nextBudgetUsd: number;
-      nextOptions?: { label?: string; presetKey?: string | null; planningMode?: PlanningMode };
-    }) => createWhatIfScenarios(nextCityId, nextBudgetUsd, nextOptions),
+      nextOptions?: { label?: string; presetKey?: string | null; planningMode?: PlanningMode; selectedTargetId?: string | null };
+    }) => createWhatIfScenarios(nextCityId, nextBudgetUsd, { ...nextOptions, selectedTargetId: nextOptions?.selectedTargetId ?? (nextCityId === cityId ? activeSelectedTargetId : undefined) }),
     onSuccess: async (scenario, variables) => {
       queryClient.setQueryData<ScenarioRecord[]>(["scenarios", variables.nextCityId], (records) => upsertScenario(records, scenario));
       await queryClient.invalidateQueries({ queryKey: ["scenarios", variables.nextCityId], refetchType: "none" });
@@ -780,8 +782,8 @@ export function ScenariosPage() {
     mutationFn: ({ nextCityId, nextBudgetUsd, nextOptions }: {
       nextCityId: string;
       nextBudgetUsd: number;
-      nextOptions?: { label?: string; presetKey?: string | null; planningMode?: PlanningMode };
-    }) => createWhatIfScenarios(nextCityId, nextBudgetUsd, nextOptions),
+      nextOptions?: { label?: string; presetKey?: string | null; planningMode?: PlanningMode; selectedTargetId?: string | null };
+    }) => createWhatIfScenarios(nextCityId, nextBudgetUsd, { ...nextOptions, selectedTargetId: nextOptions?.selectedTargetId ?? (nextCityId === cityId ? activeSelectedTargetId : undefined) }),
     onSuccess: async (scenario, variables) => {
       const clearedCount = queryClient.getQueryData<ScenarioRecord[]>(["scenarios", variables.nextCityId])?.length ?? 0;
       queryClient.setQueryData<ScenarioRecord[]>(["scenarios", variables.nextCityId], [scenario]);
