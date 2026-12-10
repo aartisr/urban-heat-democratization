@@ -395,6 +395,85 @@ The deployment must be tested from the deployed URL, not only from a local
 dev server. Record the deployed commit, build ID, artifact counts, and API
 response checks in the Tokyo progress log before announcing release.
 
+## Canonical contract shapes
+
+### Catalog entry
+
+The initial catalog record should be conservative and contain no unvalidated
+artifact paths:
+
+```json
+{
+  "id": "tokyo",
+  "name": "Tokyo",
+  "region": "Kanto, Japan",
+  "aliases": ["tokyo-japan", "tokyo-to"],
+  "boundaryCandidates": [],
+  "requiresUploadedBoundary": true,
+  "bundled": false
+}
+```
+
+Add `expectedBounds` only after the selected jurisdiction boundary has passed
+geometry QA. A city-center coordinate or a Greater Tokyo envelope is not a
+substitute for the selected study boundary.
+
+### Map-layer manifest
+
+Once real artifacts exist, the manifest becomes the only runtime layer-path
+source. It must validate `cityId`, schema version, repository-contained paths,
+file existence, field mappings, scope, truth status, and release state:
+
+```json
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "boundary": "data/cities/tokyo/boundary/municipal_boundary.geojson",
+  "layers": {
+    "cheeger": "data/cities/tokyo/overlays/cheeger_bottleneck.geojson",
+    "coolingAccess": "data/cities/tokyo/overlays/cooling_access.geojson"
+  },
+  "thermalMetadata": "data/cities/tokyo/metadata/thermal_sources.json",
+  "reviewOnly": true,
+  "releaseStatus": "technically validated, scope-limited; promotion pending"
+}
+```
+
+Do not list an Action Readiness path until it exists and passes its contract.
+If the aligned thermal/cooling contract permits deterministic derivation, the
+shared build may generate and stage the complete action grid; the manifest and
+API must still identify it as derived and retain the limitations.
+
+### Artifact and GeoJSON contracts
+
+Every active artifact receives a stable ID, kind, description, relative path,
+source role, truth status, and limitation text. Every active GeoJSON overlay
+must be a non-empty `FeatureCollection` with valid geometry, finite
+coordinates, stable feature IDs, boundary clipping or documented footprint,
+finite numeric scores, and component IDs when graph analysis is component-wise.
+The artifact inventory is for traceability; it must not become a second map
+configuration mechanism.
+
+## Reusable architecture requirements
+
+Tokyo onboarding should exercise the shared architecture rather than introduce
+Tokyo-specific conditionals:
+
+- `data/city_catalog.json` owns identity, aliases, scope choices, and metadata;
+- `metadata/map_layers.json` owns active geometry and layer paths;
+- the Python artifact/release/onboarding contracts own capability truth;
+- the Node server and Python API must produce equivalent map payloads;
+- PWA staging must copy explicit assets and deterministically generate valid
+  derived action grids when the registered pair supports them;
+- the frontend capability presentation must consume capabilities rather than
+  infer readiness from filenames, zero counts, or city names; and
+- optional scientific dependencies must remain lazy or be included explicitly
+  in deployment, so a missing package cannot prevent API cold-start imports.
+
+Any Tokyo-specific rule belongs in data, provenance, or a validated adapter.
+It must not be implemented as a city ID branch in shared rendering,
+readiness, fallback, or deployment code.
+
 ## Acceptance matrix
 
 | Capability | Required evidence | User-facing result before gate | User-facing result after gate |
