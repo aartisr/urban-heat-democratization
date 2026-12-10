@@ -192,6 +192,11 @@ honest and intended state for this pass.
   boundary coverage and raised the nine-overpass ECOSTRESS-only union to
   `98.6264%`. Only `4,380` registered-boundary pixels remain without a valid
   ECOSTRESS observation. No individual overpass meets the 80% review floor.
+- Remaining-coverage map: generated the checksum-bound
+  `metadata/ecostress_coverage_gap.geojson` and report from all nine
+  processed ECOSTRESS masks. It contains `4,380` uncovered boundary pixels
+  in `1,175` gap regions and records every input metadata/mask hash. This is a
+  targeting diagnostic only, not a heat or priority layer.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -222,8 +227,8 @@ Independent ECOSTRESS selection, authenticated download, QC processing, and
 comparison are complete for nine overpasses. Their combined valid-mask union
 reaches `98.6264%`, leaving 4,380 uncovered boundary pixels, while the
 individual observations remain below the shared 80% review floor. Further
-acquisition should target the remaining-mask locations rather than adding
-dates indiscriminately. Full-study release remains blocked until
+acquisition should target the generated gap polygons rather than adding dates
+indiscriminately. Full-study release remains blocked until
 independent-sensor evidence, spectral/cooling layers, action-readiness, and
 their accountable review contracts pass.
 
