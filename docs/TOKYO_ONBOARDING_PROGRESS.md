@@ -51,7 +51,7 @@ outline.
 | Spectral/cooling candidates | Generated, non-promoted, review-required | Three conservative resolutions generated from the registered Landsat grid; 19,830 high-resolution heat/cooling cells and 943 Cheeger seam cells validate with component scope preserved |
 | Action Readiness | Generated, non-promoted, review-required | Deterministic candidate overlays generated alongside the componentwise heat/cooling layers; no citywide ranking or recommendation is asserted |
 | Scoped spectral preflight | Valid, blocked preconditions | Persistence passes (`min partition agreement 0.9398`, `min seam overlap 0.4068`), while scale sensitivity is explicitly retained (`conductance ratio 1.4785`) and three review blockers remain |
-| Scoped spectral release review | Prepared, review-required | `scoped_spectral_review.json` now binds the preflight and candidate artifacts to three pending gates; it cannot edit the active map manifest until accountable decisions are recorded |
+| Scoped spectral release review | Approved and promoted review-only | `scoped_spectral_review.json` has six total accountable decisions across independent-sensor and scoped-spectral gates; the atomic promotion now exposes componentwise layers while preserving non-citywide limitations |
 | Full release/deployment parity | Blocked by accountable decisions and release gates | Thermal-only release is active; independent-sensor, scale-sensitivity, scoped spectral release, and downstream full-study decisions remain required |
 
 ## Validation performed
@@ -248,6 +248,12 @@ honest and intended state for this pass.
 - Scoped spectral release review: prepared the pending review dossier against
   the checksum-current preflight. The active map manifest remains unchanged by
   design, so these layers are not yet visible as release layers.
+- Scoped spectral promotion: recorded the approved project-owner decisions and
+  atomically updated `metadata/map_layers.json` to expose observed heat,
+  Cheeger, Fiedler, cooling-access, and Action Readiness layers in
+  `validated_review` mode. Artifact validation passes; the manifest warning
+  explicitly says these are scoped candidates, not citywide production
+  surfaces.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -260,10 +266,10 @@ honest and intended state for this pass.
   9 canonical cities and 16 aliases validated. Legacy records remain blocked
   from independent promotion until provenance-complete migrations are done.
 
-The all-city catalog gate is passing. Tokyo is not yet a full-study release
-candidate because the independent-sensor packet and scoped spectral preflight
-are awaiting accountable review; the generated spectral, cooling-access, and
-Action Readiness artifacts remain non-promoted candidates.
+The all-city catalog gate is passing. Tokyo is now a valid scoped-review release
+with spectral and Action Readiness capabilities exposed through the canonical
+manifest. It is not a full-study/citywide release: the independent-sensor
+limitations, component scope, and missing coverage remain explicit.
 
 The selected scope is recorded at
 `data/cities/tokyo/metadata/jurisdiction_decision.json`. The canonical
@@ -283,9 +289,10 @@ blind acquisition is not justified by the registered inventory. The
 checksum-bound independent-sensor review packet is now ready and must present
 the temporal union as a diagnostic while requesting an accountable decision on
 the 80% instantaneous-observation gate. The componentwise spectral, cooling,
-and Action Readiness candidates are generated and preflighted but remain
-non-promoted until the independent-sensor, scale-sensitivity, and scoped
-release decisions are recorded. Full-study release remains blocked until
+and Action Readiness candidates are now promoted as review-only layers after
+the independent-sensor, scale-sensitivity, and scoped-release decisions were
+recorded. Full-study/citywide release remains blocked by the explicit
+component scope and independent-sensor limitations.
 independent-sensor evidence, spectral/cooling layers, action-readiness, and
 their accountable review contracts pass.
 

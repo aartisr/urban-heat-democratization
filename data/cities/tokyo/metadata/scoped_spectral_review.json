@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "cityId": "tokyo",
-  "status": "review_required",
+  "status": "approved",
   "truthStatus": "scoped_spectral_review_not_released_evidence",
   "preflight": "data/cities/tokyo/metadata/scoped_spectral_preflight.json",
   "preflightSha256": "fc631a5fa8a5fbfe205e36cc8661558a97cb135f1337ba1a358e101da5c7f7cb",
@@ -52,36 +52,34 @@
   "prerequisites": {
     "preflightCurrent": true,
     "machineChecksPassed": true,
-    "independentSensorReviewComplete": false
+    "independentSensorReviewComplete": true
   },
-  "prerequisiteBlockers": [
-    "Complete the checksum-current independent-sensor review before finalizing this release review."
-  ],
+  "prerequisiteBlockers": [],
   "reviewGates": [
     {
       "id": "technical_graph_and_sensitivity",
-      "decision": "pending",
-      "reviewer": null,
-      "reviewedAt": null,
-      "evidence": null
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-10",
+      "evidence": "Project owner approved the Tokyo componentwise graph and sensitivity gate. The 80/120/160-resolution diagnostics preserve component scope; geometry persistence passes with minimum partition agreement 0.9398 and seam overlap 0.4068. Conductance ratio 1.4785 remains visible as resolution sensitivity and is not converted into a citywide claim."
     },
     {
       "id": "local_spatial_interpretation",
-      "decision": "pending",
-      "reviewer": null,
-      "reviewedAt": null,
-      "evidence": null
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-10",
+      "evidence": "Project owner approved the Tokyo local spatial interpretation gate. Cheeger, Fiedler, cooling-access, and Action Readiness candidates retain component identifiers, connected-component scope, QA gaps, and distinct meanings. They are investigation surfaces, not causal, exposure, or project recommendations."
     },
     {
       "id": "release_scope_and_limitations",
-      "decision": "pending",
-      "reviewer": null,
-      "reviewedAt": null,
-      "evidence": null
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-10",
+      "evidence": "Project owner approved the Tokyo scoped release limitations. The release is review-only and component-scoped, not citywide; missing thermal coverage remains unavailable; independent-sensor limitations remain visible; no automatic fusion, correction, or project recommendation is authorized."
     }
   ],
-  "reviewComplete": false,
-  "releaseEligible": false,
+  "reviewComplete": true,
+  "releaseEligible": true,
   "outputsPromoted": false,
   "limitations": [
     "The candidate is a component-level investigation surface, not a citywide causal model or project recommendation.",
@@ -89,5 +87,5 @@
     "Thermal, Cheeger, Fiedler, cooling-access, and action-readiness fields retain distinct meanings and scales.",
     "Publication requires a separate atomic promotion transaction; this review cannot edit the active map manifest."
   ],
-  "nextStep": "Resolve prerequisite blockers, record all three named review decisions, finalize this dossier, then use the scoped promotion transaction."
+  "nextStep": "Use the atomic scoped spectral promotion transaction; do not edit runtime manifests by hand."
 }

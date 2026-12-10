@@ -1,0 +1,25 @@
+{
+  "candidateMetadata": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/overlay_candidate_metadata.json",
+  "candidateMetadataSha256": "aafc33eed239cd0583e7f67693d9f5b0e250012459c735cdce370c57ee4e774a",
+  "cityId": "tokyo",
+  "citywide": false,
+  "layers": {
+    "actionReadiness": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/action_readiness_candidate.geojson",
+    "cheeger": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/cheeger_candidate.geojson",
+    "coolingAccess": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/cooling_candidate.geojson",
+    "fiedlerPartition": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/fiedler_partition_candidate.geojson",
+    "observedHeat": "data/cities/tokyo/overlays/landsat_20260617_componentwise_candidate/heatmap_candidate.geojson"
+  },
+  "mapManifest": "data/cities/tokyo/metadata/map_layers.json",
+  "mapManifestSha256": "39380331d7f1051305f8d124adacebb5bf6b2724591cf66e4be9c5dc4a6bb756",
+  "outputsPromoted": true,
+  "preflight": "data/cities/tokyo/metadata/scoped_spectral_preflight.json",
+  "preflightSha256": "fc631a5fa8a5fbfe205e36cc8661558a97cb135f1337ba1a358e101da5c7f7cb",
+  "promotedAt": "2026-12-10",
+  "promotedBy": "project-owner",
+  "review": "data/cities/tokyo/metadata/scoped_spectral_review.json",
+  "reviewSha256": "9ba703813f8113fdccb5144d705aee21dcb3e4649498fd4be1d0287f120ab637",
+  "schemaVersion": 1,
+  "status": "promoted_review_only",
+  "truthStatus": "reviewed_componentwise_candidates_not_citywide"
+}

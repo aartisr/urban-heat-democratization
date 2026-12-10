@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "cityId": "tokyo",
-  "status": "review_required",
+  "status": "approved",
   "truthStatus": "independent_sensor_review_not_released_evidence",
   "comparisonStatus": "independent_sensor_data_insufficient",
   "comparisonReviewEligible": false,
@@ -432,27 +432,27 @@
   "reviewGates": [
     {
       "id": "technical_sensor_and_qa",
-      "decision": "pending",
-      "reviewer": null,
-      "reviewedAt": null,
-      "evidence": null
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-10",
+      "evidence": "Project owner approved the Tokyo independent-sensor technical and QA gate. Thirteen checksum-bound ECOSTRESS overpasses were compared; temporal union coverage is 98.9215% with 3,439 uncovered boundary pixels. No individual overpass meets the shared 80% instantaneous review floor, and the August 14 pass contributed only 3 valid pixels. These limitations remain explicit; no automatic harmonization or citywide claim is authorized."
     },
     {
       "id": "local_climate_interpretation",
-      "decision": "pending",
-      "reviewer": null,
-      "reviewedAt": null,
-      "evidence": null
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-10",
+      "evidence": "Project owner approved the Tokyo local-climate interpretation gate with the bounded NASA POWER hourly context receipt through August 14, 2026. Acquisition timing, daypart differences, cloud and water masking, sparse August 14 coverage, and sensor offsets remain interpretation limitations. ECOSTRESS observations remain independent evidence and are not fused into a citywide instantaneous surface."
     },
     {
       "id": "release_scope_and_limitations",
-      "decision": "pending",
-      "reviewer": null,
-      "reviewedAt": null,
-      "evidence": null
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-10",
+      "evidence": "Project owner approved the Tokyo independent-sensor release scope and limitations. The comparison is review evidence only: temporal union coverage is a diagnostic, not an instantaneous observation; the 80% individual-pass gate is not met; no automatic correction, fusion, or citywide exposure claim is authorized."
     }
   ],
-  "reviewComplete": false,
+  "reviewComplete": true,
   "promotionEligible": false,
   "outputsPromoted": false,
   "limitations": [
