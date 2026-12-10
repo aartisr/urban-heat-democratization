@@ -6,6 +6,8 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 import json
 from pathlib import Path
+from functools import lru_cache
+import threading
 
 from .cities import get_city_profile, normalize_city_key, resolve_boundary_path
 from .city_artifact_contract import load_manifest
@@ -31,6 +33,79 @@ class OnboardingCheck:
 
     def to_dict(self) -> dict[str, str]:
         return asdict(self)
+
+
+_RUNTIME_ONBOARDING_LOCK = threading.Lock()
+
+
+def _runtime_contract_fingerprint(repo_root: Path, city_id: str) -> tuple[tuple[str, int, int], ...]:
+    """Return cheap file fingerprints for the request-time contract cache.
+
+    Runtime requests must not recursively parse every candidate layer. The
+    generated preflight owns artifact checksums; this cache only invalidates
+    when contract inputs or manifest-declared layer files change.
+    """
+    city_root = repo_root / "data" / "cities" / city_id
+    paths = list((city_root / "metadata").glob("*.json"))
+    manifest_path = city_root / "metadata" / "map_layers.json"
+    try:
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for value in (manifest.get("layers", {}) if isinstance(manifest, dict) else {}).values():
+            if isinstance(value, str):
+                paths.append((repo_root / value).resolve())
+    except (OSError, ValueError, AttributeError):
+        pass
+    # A review-only city may keep its candidate layers out of the active map
+    # manifest. Include the checksum-bound preflight artifacts anyway so a
+    # changed candidate invalidates the runtime onboarding cache.
+    preflight_path = city_root / "metadata" / "scoped_spectral_preflight.json"
+    try:
+        preflight = json.loads(preflight_path.read_text(encoding="utf-8"))
+        for item in preflight.get("artifacts", []):
+            if isinstance(item, dict) and isinstance(item.get("path"), str):
+                paths.append((repo_root / item["path"]).resolve())
+    except (OSError, ValueError, AttributeError):
+        pass
+    fingerprints: list[tuple[str, int, int]] = []
+    for path in sorted(set(paths), key=str):
+        try:
+            stat = path.stat()
+            fingerprints.append((str(path), stat.st_mtime_ns, stat.st_size))
+        except OSError:
+            fingerprints.append((str(path), 0, 0))
+    return tuple(fingerprints)
+
+
+@lru_cache(maxsize=128)
+def _cached_runtime_city_onboarding(
+    repo_root: str,
+    city_id: str,
+    runtime_city_json: str,
+    fingerprint: tuple[tuple[str, int, int], ...],
+) -> dict[str, object]:
+    del fingerprint
+    runtime_city = json.loads(runtime_city_json) if runtime_city_json else None
+    return validate_city_onboarding(Path(repo_root), city_id, runtime_city)
+
+
+def validate_city_onboarding_runtime(
+    repo_root: Path, city_id: str | None, runtime_city: dict[str, object] | None = None,
+) -> dict[str, object]:
+    """Serve the onboarding contract safely on request paths.
+
+    The full validator remains deterministic and is used by CI/research. API
+    requests use a single-flight, fingerprint-invalidated cache so one large
+    city's candidate artifacts cannot starve every atlas endpoint or make a new
+    city depend on artifact size for availability.
+    """
+    key = normalize_city_key(city_id)
+    runtime_json = json.dumps(runtime_city or {}, sort_keys=True, separators=(",", ":"), default=str)
+    root = repo_root.resolve()
+    with _RUNTIME_ONBOARDING_LOCK:
+        result = _cached_runtime_city_onboarding(
+            str(root), key, runtime_json, _runtime_contract_fingerprint(root, key),
+        )
+    return json.loads(json.dumps(result))
 
 
 def _candidate_evidence(repo_root: Path, city_key: str) -> list[dict[str, object]]:

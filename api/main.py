@@ -52,7 +52,7 @@ from core.city_experience import (
 from core.city_artifact_contract import load_manifest
 from core.city_maps import city_map_payload
 from core.city_package_contract import validate_bundled_package
-from core.city_onboarding_contract import validate_city_onboarding
+from core.city_onboarding_contract import validate_city_onboarding, validate_city_onboarding_runtime
 from core.city_strategies import (
     _is_unit_cost_status,
     allocation_summary,
@@ -2619,7 +2619,7 @@ def _evidence_summary(actions: list[dict[str, object]], evidence_context: dict[s
 def _recommendation_evidence_context(city_id: str) -> dict[str, object]:
     """Build the city-specific evidence gate used by every recommendation path."""
     city_key = normalize_city_key(city_id)
-    contract = validate_city_onboarding(_repo_root(), city_key)
+    contract = validate_city_onboarding_runtime(_repo_root(), city_key)
     profile = get_city_profile(city_key)
     # Recommendation metadata must not construct the multi-megabyte map. The
     # registered thermal-source manifest is the canonical lightweight source
@@ -3599,7 +3599,7 @@ async def city_experience(city_id: str):
 async def city_onboarding_contract(city_id: str):
     """Return the executable readiness contract used before adding local data."""
     try:
-        return validate_city_onboarding(_repo_root(), city_id, _CITY_STORE.get(normalize_city_key(city_id)))
+        return validate_city_onboarding_runtime(_repo_root(), city_id, _CITY_STORE.get(normalize_city_key(city_id)))
     except Exception as e:
         logger.error(f"Error validating city onboarding contract for {city_id}: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail="Error validating city onboarding contract")
