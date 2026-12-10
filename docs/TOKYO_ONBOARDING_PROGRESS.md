@@ -29,7 +29,7 @@ outline.
 | Boundary source reconnaissance | Complete | TMG open-data catalog, GSI, and MLIT N03 administrative data were evaluated |
 | Boundary source capture | Complete for candidate | MLIT N03 2023 Tokyo archive captured with checksum-bound receipt |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
-| Boundary geometry review/promotion | Blocked by required reviews | Candidate is valid and topologically sound; independent area/scope cross-check and three reviews remain |
+| Boundary geometry review/promotion | Review package prepared | Candidate is valid and within 1% of independent TMG area check; three accountable reviews remain |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
@@ -67,6 +67,10 @@ honest and intended state for this pass.
 - Candidate geometry inspection: valid review-only `MultiPolygon`, WGS84 bounds
   `[138.9428676, 35.5012522, 139.9189084, 35.8984240]`, area approximately
   `1,781.69 km²`; no promotion eligibility was inferred.
+- Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
+  candidate difference `0.315%`, within the declared 1% tolerance. The TMG
+  source distinguishes wards, Tama, and islands; it does not by itself approve
+  the candidate geometry.
 - `make validate-city-catalog`: blocked by a pre-existing malformed Boston
   `boundary_promotion.json` record. This is not caused by Tokyo and is not
   being hidden or rewritten as part of Tokyo onboarding.
@@ -82,9 +86,9 @@ dataset is captured; this is a scope decision, not boundary approval.
 
 ## Next sequential slice
 
-Complete the independent mainland boundary cross-check and accountable review
-packet. The candidate is derived from MLIT administrative polygons and is not
-yet a legally promoted study boundary.
+Record the three accountable reviews (`jurisdiction_scope`, `reuse_terms`,
+`geometry_qa`) against the candidate and its immutable source receipt. The
+candidate is still not a legally promoted study boundary.
 
 ## Release principles
 

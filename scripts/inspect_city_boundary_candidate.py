@@ -21,6 +21,7 @@ def main() -> int:
         help="Create a review-only make_valid candidate while preserving the immutable source.",
     )
     parser.add_argument("--geojson-output", help="Optional candidate-only converted output")
+    parser.add_argument("--report-output", help="Optional JSON path for the machine-readable inspection report")
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     report, payload = inspect_boundary_candidate(
@@ -36,6 +37,11 @@ def main() -> int:
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         report["candidateGeojsonOutput"] = str(output)
+    if args.report_output:
+        report_output = Path(args.report_output).resolve()
+        report_output.parent.mkdir(parents=True, exist_ok=True)
+        report_output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        report["reportOutput"] = str(report_output)
     print(json.dumps(report, indent=2))
     return 0 if report["valid"] else 1
 

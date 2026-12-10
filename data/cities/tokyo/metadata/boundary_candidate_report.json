@@ -1,0 +1,32 @@
+{
+  "cityId": "tokyo",
+  "valid": true,
+  "candidateOnly": true,
+  "registrationEligible": false,
+  "sourceFile": "/Users/rraviku2/aarti/urban_heat_democratization/data/cities/tokyo/boundary/candidates/mlit_n03_20230101_tokyo_mainland.geojson",
+  "sha256": "39feb60dec18710387bf5c21375739d12d7892969f6944239b8c3bf65115b889",
+  "features": 1,
+  "geometryTypes": [
+    "MultiPolygon"
+  ],
+  "observedBoundsWgs84": [
+    138.9428675886685,
+    35.50125222521018,
+    139.91890836672792,
+    35.8984240004674
+  ],
+  "catalogBoundsWgs84": null,
+  "areaKm2": 1781.6911,
+  "expectedAreaKm2": 1787.32,
+  "areaTolerancePct": 1.0,
+  "crs": "EPSG:4326",
+  "sourceTopologyValid": true,
+  "repairApplied": false,
+  "repairs": [],
+  "errors": [],
+  "nextSteps": [
+    "Verify publisher, license, notification/version, and source URL.",
+    "Compare geometry with the authoritative viewer and legal boundary description.",
+    "Create provenance and validation records before any catalog registration."
+  ]
+}
