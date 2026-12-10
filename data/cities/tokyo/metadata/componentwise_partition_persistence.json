@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "status": "geometry_persistence_passed_pending_independent_review",
+  "sourceMetadata": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_metadata.json",
+  "sourceMetadataSha256": "4c0e144ded35920f34a055e90ab1f23d7222085eb670da64be9f447f2c62f0c5",
+  "thresholds": {
+    "partitionAreaAgreement": 0.75,
+    "seamOverlapCoefficient": 0.35
+  },
+  "seamBufferCells": 3.0,
+  "seamComparison": "scale-aware buffered candidate-cell bands",
+  "minimumPartitionAreaAgreement": 0.9397763465134791,
+  "minimumSeamOverlapCoefficient": 0.4067669514423076,
+  "comparisons": [
+    {
+      "leftDimension": 80,
+      "rightDimension": 120,
+      "partitionAreaAgreement": 0.9511042872998092,
+      "labelInversionApplied": false,
+      "seamOverlapCoefficient": 0.7269290368843131
+    },
+    {
+      "leftDimension": 80,
+      "rightDimension": 160,
+      "partitionAreaAgreement": 0.9884238882617487,
+      "labelInversionApplied": false,
+      "seamOverlapCoefficient": 0.894190636184976
+    },
+    {
+      "leftDimension": 120,
+      "rightDimension": 160,
+      "partitionAreaAgreement": 0.9397763465134791,
+      "labelInversionApplied": false,
+      "seamOverlapCoefficient": 0.4067669514423076
+    }
+  ],
+  "runs": [
+    {
+      "maxAnalyzedDimension": 80,
+      "fiedlerFeatureCount": 6865,
+      "seamFeatureCount": 443
+    },
+    {
+      "maxAnalyzedDimension": 120,
+      "fiedlerFeatureCount": 12033,
+      "seamFeatureCount": 592
+    },
+    {
+      "maxAnalyzedDimension": 160,
+      "fiedlerFeatureCount": 19830,
+      "seamFeatureCount": 943
+    }
+  ],
+  "outputsPromoted": false,
+  "interpretation": "Fiedler labels are matched with orientation invariance. Cheeger seam persistence uses overlap relative to the smaller seam area; neither metric is a citywide finding.",
+  "nextStep": "Run independent-evidence comparison and accountable domain/release review; this diagnostic cannot promote overlays by itself."
+}

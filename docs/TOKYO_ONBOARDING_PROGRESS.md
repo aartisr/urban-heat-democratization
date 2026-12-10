@@ -48,9 +48,10 @@ outline.
 | Boundary geometry review/promotion | Complete and registered | Three accountable reviews approved; canonical mainland geometry is checksum-bound and registered through the shared promotion gate |
 | Thermal acquisition | Promoted thermal-only; ECOSTRESS coverage insufficient | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the reviewed top Landsat candidate is released as scoped thermal evidence, while ECOSTRESS remains review-gated |
 | Independent ECOSTRESS comparison | Thirteen overpasses processed; 98.92% temporal union | June 3, 11, 16, 19, July 8, July 10, July 14, July 16, July 18, July 22, August 1, August 5, and August 14 are checksum-bound and compared; the measured ECOSTRESS-only union remains 98.9215% with 3,439 boundary pixels still uncovered |
-| Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
-| Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
-| Full release/deployment parity | Blocked by independent-sensor decision and downstream gates | Thermal-only release is active; the independent-sensor packet is ready for accountable review, while spectral triad, action-readiness, and full-study review remain required |
+| Spectral/cooling candidates | Generated, non-promoted, review-required | Three conservative resolutions generated from the registered Landsat grid; 19,830 high-resolution heat/cooling cells and 943 Cheeger seam cells validate with component scope preserved |
+| Action Readiness | Generated, non-promoted, review-required | Deterministic candidate overlays generated alongside the componentwise heat/cooling layers; no citywide ranking or recommendation is asserted |
+| Scoped spectral preflight | Valid, blocked preconditions | Persistence passes (`min partition agreement 0.9398`, `min seam overlap 0.4068`), while scale sensitivity is explicitly retained (`conductance ratio 1.4785`) and three review blockers remain |
+| Full release/deployment parity | Blocked by accountable decisions and release gates | Thermal-only release is active; independent-sensor, scale-sensitivity, scoped spectral release, and downstream full-study decisions remain required |
 
 ## Validation performed
 
@@ -235,6 +236,14 @@ honest and intended state for this pass.
   scientifically valid but below-threshold comparison, and made null metrics
   from sparse passes explicit instead of crashing. The dossier and Markdown/
   JSON reviewer packet both validate with three pending accountable gates.
+- Spectral/cooling/Action Readiness technical slice: generated three
+  non-promoted componentwise candidate sets from the checksum-bound Landsat
+  grid at maximum analyzed dimensions 80, 120, and 160. Candidate geometry,
+  component identity, cooling-access values, and Action Readiness signals
+  validate; graph sensitivity and geometry persistence were computed. The
+  scoped spectral preflight validates with status `blocked_preconditions`,
+  preserving the independent-sensor, scale-sensitivity, and scoped-release
+  decisions instead of publishing unsupported citywide layers.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -248,9 +257,9 @@ honest and intended state for this pass.
   from independent promotion until provenance-complete migrations are done.
 
 The all-city catalog gate is passing. Tokyo is not yet a full-study release
-candidate because the independent-sensor packet is awaiting accountable review
-and the spectral, cooling-access, and Action Readiness contracts have no
-registered inputs.
+candidate because the independent-sensor packet and scoped spectral preflight
+are awaiting accountable review; the generated spectral, cooling-access, and
+Action Readiness artifacts remain non-promoted candidates.
 
 The selected scope is recorded at
 `data/cities/tokyo/metadata/jurisdiction_decision.json`. The canonical
@@ -269,7 +278,10 @@ individual observations remain below the shared 80% review floor. Further
 blind acquisition is not justified by the registered inventory. The
 checksum-bound independent-sensor review packet is now ready and must present
 the temporal union as a diagnostic while requesting an accountable decision on
-the 80% instantaneous-observation gate. Full-study release remains blocked until
+the 80% instantaneous-observation gate. The componentwise spectral, cooling,
+and Action Readiness candidates are generated and preflighted but remain
+non-promoted until the independent-sensor, scale-sensitivity, and scoped
+release decisions are recorded. Full-study release remains blocked until
 independent-sensor evidence, spectral/cooling layers, action-readiness, and
 their accountable review contracts pass.
 

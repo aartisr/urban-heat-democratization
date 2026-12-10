@@ -1,0 +1,228 @@
+{
+  "cityId": "tokyo",
+  "status": "diagnostic_not_promoted",
+  "arrayPath": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_lst_celsius.npy",
+  "connectivity": 8,
+  "minimumSourcePixels": 1000,
+  "maxComponents": 9,
+  "maxAnalyzedDimension": 160,
+  "sourceComponentCount": 33,
+  "components": [
+    {
+      "componentLabel": 1,
+      "sourcePixelCount": 1636474,
+      "analyzedShape": [
+        64,
+        152
+      ],
+      "analyzedCellCount": 4031,
+      "graphNodeCount": 4031,
+      "graphEdgeCount": 14907,
+      "connected": false,
+      "reducedComponentCount": 5,
+      "spectralComponentCount": 2,
+      "spectralComponents": [
+        {
+          "analyzedShape": [
+            63,
+            151
+          ],
+          "analyzedCellCount": 4025,
+          "graphNodeCount": 4025,
+          "graphEdgeCount": 14904,
+          "lambda2": 0.00014948550015752999,
+          "cheegerConductance": 0.00440724099269799,
+          "fiedlerCutSize": 2140,
+          "reducedComponentLabel": 1
+        },
+        {
+          "analyzedShape": [
+            2,
+            2
+          ],
+          "analyzedCellCount": 3,
+          "graphNodeCount": 3,
+          "graphEdgeCount": 3,
+          "lambda2": 1.4294214293414906,
+          "cheegerConductance": 0.9999999999999999,
+          "fiedlerCutSize": 1,
+          "reducedComponentLabel": 5
+        }
+      ],
+      "spectralStatus": "computed_componentwise_diagnostic_only"
+    },
+    {
+      "componentLabel": 27,
+      "sourcePixelCount": 7888,
+      "analyzedShape": [
+        126,
+        121
+      ],
+      "analyzedCellCount": 7888,
+      "graphNodeCount": 7888,
+      "graphEdgeCount": 30765,
+      "connected": true,
+      "reducedComponentCount": 1,
+      "spectralComponentCount": 1,
+      "spectralComponents": [
+        {
+          "analyzedShape": [
+            126,
+            121
+          ],
+          "analyzedCellCount": 7888,
+          "graphNodeCount": 7888,
+          "graphEdgeCount": 30765,
+          "lambda2": 0.0002003303587840489,
+          "cheegerConductance": 0.007515223451650143,
+          "fiedlerCutSize": 6610,
+          "reducedComponentLabel": 1
+        }
+      ],
+      "spectralStatus": "computed_componentwise_diagnostic_only",
+      "lambda2": 0.0002003303587840489,
+      "cheegerConductance": 0.007515223451650143,
+      "fiedlerCutSize": 6610
+    },
+    {
+      "componentLabel": 17,
+      "sourcePixelCount": 3189,
+      "analyzedShape": [
+        106,
+        78
+      ],
+      "analyzedCellCount": 3189,
+      "graphNodeCount": 3189,
+      "graphEdgeCount": 12225,
+      "connected": true,
+      "reducedComponentCount": 1,
+      "spectralComponentCount": 1,
+      "spectralComponents": [
+        {
+          "analyzedShape": [
+            106,
+            78
+          ],
+          "analyzedCellCount": 3189,
+          "graphNodeCount": 3189,
+          "graphEdgeCount": 12225,
+          "lambda2": 0.000351847900043915,
+          "cheegerConductance": 0.006971487588179407,
+          "fiedlerCutSize": 1467,
+          "reducedComponentLabel": 1
+        }
+      ],
+      "spectralStatus": "computed_componentwise_diagnostic_only",
+      "lambda2": 0.000351847900043915,
+      "cheegerConductance": 0.006971487588179407,
+      "fiedlerCutSize": 1467
+    },
+    {
+      "componentLabel": 28,
+      "sourcePixelCount": 1844,
+      "analyzedShape": [
+        59,
+        88
+      ],
+      "analyzedCellCount": 1844,
+      "graphNodeCount": 1844,
+      "graphEdgeCount": 7037,
+      "connected": true,
+      "reducedComponentCount": 1,
+      "spectralComponentCount": 1,
+      "spectralComponents": [
+        {
+          "analyzedShape": [
+            59,
+            88
+          ],
+          "analyzedCellCount": 1844,
+          "graphNodeCount": 1844,
+          "graphEdgeCount": 7037,
+          "lambda2": 0.0006045388386199585,
+          "cheegerConductance": 0.010577190850149791,
+          "fiedlerCutSize": 928,
+          "reducedComponentLabel": 1
+        }
+      ],
+      "spectralStatus": "computed_componentwise_diagnostic_only",
+      "lambda2": 0.0006045388386199585,
+      "cheegerConductance": 0.010577190850149791,
+      "fiedlerCutSize": 928
+    },
+    {
+      "componentLabel": 23,
+      "sourcePixelCount": 1780,
+      "analyzedShape": [
+        60,
+        44
+      ],
+      "analyzedCellCount": 1780,
+      "graphNodeCount": 1780,
+      "graphEdgeCount": 6806,
+      "connected": true,
+      "reducedComponentCount": 1,
+      "spectralComponentCount": 1,
+      "spectralComponents": [
+        {
+          "analyzedShape": [
+            60,
+            44
+          ],
+          "analyzedCellCount": 1780,
+          "graphNodeCount": 1780,
+          "graphEdgeCount": 6806,
+          "lambda2": 0.0011487701696941647,
+          "cheegerConductance": 0.016122208237607044,
+          "fiedlerCutSize": 1069,
+          "reducedComponentLabel": 1
+        }
+      ],
+      "spectralStatus": "computed_componentwise_diagnostic_only",
+      "lambda2": 0.0011487701696941647,
+      "cheegerConductance": 0.016122208237607044,
+      "fiedlerCutSize": 1069
+    },
+    {
+      "componentLabel": 31,
+      "sourcePixelCount": 1101,
+      "analyzedShape": [
+        40,
+        56
+      ],
+      "analyzedCellCount": 1101,
+      "graphNodeCount": 1101,
+      "graphEdgeCount": 4190,
+      "connected": true,
+      "reducedComponentCount": 1,
+      "spectralComponentCount": 1,
+      "spectralComponents": [
+        {
+          "analyzedShape": [
+            40,
+            56
+          ],
+          "analyzedCellCount": 1101,
+          "graphNodeCount": 1101,
+          "graphEdgeCount": 4190,
+          "lambda2": 0.0022380878573918855,
+          "cheegerConductance": 0.020471158455513068,
+          "fiedlerCutSize": 552,
+          "reducedComponentLabel": 1
+        }
+      ],
+      "spectralStatus": "computed_componentwise_diagnostic_only",
+      "lambda2": 0.0022380878573918855,
+      "cheegerConductance": 0.020471158455513068,
+      "fiedlerCutSize": 552
+    }
+  ],
+  "outputsPromoted": false,
+  "metricScope": "connected reduced component",
+  "limitations": [
+    "Component-wise pilot only; no citywide metric is computed.",
+    "Conservative block reduction retains a cell only when every source pixel is QA-valid.",
+    "Disconnected reduced subcomponents are analyzed separately; none are bridged.",
+    "Metrics are diagnostic candidates pending technical and local review."
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "status": "scale_sensitive_review_required",
+  "sourceArray": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_lst_celsius.npy",
+  "runs": [
+    {
+      "report": "data/cities/tokyo/metadata/componentwise_graph_80.json",
+      "maxAnalyzedDimension": 80,
+      "analyzedCellCount": 918,
+      "lambda2": 0.0005953894187731886,
+      "cheegerConductance": 0.00651618905083822,
+      "fiedlerCutSize": 499,
+      "reducedComponentCount": 3
+    },
+    {
+      "report": "data/cities/tokyo/metadata/componentwise_graph_120.json",
+      "maxAnalyzedDimension": 120,
+      "analyzedCellCount": 2220,
+      "lambda2": 0.00026112988786859557,
+      "cheegerConductance": 0.005585316183997515,
+      "fiedlerCutSize": 1315,
+      "reducedComponentCount": 3
+    },
+    {
+      "report": "data/cities/tokyo/metadata/componentwise_graph_160.json",
+      "maxAnalyzedDimension": 160,
+      "analyzedCellCount": 4025,
+      "lambda2": 0.00014948550015752999,
+      "cheegerConductance": 0.00440724099269799,
+      "fiedlerCutSize": 2140,
+      "reducedComponentCount": 5
+    }
+  ],
+  "conductanceMaxMinRatio": 1.4785188878108502,
+  "partitionPersistenceAssessed": false,
+  "outputsPromoted": false,
+  "interpretation": "Metric magnitude changes with conservative graph resolution. Spatial partition persistence requires a separate geometry-aligned comparison before release.",
+  "nextStep": "Compare aligned Fiedler partitions and Cheeger seams across scales; do not promote from metric similarity alone."
+}
