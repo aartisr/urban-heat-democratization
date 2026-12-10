@@ -16,6 +16,10 @@ def main() -> int:
     parser.add_argument("--generated-at", required=True)
     parser.add_argument("--legal-reference-receipt", action="append", required=True)
     parser.add_argument("--output")
+    parser.add_argument(
+        "--defer-crosscheck-recompute", action="store_true",
+        help="Trust the checksum-bound cross-check report and defer native GIS recomputation to CI/research.",
+    )
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     output = (
@@ -30,6 +34,7 @@ def main() -> int:
     report = build_boundary_review_evidence(
         root, args.city_id, generated_at=args.generated_at,
         legal_reference_receipts=[Path(value).resolve() for value in args.legal_reference_receipt],
+        recompute_crosscheck=not args.defer_crosscheck_recompute,
     )
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("xb") as stream:

@@ -10,7 +10,9 @@
     "retrievedAt": "2026-12-10",
     "artifact": "data/cities/tokyo/sources/mlit-n03-20230101-tokyo-mainland-boundary.geojson",
     "sha256": "39feb60dec18710387bf5c21375739d12d7892969f6944239b8c3bf65115b889",
-    "sourceReceipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-20230101-tokyo-mainland-boundary.json"
+    "sourceReceipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-20230101-tokyo-mainland-boundary.json",
+    "reuseEvidenceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html",
+    "reuseEvidenceReceipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-data-terms-2023.json"
   },
   "jurisdiction": {
     "id": "tokyo-metropolis-mainland",
@@ -35,7 +37,9 @@
     "sourceTopologyValid": true,
     "repairApplied": false,
     "repairDetails": [],
-    "boundsCheck": "passed"
+    "boundsCheck": "passed",
+    "crosscheckReport": "data/cities/tokyo/metadata/boundary_crosscheck_report.json",
+    "reviewEvidencePackage": "data/cities/tokyo/metadata/boundary_review_evidence.json"
   },
   "reviews": [
     {

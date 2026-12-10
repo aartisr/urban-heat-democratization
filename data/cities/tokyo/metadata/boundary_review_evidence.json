@@ -1,0 +1,93 @@
+{
+  "cityId": "tokyo",
+  "generatedAt": "2026-12-10",
+  "geometryQa": {
+    "candidateReport": "data/cities/tokyo/metadata/boundary_candidate_report.json",
+    "crosscheckReport": "data/cities/tokyo/metadata/boundary_crosscheck_report.json",
+    "metrics": {
+      "candidateAreaKm2": 1781.691067,
+      "candidateCoveredByReference": 0.999957784933,
+      "candidateInteriorRingAreaM2": 489.544,
+      "candidateInteriorRingCount": 1278,
+      "candidateInteriorRingLengthKm": 158.031869,
+      "candidateOnlyAreaKm2": 0.075214,
+      "geometryHausdorffDistanceMeters": 1859188.333,
+      "intersectionAreaKm2": 1781.615852,
+      "intersectionOverUnion": 0.810178646804,
+      "outerBoundaryHausdorffDistanceMeters": 1859188.333,
+      "referenceAreaKm2": 2198.965528,
+      "referenceCoveredByCandidate": 0.810206358462,
+      "referenceInteriorRingAreaM2": 486.127,
+      "referenceInteriorRingCount": 1,
+      "referenceInteriorRingLengthKm": 0.092742,
+      "referenceOnlyAreaKm2": 417.349675,
+      "symmetricDifferenceAreaKm2": 417.424889
+    },
+    "repairApplied": false,
+    "repairs": [],
+    "sourceTopologyValid": true,
+    "unresolvedQuestions": [
+      "Accept or reject the disclosed make_valid repair after independent visual inspection.",
+      "Inspect the corporation union's internal micro-gaps separately from outer-boundary agreement.",
+      "Confirm no narrow spike, hole, or disconnected part is hidden by area-only metrics."
+    ]
+  },
+  "instructions": "This dossier contains verified inputs and measurements only. Use the one-way review command to record an accountable human decision; never infer approval from this file.",
+  "jurisdictionScope": {
+    "authority": "Tokyo Metropolitan Government",
+    "candidateAreaKm2": 1781.6911,
+    "differenceKm2": -5.6289,
+    "differencePct": -0.3149,
+    "legalReferences": [
+      {
+        "artifact": "data/cities/tokyo/sources/tmg-tokyo-municipalities-jurisdiction-20261210.html",
+        "receipt": "data/cities/tokyo/metadata/source_receipts/tmg-tokyo-municipalities-jurisdiction-20261210.json",
+        "sha256": "a87cd725f73559af6bce213528c97521076c6246660712673f0a0576a747085f",
+        "sourceId": "tmg-tokyo-municipalities-jurisdiction-20261210",
+        "sourceRole": "jurisdiction_notification",
+        "sourceUrl": "https://www.metro.tokyo.lg.jp/tosei/tokyoto/profile/gaiyo/kushichoson"
+      }
+    ],
+    "notificationOrDatasetVersion": "MLIT N03 2023-01-01 Tokyo administrative boundary archive; mainland feature selection recorded in source research ledger",
+    "officialAreaReferenceKm2": 1787.32,
+    "selectedId": "tokyo-metropolis-mainland",
+    "selectedType": "tokyo_metropolis_mainland",
+    "unresolvedQuestions": [
+      "Confirm that the acquired outer boundary is the legally intended selected jurisdiction.",
+      "Reconcile the candidate area with the official area reference before approval.",
+      "Confirm the notification schedule and GIS geometry describe the same effective boundary."
+    ]
+  },
+  "promotionAllowed": false,
+  "reuseTerms": {
+    "claim": "MLIT National Land Numerical Information open-data terms; derived artifact remains quarantined pending jurisdiction, reuse, and geometry review.",
+    "evidenceReceipt": {
+      "artifact": "data/cities/tokyo/sources/mlit-n03-data-terms-2023.html",
+      "receipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-data-terms-2023.json",
+      "sha256": "ae26070707c23ab88bc826500e4ee39e1df1b9e3a3aa83b96617ee1e19737806",
+      "sourceId": "mlit-n03-data-terms-2023",
+      "sourceRole": "reuse_terms_evidence",
+      "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html"
+    },
+    "sourceReceipt": {
+      "artifact": "data/cities/tokyo/sources/mlit-n03-20230101-tokyo-mainland-boundary.geojson",
+      "receipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-20230101-tokyo-mainland-boundary.json",
+      "sha256": "39feb60dec18710387bf5c21375739d12d7892969f6944239b8c3bf65115b889",
+      "sourceId": "mlit-n03-20230101-tokyo-mainland-boundary",
+      "sourceRole": "boundary_derived",
+      "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-20230101_13_GML.zip"
+    },
+    "unresolvedQuestions": [
+      "Confirm that the portal's Public Domain label authorizes repository redistribution.",
+      "Confirm attribution and downstream notice requirements."
+    ]
+  },
+  "reviewDecisionScope": "snapshot_at_generation",
+  "reviewDecisions": {
+    "geometry_qa": "pending",
+    "jurisdiction_scope": "pending",
+    "reuse_terms": "pending"
+  },
+  "schemaVersion": 1,
+  "status": "reviewer_ready"
+}

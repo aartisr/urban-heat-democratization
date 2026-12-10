@@ -74,8 +74,18 @@ def _validate_hash(path: Path | None, expected: object, field: str, errors: list
             errors.append(f"{field} does not match {path.name}: expected {expected}, got {actual}.")
 
 
-def validate_boundary_promotion(repo_root: Path, city_id: str | None) -> dict[str, object]:
-    """Validate one city's boundary-promotion decision without mutating state."""
+def validate_boundary_promotion(
+    repo_root: Path,
+    city_id: str | None,
+    *,
+    recompute_crosscheck: bool = False,
+) -> dict[str, object]:
+    """Validate one city's boundary-promotion decision without mutating state.
+
+    Runtime callers validate checksum-bound reports without importing native GIS
+    libraries or repeating expensive overlays. CI/research callers can opt into
+    deterministic geometry recomputation explicitly.
+    """
     key = normalize_city_key(city_id)
     record_path = repo_root / "data" / "cities" / key / "metadata" / "boundary_promotion.json"
     if not record_path.is_file():
@@ -287,7 +297,7 @@ def validate_boundary_promotion(repo_root: Path, city_id: str | None) -> dict[st
     if validation.get("boundsCheck") != "passed":
         errors.append("validation.boundsCheck must be 'passed'.")
     crosscheck_value = validation.get("crosscheckReport")
-    research_recomputation_deferred = False
+    research_recomputation_deferred = not recompute_crosscheck
     if crosscheck_value is not None:
         crosscheck_path = _city_file(
             repo_root, key, crosscheck_value, "validation.crosscheckReport", errors,
@@ -297,7 +307,9 @@ def validate_boundary_promotion(repo_root: Path, city_id: str | None) -> dict[st
 
             try:
                 crosscheck = validate_boundary_crosscheck(
-                    repo_root, key, crosscheck_path, candidate_sha256=str(source.get("sha256", "")),
+                    repo_root, key, crosscheck_path,
+                    candidate_sha256=str(source.get("sha256", "")),
+                    recompute=recompute_crosscheck,
                 )
             except ModuleNotFoundError as exc:
                 # The deployable API intentionally omits native GIS packages.

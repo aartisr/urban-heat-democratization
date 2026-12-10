@@ -1,0 +1,18 @@
+{
+  "acquisitionMethod": "Captured official HTML terms/specification page for the MLIT N03 administrative-boundary dataset.",
+  "artifact": "data/cities/tokyo/sources/mlit-n03-data-terms-2023.html",
+  "bytes": 2292859,
+  "cityId": "tokyo",
+  "immutable": true,
+  "mediaType": "text/html",
+  "promotionStatus": "quarantined",
+  "publisher": "Ministry of Land, Infrastructure, Transport and Tourism, Japan",
+  "retrievedAt": "2026-12-10",
+  "reuseEvidenceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html",
+  "reuseTerms": "Official MLIT National Land Numerical Information terms/specification page; preserve stated attribution and any GSI duplication/approval conditions.",
+  "schemaVersion": 1,
+  "sha256": "ae26070707c23ab88bc826500e4ee39e1df1b9e3a3aa83b96617ee1e19737806",
+  "sourceId": "mlit-n03-data-terms-2023",
+  "sourceRole": "reuse_terms_evidence",
+  "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html"
+}

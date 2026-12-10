@@ -1,0 +1,59 @@
+{
+  "candidate": {
+    "artifact": "data/cities/tokyo/sources/mlit-n03-20230101-tokyo-mainland-boundary.geojson",
+    "featureCount": 1,
+    "receipt": "data/cities/tokyo/metadata/source_receipts/mlit-n03-20230101-tokyo-mainland-boundary.json",
+    "repairApplied": false,
+    "repairs": [],
+    "sha256": "39feb60dec18710387bf5c21375739d12d7892969f6944239b8c3bf65115b889",
+    "sourceId": "mlit-n03-20230101-tokyo-mainland-boundary",
+    "sourceTopologyValid": true
+  },
+  "candidateOnly": true,
+  "cityId": "tokyo",
+  "comparedAt": "2026-12-10",
+  "interpretation": "Spatial agreement is review evidence only. It does not establish legal scope, license sufficiency, source authority, or promotion eligibility.",
+  "localMetricCrs": "EPSG:32654",
+  "metrics": {
+    "candidateAreaKm2": 1781.691067,
+    "candidateCoveredByReference": 0.999957784933,
+    "candidateInteriorRingAreaM2": 489.544,
+    "candidateInteriorRingCount": 1278,
+    "candidateInteriorRingLengthKm": 158.031869,
+    "candidateOnlyAreaKm2": 0.075214,
+    "geometryHausdorffDistanceMeters": 1859188.333,
+    "intersectionAreaKm2": 1781.615852,
+    "intersectionOverUnion": 0.810178646804,
+    "outerBoundaryHausdorffDistanceMeters": 1859188.333,
+    "referenceAreaKm2": 2198.965528,
+    "referenceCoveredByCandidate": 0.810206358462,
+    "referenceInteriorRingAreaM2": 486.127,
+    "referenceInteriorRingCount": 1,
+    "referenceInteriorRingLengthKm": 0.092742,
+    "referenceOnlyAreaKm2": 417.349675,
+    "symmetricDifferenceAreaKm2": 417.424889
+  },
+  "promotionAllowed": false,
+  "reference": {
+    "artifact": "data/cities/tokyo/sources/arcgis-tokyo-administrative-reference-20240506.geojson",
+    "featureCount": 1,
+    "receipt": "data/cities/tokyo/metadata/source_receipts/arcgis-tokyo-administrative-reference-20240506.json",
+    "repairApplied": true,
+    "repairs": [
+      {
+        "absoluteAreaDeltaKm2": 0.000973,
+        "feature": 0,
+        "method": "shapely.make_valid polygonal extraction without simplification",
+        "repairedAreaKm2": 2198.965528,
+        "resultGeometryType": "MultiPolygon",
+        "sourceAreaKm2": 2198.9665,
+        "sourceIssue": "Nested shells[139.380930752253 35.5902920811148]"
+      }
+    ],
+    "sha256": "07ea03f0e92f4679310418bcc24edb161201074e2818b448c4ce09fe15002b6d",
+    "sourceId": "arcgis-tokyo-administrative-reference-20240506",
+    "sourceTopologyValid": false
+  },
+  "reviewDecision": "pending",
+  "schemaVersion": 1
+}

@@ -13,8 +13,15 @@ from core.boundary_promotion import validate_boundary_promotion
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--city-id", required=True)
+    parser.add_argument(
+        "--recompute-crosscheck", action="store_true",
+        help="Run native GIS recomputation; intended for CI/research, not lean runtime checks.",
+    )
     args = parser.parse_args()
-    report = validate_boundary_promotion(Path(__file__).resolve().parents[1], args.city_id)
+    report = validate_boundary_promotion(
+        Path(__file__).resolve().parents[1], args.city_id,
+        recompute_crosscheck=args.recompute_crosscheck,
+    )
     print(json.dumps(report, indent=2))
     return 0 if report["contractValid"] else 1
 

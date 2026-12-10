@@ -30,8 +30,13 @@ outline.
 | Boundary source reconnaissance | Complete | TMG open-data catalog, GSI, and MLIT N03 administrative data were evaluated |
 | Boundary source capture | Complete for candidate | MLIT N03 2023 Tokyo archive captured with checksum-bound receipt |
 | Candidate provenance receipt | Complete | Derived mainland candidate captured through the shared immutable source-receipt path; receipt remains linked to the MLIT source URL |
+| Reuse-terms evidence capture | Complete, review-required | Official MLIT N03 terms/specification page captured with checksum and linked from the promotion record |
 | Independent reference capture | Complete, quarantined | ArcGIS Tokyo administrative reference captured with checksum; its broader apparent scope is explicitly not treated as a mainland match |
 | Cross-check performance hardening | Complete, pending rerun | Shared geometry comparison now avoids redundant single-feature unions and clips only the exact overlap operand to the candidate envelope; full-scope mismatch metrics remain preserved |
+| Independent geometry cross-check | Complete, review evidence | Candidate coverage is 99.9958%; broader reference-only area is 417.35 km² and is retained as explicit scope-mismatch evidence (`IoU 0.8102`) |
+| Jurisdiction notification capture | Complete, review-required | Official Tokyo Metropolitan Government municipality page captured with checksum for reviewer dossier use |
+| Reviewer evidence dossier | Complete, reviewer-ready | `boundary_review_evidence.json` validates against checksum-bound source receipts and the cross-check report; it records scope mismatch and unresolved human questions |
+| Runtime gate performance | Complete | Promotion/onboarding validation now checks checksum-bound review evidence without repeating native GIS overlays; explicit `--recompute-crosscheck` remains available for CI/research |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Review required | `metadata/boundary_promotion.json` passes the shared contract with all three required reviews pending; candidate is valid and within 1% of independent TMG area check |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
@@ -74,6 +79,10 @@ honest and intended state for this pass.
 - Derived candidate receipt: `mlit-n03-20230101-tokyo-mainland-boundary.json`
   is checksum-bound to the candidate GeoJSON and retains the MLIT archive URL,
   publisher, reuse terms, and quarantine status.
+- Reuse evidence receipt: `mlit-n03-data-terms-2023.json` is checksum-bound to
+  the captured official MLIT N03 terms/specification page and is now linked by
+  `source.reuseEvidenceReceipt` in the promotion record. Human confirmation of
+  the applicable attribution/duplication conditions remains required.
 - Independent reference receipt:
   `arcgis-tokyo-administrative-reference-20240506.json` is checksum-bound to a
   captured ArcGIS Tokyo administrative layer. The layer is retained as
@@ -85,6 +94,18 @@ honest and intended state for this pass.
   reference area for mismatch reporting. A clean Tokyo comparison rerun is
   still pending because the detailed reference geometry exceeded the local
   execution window before this optimization.
+- Cross-check rerun completed after hardening. The candidate covers
+  `99.9958%` of the ArcGIS reference, while the reference contains
+  `417.349675 km²` outside the candidate and has `IoU=0.810178646804`. This is
+  consistent with the reference representing a broader Tokyo scope; it is a
+  review finding, not a promotion decision.
+- Official TMG jurisdiction notification receipt:
+  `tmg-tokyo-municipalities-jurisdiction-20261210.json`.
+- Reviewer dossier: `boundary_review_evidence.json` validates with deferred
+  native-GIS recomputation because the cross-check report is already
+  checksum-bound; CI/research can rerun the full spatial comparison. The
+  dossier remains `promotionAllowed=false` and all three promotion reviews
+  remain pending.
 - Boundary promotion gate: `validate_city_boundary_promotion.py --city-id
   tokyo` passed with `contractValid=true`, `status=review_required`, and three
   pending reviews. No review decision was invented from automated checks.

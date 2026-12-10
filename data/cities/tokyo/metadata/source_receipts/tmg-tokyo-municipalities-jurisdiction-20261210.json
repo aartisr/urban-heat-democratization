@@ -1,0 +1,18 @@
+{
+  "acquisitionMethod": "Captured the official Tokyo Metropolitan Government municipality profile page used for the mainland area cross-check and scope documentation.",
+  "artifact": "data/cities/tokyo/sources/tmg-tokyo-municipalities-jurisdiction-20261210.html",
+  "bytes": 559305,
+  "cityId": "tokyo",
+  "immutable": true,
+  "mediaType": "text/html",
+  "promotionStatus": "quarantined",
+  "publisher": "Tokyo Metropolitan Government",
+  "retrievedAt": "2026-12-10",
+  "reuseEvidenceUrl": "https://www.metro.tokyo.lg.jp/tosei/tokyoto/profile/gaiyo/kushichoson",
+  "reuseTerms": "Tokyo Metropolitan Government public web page captured as jurisdiction notification evidence; reuse terms require confirmation for downstream redistribution.",
+  "schemaVersion": 1,
+  "sha256": "a87cd725f73559af6bce213528c97521076c6246660712673f0a0576a747085f",
+  "sourceId": "tmg-tokyo-municipalities-jurisdiction-20261210",
+  "sourceRole": "jurisdiction_notification",
+  "sourceUrl": "https://www.metro.tokyo.lg.jp/tosei/tokyoto/profile/gaiyo/kushichoson"
+}
