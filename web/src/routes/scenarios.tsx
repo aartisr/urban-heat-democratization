@@ -2467,6 +2467,15 @@ export function ScenariosPage() {
                     >
                       {queueRunMutation.isPending ? "Queuing run..." : "Queue run from scenario"}
                     </button>
+                    {!scenario.id.startsWith("preview-") ? (
+                      <a
+                        className="button-link secondary"
+                        href={`/api/v1/scenarios/${encodeURIComponent(scenario.id)}/export`}
+                        download
+                      >
+                        Download audit JSON
+                      </a>
+                    ) : null}
                   </div>
                   {queueRunMutation.isError ? (
                     <p className="inline-operation-note is-caution" role="status">The run was not queued. Your scenario is unchanged; retry when ready.</p>

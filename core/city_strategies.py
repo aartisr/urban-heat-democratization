@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
+from pathlib import Path
 from uuid import uuid4
 from typing import Literal
 
@@ -137,6 +139,71 @@ def _coverage_policy_for_mode(actions: list[dict[str, object]], planning_mode: P
             bool(allow_partial),
         )
     return 0.0, False
+
+
+def validate_intervention_applicability_catalog(repo_root: Path) -> dict[str, object]:
+    """Validate the shared intervention/evidence contract before release.
+
+    Release validation uses this same merged default-plus-override contract
+    that scenario generation consumes, preventing a city from being promoted
+    with a scenario path that would later fail closed or silently lose lineage.
+    """
+    root = repo_root.resolve()
+    applicability_path = root / "data" / "intervention_applicability.json"
+    catalog_path = root / "data" / "intervention_catalog.json"
+    errors: list[str] = []
+    if not applicability_path.is_file():
+        return {"valid": False, "errors": ["Shared intervention applicability contract is missing."], "interventionCount": 0}
+    if not catalog_path.is_file():
+        return {"valid": False, "errors": ["Intervention catalog is missing."], "interventionCount": 0}
+    try:
+        applicability_payload = json.loads(applicability_path.read_text(encoding="utf-8"))
+        catalog_payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        return {"valid": False, "errors": [f"Scenario contract is unreadable: {exc}"], "interventionCount": 0}
+    if not isinstance(applicability_payload, dict) or not isinstance(applicability_payload.get("default"), dict) or not isinstance(applicability_payload.get("interventions"), dict):
+        return {"valid": False, "errors": ["Applicability contract must contain default and interventions objects."], "interventionCount": 0}
+    default = applicability_payload["default"]
+    default_error = _validate_spatial_applicability(default)
+    if default_error:
+        errors.append(f"Default applicability: {default_error}")
+    policy = default.get("coveragePolicy")
+    if not isinstance(policy, dict):
+        errors.append("Default applicability must declare coveragePolicy for every planning mode.")
+    else:
+        for mode in PLANNING_MODES:
+            entry = policy.get(mode)
+            if not isinstance(entry, dict):
+                errors.append(f"Coverage policy for {mode} must declare minimumPct and allowPartial.")
+                continue
+            minimum = entry.get("minimumPct")
+            if not isinstance(minimum, (int, float)) or isinstance(minimum, bool) or not 0 <= float(minimum) <= 1:
+                errors.append(f"Coverage policy for {mode} must use minimumPct between 0 and 1.")
+            if not isinstance(entry.get("allowPartial"), bool):
+                errors.append(f"Coverage policy for {mode} must declare boolean allowPartial.")
+    catalog_items = catalog_payload.get("interventions", []) if isinstance(catalog_payload, dict) else []
+    if not isinstance(catalog_items, list):
+        errors.append("Intervention catalog must contain an interventions list.")
+        catalog_items = []
+    overrides = applicability_payload["interventions"]
+    seen: set[str] = set()
+    for item in catalog_items:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"].strip():
+            errors.append("Every intervention catalog row must have a non-empty id.")
+            continue
+        intervention_id = item["id"].strip()
+        seen.add(intervention_id)
+        override = overrides.get(intervention_id, {})
+        if not isinstance(override, dict):
+            errors.append(f"Applicability override for {intervention_id} must be an object.")
+            override = {}
+        merged = {**default, **override}
+        error = _validate_spatial_applicability(merged)
+        if error:
+            errors.append(f"{intervention_id}: {error}")
+    unknown = sorted(set(str(key) for key in overrides) - seen)
+    errors.extend(f"Applicability override references unknown intervention {key}." for key in unknown)
+    return {"valid": not errors, "errors": errors, "interventionCount": len(catalog_items)}
 
 
 def _estimated_program_cost_usd(item: dict[str, object]) -> int | None:

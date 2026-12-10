@@ -21,7 +21,7 @@ import networkx as nx
 import numpy as np
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field
@@ -4341,6 +4341,58 @@ async def scenarios(city_id: str | None = None):
     except Exception as e:
         logger.error(f"Error retrieving scenarios for city {city_id}: {str(e)}", exc_info=True)
         raise HTTPException(status_code=500, detail="Error retrieving scenarios")
+
+
+def _scenario_audit_export(record: dict[str, object]) -> dict[str, object]:
+    """Create a compact, lineage-preserving export for a durable scenario."""
+    actions = [item for item in record.get("recommendedActions", []) if isinstance(item, dict)]
+    decision_lineage = [
+        {
+            "interventionId": action.get("interventionId"),
+            "name": action.get("name"),
+            "evidenceMode": action.get("evidenceMode"),
+            "targetId": action.get("targetId"),
+            "componentId": action.get("componentId"),
+            "targetScore": action.get("targetScore"),
+            "spatialPriorityScore": action.get("spatialPriorityScore"),
+            "combinedPriorityScore": action.get("combinedPriorityScore"),
+            "spatialEvidenceFields": action.get("spatialEvidenceFields", []),
+            "decisionInfluence": action.get("decisionInfluence", {}),
+            "applicabilityStatus": action.get("applicabilityStatus"),
+            "applicabilityReason": action.get("applicabilityReason"),
+            "evidenceRuleVersion": action.get("evidenceRuleVersion"),
+            "sourceArtifactIds": action.get("sourceArtifactIds", []),
+            "sourceChecksums": action.get("sourceChecksums", []),
+            "limitations": action.get("limitations", []),
+        }
+        for action in actions
+    ]
+    return {
+        "schemaVersion": 1,
+        "exportType": "scenario-audit",
+        "exportedAt": utc_now(),
+        "scenarioId": record.get("id"),
+        "cityId": record.get("cityId"),
+        "planningMode": record.get("planningMode"),
+        "budgetUsd": record.get("budgetUsd"),
+        "scenarioEvidence": record.get("scenarioEvidence", {}),
+        "evidenceSummary": record.get("evidenceSummary", {}),
+        "decisionInfluence": decision_lineage,
+        "scenario": record,
+    }
+
+
+@app.get("/api/v1/scenarios/{scenario_id}/export")
+async def export_scenario_audit(scenario_id: str):
+    record = next((item for item in _SCENARIO_STORE if str(item.get("id")) == scenario_id), None)
+    if not isinstance(record, dict):
+        raise HTTPException(status_code=404, detail="Durable scenario not found; previews must be exported from the generated response.")
+    payload = _scenario_audit_export(record)
+    safe_id = re.sub(r"[^A-Za-z0-9._-]+", "-", scenario_id)[:120] or "scenario"
+    return JSONResponse(
+        content=payload,
+        headers={"Content-Disposition": f'attachment; filename="{safe_id}-audit.json"'},
+    )
 
 
 @app.get("/api/v1/scenarios/preview", response_model=ScenarioRecordResponse)

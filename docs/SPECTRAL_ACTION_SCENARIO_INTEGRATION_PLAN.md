@@ -19,8 +19,9 @@
 - **Completed:** each spectral-backed action now has a compact “Why this decision” explanation with the signals used, budget rule, review flags, and explicit proxy boundary; details are progressively disclosed to avoid cognitive overload.
 - **Completed:** the scenario evidence callout now reports whether the configured component-coverage policy was met or only partially met, including the planning-mode threshold.
 - **Completed:** generation now validates every intervention applicability contract and withholds spectral targeting when a required contract is invalid or a non-partial coverage policy is not met; the generic action remains visible with an explicit reason.
+- **Completed:** city release validation now checks the shared applicability and coverage contract before a spectral package can be released, and durable scenarios expose a lineage-preserving audit JSON export with source artifacts, checksums, target IDs, scores, rules, and limitations.
 - **Completed:** focused regression tests and frontend type/build validation.
-- **Next:** add export/audit serialization for decision-influence lineage and make release promotion validate the same applicability and coverage policies before serving scenarios.
+- **Next:** add contract fixtures for release promotion and expose the same audit export for stateless previews without requiring durable storage.
 
 ## 1. Executive decision
 

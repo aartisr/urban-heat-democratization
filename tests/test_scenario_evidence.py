@@ -1,10 +1,17 @@
 from pathlib import Path
 
-from core.city_strategies import attach_spatial_evidence
+from core.city_strategies import attach_spatial_evidence, validate_intervention_applicability_catalog
 from core.scenario_evidence import resolve_scenario_evidence
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_shared_intervention_applicability_contract_is_release_ready():
+    report = validate_intervention_applicability_catalog(ROOT)
+
+    assert report["valid"] is True, report["errors"]
+    assert report["interventionCount"] > 0
 
 
 def test_bundled_city_resolves_bounded_promoted_targets():

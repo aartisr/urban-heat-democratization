@@ -9,6 +9,7 @@ from .cities import get_city_profile, list_city_profiles, normalize_city_key, re
 from .city_onboarding_contract import validate_city_onboarding
 from .city_artifact_contract import load_manifest, validate_manifest_artifacts
 from .thermal_promotion import validate_thermal_promotion
+from .city_strategies import validate_intervention_applicability_catalog
 
 
 def _safe_file(root: Path, city_root: Path, relative: object) -> Path | None:
@@ -70,6 +71,9 @@ def validate_city_release_state(repo_root: Path, city_id: str) -> dict[str, obje
     review_only = manifest.review_only
     if spectral:
         mode = "scoped_review" if review_only else "full_study"
+        scenario_contract = validate_intervention_applicability_catalog(root)
+        if scenario_contract.get("valid") is not True:
+            errors.extend(f"Scenario applicability contract: {item}" for item in scenario_contract.get("errors", []))
         if not review_only and not profile.bundled:
             errors.append("A non-review spectral release must be declared bundled in the catalog.")
         bundled_artifacts_ready = profile.bundled and artifact_report.get("valid") is True

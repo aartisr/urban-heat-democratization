@@ -6,7 +6,7 @@ from fastapi import HTTPException
 
 import api.main as api_main
 from api.access_control import AccessControl
-from api.main import _SCENARIO_STORE, preview_scenario
+from api.main import _SCENARIO_STORE, _scenario_audit_export, preview_scenario
 
 
 def test_preview_is_repeatable_and_does_not_persist_a_scenario():
@@ -19,6 +19,28 @@ def test_preview_is_repeatable_and_does_not_persist_a_scenario():
     assert first.planningMode == "benchmark_share"
     assert first.allocationSummary is not None
     assert len(_SCENARIO_STORE) == original_count
+
+
+def test_scenario_audit_export_preserves_decision_lineage():
+    payload = _scenario_audit_export({
+        "id": "scenario-test",
+        "cityId": "boston",
+        "planningMode": "evidence_first",
+        "budgetUsd": 1000,
+        "scenarioEvidence": {"ruleVersion": "spectral-action-v1"},
+        "recommendedActions": [{
+            "interventionId": "street-trees",
+            "name": "Street trees",
+            "evidenceMode": "spectral_action_readiness",
+            "targetId": "boston:target-1",
+            "sourceChecksums": ["abc123"],
+            "decisionInfluence": {"summary": "High readiness"},
+        }],
+    })
+
+    assert payload["exportType"] == "scenario-audit"
+    assert payload["decisionInfluence"][0]["targetId"] == "boston:target-1"
+    assert payload["decisionInfluence"][0]["sourceChecksums"] == ["abc123"]
 
 
 def test_preview_rejects_unknown_cities():
