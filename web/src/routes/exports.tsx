@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import { WorkflowHeader } from "../components/workflow-header";
-import { artifactDownloadUrl, getCityDataRegistration, getCityReadiness, listArtifacts, listBundledPackages, listCities, listCostSources, validateBundledPackage } from "../lib/api";
+import { artifactDownloadUrl, getCityDataRegistration, getCityReadiness, getScenarioAuditStatuses, listArtifacts, listBundledPackages, listCities, listCostSources, validateBundledPackage } from "../lib/api";
 import type { ArtifactRecord, BundledPackage, CityProfile } from "../lib/types";
 
 function ArtifactMiniPreview({ artifact }: { artifact: ArtifactRecord }) {
@@ -66,6 +66,7 @@ export function ExportsPage() {
     enabled: Boolean(selectedPackage?.id),
   });
   const costSourcesQuery = useQuery({ queryKey: ["cost-sources"], queryFn: listCostSources });
+  const scenarioAuditQuery = useQuery({ queryKey: ["scenario-audit-status"], queryFn: ({ signal }) => getScenarioAuditStatuses(signal) });
   const [selectedUploadCity, setSelectedUploadCity] = useState<string>("");
   const bundledCityIds = new Set(bundledPackages.map((pkg: BundledPackage) => pkg.city_id));
   const uploadCities = (citiesQuery.data ?? []).filter((city: CityProfile) => !bundledCityIds.has(city.id) && city.id !== "custom");
@@ -121,6 +122,26 @@ export function ExportsPage() {
             </div>
           ))}
         </div>
+      </article>
+
+      <article className="panel-card premium-section-card">
+        <h2>Scenario audit exports</h2>
+        <p className="muted">Every durable scenario is checked against the versioned audit schema before its lineage is downloadable.</p>
+        {scenarioAuditQuery.isPending ? <p className="muted">Checking scenario audit records...</p> : null}
+        {scenarioAuditQuery.isError ? <p className="full-span-error">Scenario audit status is unavailable. The scenario records are unchanged.</p> : null}
+        {scenarioAuditQuery.data?.length ? (
+          <div className="panel-grid two-col">
+            {scenarioAuditQuery.data.map((status) => (
+              <div key={status.scenarioId} className="panel-card nested-card premium-artifact-card">
+                <div className="eyebrow">{status.valid ? "schema valid" : "schema blocked"}</div>
+                <h3>{status.label}</h3>
+                <p className="muted">{status.cityId} · audit schema v{status.schemaVersion ?? "unknown"}</p>
+                {status.errors.length ? <ul className="bullet-list">{status.errors.slice(0, 3).map((error) => <li key={error}>{error}</li>)}</ul> : <p>Evidence lineage is structurally complete.</p>}
+                <a className="button-link secondary" href={status.downloadUrl} download>Download audit JSON</a>
+              </div>
+            ))}
+          </div>
+        ) : !scenarioAuditQuery.isPending && !scenarioAuditQuery.isError ? <p className="muted">No durable scenarios are available for audit export yet. Stateless previews can still be downloaded from the scenario workspace.</p> : null}
       </article>
 
       <details className="panel-card premium-section-card">

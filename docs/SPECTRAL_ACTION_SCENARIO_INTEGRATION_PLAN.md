@@ -22,8 +22,9 @@
 - **Completed:** city release validation now checks the shared applicability and coverage contract before a spectral package can be released, and durable scenarios expose a lineage-preserving audit JSON export with source artifacts, checksums, target IDs, scores, rules, and limitations.
 - **Completed:** stateless previews now use the same deterministic scenario builder and audit serializer, with a direct download path that preserves the preview’s evidence lineage without requiring runtime storage.
 - **Completed:** audit exports now pass a versioned schema validator before download, and the onboarding pipeline exposes promotion diagnostics for boundary, thermal, independent-sensor, and scoped spectral gates.
+- **Completed:** the Exports page now reports audit-schema health for durable scenarios, and CI fixtures cover wrong versions, missing envelope fields, and incomplete decision lineage.
 - **Completed:** focused regression tests and frontend type/build validation.
-- **Next:** add a machine-readable audit-schema fixture to release CI and expose schema-validation results in the exports page.
+- **Next:** include audit-schema health in the release readiness summary and add an explicit export contract version to package manifests.
 
 ## 1. Executive decision
 

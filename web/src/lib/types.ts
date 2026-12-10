@@ -76,6 +76,16 @@ export type ScenarioRecord = {
   scenarioEvidence?: ScenarioEvidenceContext;
 };
 
+export type ScenarioAuditStatus = {
+  scenarioId: string;
+  cityId: string;
+  label: string;
+  schemaVersion: number | null;
+  valid: boolean;
+  errors: string[];
+  downloadUrl: string;
+};
+
 export type ScenarioAction = {
   interventionId: string;
   name: string;

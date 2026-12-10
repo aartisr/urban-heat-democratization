@@ -306,6 +306,16 @@ class ScenarioRecordResponse(BaseModel):
     scenarioEvidence: dict[str, object] = {}
 
 
+class ScenarioAuditStatusResponse(BaseModel):
+    scenarioId: str
+    cityId: str
+    label: str
+    schemaVersion: int | None = None
+    valid: bool
+    errors: list[str] = []
+    downloadUrl: str
+
+
 class RunRecordResponse(BaseModel):
     id: str
     cityId: str
@@ -4389,6 +4399,30 @@ def _validated_scenario_audit_export(record: dict[str, object]) -> dict[str, obj
     if validation.get("valid") is not True:
         raise RuntimeError(f"Generated scenario audit export failed schema validation: {validation.get('errors', [])}")
     return payload
+
+
+@app.get("/api/v1/scenarios/audit-status", response_model=list[ScenarioAuditStatusResponse])
+async def scenario_audit_status():
+    statuses: list[ScenarioAuditStatusResponse] = []
+    for record in _SCENARIO_STORE:
+        if not isinstance(record, dict) or not record.get("id"):
+            continue
+        try:
+            payload = _scenario_audit_export(record)
+            validation = validate_scenario_audit_export(payload)
+        except Exception as exc:
+            validation = {"valid": False, "errors": [str(exc)], "schemaVersion": None}
+        scenario_id = str(record["id"])
+        statuses.append(ScenarioAuditStatusResponse(
+            scenarioId=scenario_id,
+            cityId=str(record.get("cityId", "")),
+            label=str(record.get("label", scenario_id)),
+            schemaVersion=validation.get("schemaVersion") if isinstance(validation.get("schemaVersion"), int) else None,
+            valid=validation.get("valid") is True,
+            errors=[str(item) for item in validation.get("errors", [])],
+            downloadUrl=f"/api/v1/scenarios/{scenario_id}/export",
+        ))
+    return statuses
 
 
 @app.get("/api/v1/scenarios/{scenario_id}/export")

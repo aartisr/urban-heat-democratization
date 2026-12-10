@@ -1,6 +1,6 @@
 import { normalizeCityKey } from "./study-city";
 import { CITY_CATALOG } from "./city-catalog";
-import type { AddressAdviceContext, ArtifactRecord, AuthSession, BenchmarkSuite, BundledPackage, CityComparisonMapData, CityDataRegistration, CityDataUploadResult, CityDataUploadRole, CityExperience, CityLiveThermalAdapter, CityMapData, CityOnboardingContract, CityOnboardingInput, CityOnboardingResult, CityProfile, CitySpectral, CostSource, HeatSinkAnalysisPayload, InterventionRecord, MitigationLabBaseline, MitigationLabGraphBaseline, MitigationLabGraphDelta, PackageValidation, PlannerValidation, PlanningMode, PlanningReadiness, RobustnessLab, RobustnessLabExperiment, RunDetail, RunRecord, ScenarioRecord, TrustAudit, WorkspaceMembership } from "./types";
+import type { AddressAdviceContext, ArtifactRecord, AuthSession, BenchmarkSuite, BundledPackage, CityComparisonMapData, CityDataRegistration, CityDataUploadResult, CityDataUploadRole, CityExperience, CityLiveThermalAdapter, CityMapData, CityOnboardingContract, CityOnboardingInput, CityOnboardingResult, CityProfile, CitySpectral, CostSource, HeatSinkAnalysisPayload, InterventionRecord, MitigationLabBaseline, MitigationLabGraphBaseline, MitigationLabGraphDelta, PackageValidation, PlannerValidation, PlanningMode, PlanningReadiness, RobustnessLab, RobustnessLabExperiment, RunDetail, RunRecord, ScenarioAuditStatus, ScenarioRecord, TrustAudit, WorkspaceMembership } from "./types";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 // Keep the app responsive when a local or remote service is unavailable.
@@ -562,6 +562,11 @@ export async function onboardCity(input: CityOnboardingInput): Promise<CityOnboa
 export async function listScenarios(cityId?: string, signal?: AbortSignal): Promise<ScenarioRecord[]> {
   const query = cityId ? `?city_id=${encodeURIComponent(normalizeCityKey(cityId))}` : "";
   return fetchJson<ScenarioRecord[]>(`/v1/scenarios${query}`, { signal });
+}
+
+export async function getScenarioAuditStatuses(signal?: AbortSignal): Promise<ScenarioAuditStatus[]> {
+  const payload = await fetchJson<ScenarioAuditStatus[]>("/v1/scenarios/audit-status", { signal });
+  return payload.map((item) => ({ ...item, errors: arrayValue(item.errors) }));
 }
 
 type WhatIfGenerationOptions = { label?: string; presetKey?: string | null; planningMode?: PlanningMode; selectedTargetId?: string | null };

@@ -1,0 +1,5 @@
+[
+  {"name": "wrong-version", "payload": {"schemaVersion": 2, "exportType": "scenario-audit", "exportedAt": "2026-12-10T00:00:00Z", "scenarioId": "s", "cityId": "boston", "planningMode": "best_under_budget", "scenarioEvidence": {}, "evidenceSummary": {}, "decisionInfluence": [], "scenario": {}}},
+  {"name": "missing-envelope-field", "payload": {"schemaVersion": 1, "exportType": "scenario-audit", "exportedAt": "2026-12-10T00:00:00Z", "scenarioId": "s", "planningMode": "best_under_budget", "scenarioEvidence": {}, "evidenceSummary": {}, "decisionInfluence": [], "scenario": {}}},
+  {"name": "incomplete-lineage", "payload": {"schemaVersion": 1, "exportType": "scenario-audit", "exportedAt": "2026-12-10T00:00:00Z", "scenarioId": "s", "cityId": "boston", "planningMode": "best_under_budget", "scenarioEvidence": {}, "evidenceSummary": {}, "decisionInfluence": [{"interventionId": "trees", "evidenceMode": "spectral_action_readiness", "limitations": []}], "scenario": {}}}
+]
