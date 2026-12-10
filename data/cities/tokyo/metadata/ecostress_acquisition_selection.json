@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "providerAdapter": "ecostress_l2t_lste_v002",
+  "inventoryPath": "data/cities/tokyo/thermal/provider_responses/ecostress-l2t-lste-v002.json",
+  "inventorySha256": "43a35ffc5666fa17d772ceaf3fa5e08cd0ebf2f49123ba8f78f8f9c5e414094c",
+  "referenceObservedAt": "2026-06-17T01:15:01.611681Z",
+  "selectionMethod": "paired adjacent tiles first, then minimum absolute time from the registered reference observation",
+  "selectedOverpasses": [
+    {
+      "capturedAt": "2026-06-16T19:27:43.278Z",
+      "differenceFromReferenceHours": 5.788,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45059_007_54SUE_20260616T192743_0713_01",
+        "ECOv002_L2T_LSTE_45059_007_54SVE_20260616T192743_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    },
+    {
+      "capturedAt": "2026-06-19T02:00:05.253Z",
+      "differenceFromReferenceHours": 48.751,
+      "tileIds": [
+        "54SUE",
+        "54SVE"
+      ],
+      "granuleIds": [
+        "ECOv002_L2T_LSTE_45094_019_54SUE_20260619T020005_0713_01",
+        "ECOv002_L2T_LSTE_45094_019_54SVE_20260619T020005_0713_01"
+      ],
+      "coverageStatus": "candidate_pair_requires_boundary_qa"
+    }
+  ],
+  "selectedGranuleIds": [
+    "ECOv002_L2T_LSTE_45059_007_54SUE_20260616T192743_0713_01",
+    "ECOv002_L2T_LSTE_45059_007_54SVE_20260616T192743_0713_01",
+    "ECOv002_L2T_LSTE_45094_019_54SUE_20260619T020005_0713_01",
+    "ECOv002_L2T_LSTE_45094_019_54SVE_20260619T020005_0713_01"
+  ],
+  "status": "ready_for_authenticated_download",
+  "outputsPromoted": false,
+  "limitations": [
+    "Metadata proximity does not establish cloud-free or boundary-complete coverage.",
+    "Every downloaded tile must pass QC, boundary masking, provenance, and independent-sensor comparison before promotion.",
+    "Earthdata credentials and session cookies are runtime-only and are never written to this plan."
+  ]
+}

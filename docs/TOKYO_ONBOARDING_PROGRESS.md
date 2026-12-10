@@ -45,10 +45,10 @@ outline.
 | Thermal acquisition planning | Inventory-ready | Tokyo now has a valid Landsat-primary/ECOSTRESS-secondary acquisition plan, an approved June–September inventory window, captured provider metadata, explicit QA rules, and no-promote semantics |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Complete and registered | Three accountable reviews approved; canonical mainland geometry is checksum-bound and registered through the shared promotion gate |
-| Thermal acquisition | Promoted thermal-only | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the reviewed top Landsat candidate is released as scoped thermal evidence with 95.99% valid boundary coverage and missing pixels left unavailable |
+| Thermal acquisition | Promoted thermal-only; ECOSTRESS comparison pending credentials | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the reviewed top Landsat candidate is released as scoped thermal evidence with 95.99% valid boundary coverage |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
-| Full release/deployment parity | Blocked by spectral and independent-sensor gates | Thermal-only release is active; spectral triad, action-readiness, independent ECOSTRESS comparison, and full-study review remain required |
+| Full release/deployment parity | Blocked by Earthdata authentication and downstream gates | Thermal-only release is active; independent ECOSTRESS comparison, spectral triad, action-readiness, and full-study review remain required |
 
 ## Validation performed
 
@@ -144,6 +144,15 @@ honest and intended state for this pass.
   `thermal_only`: one observed daytime Landsat scene, 95.99% valid within the
   registered mainland boundary, with missing pixels unavailable and no
   spectral, action-readiness, or planning claims released.
+- ECOSTRESS selection: the checksum-bound selection contract passed using the
+  registered 72-granule inventory. Two paired overpasses were selected near
+  the promoted Landsat observation (2026-06-16 and 2026-06-19; four granules
+  total). The selection remains non-promoted and explicitly requires boundary
+  QA after download.
+- ECOSTRESS access check: metadata is available, but no Earthdata credentials
+  are present in the runtime environment. Authenticated download is therefore
+  blocked at the correct boundary; credentials must be supplied only through
+  process environment variables and will never be written to the repository.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -170,10 +179,12 @@ dataset is captured; this is a scope decision, not boundary approval.
 Boundary review and registration are complete for the explicitly selected
 Tokyo Metropolis mainland scope. Thermal inventory discovery, candidate
 ranking, processing, review, and scoped thermal-only promotion are complete.
-The next active slice is independent ECOSTRESS selection and comparison
-against the promoted Landsat observation. Full-study release remains blocked
-until independent-sensor evidence, spectral/cooling layers, action-readiness,
-and their accountable review contracts pass.
+Independent ECOSTRESS selection is also complete; the next active slice is
+authenticated download of the selected overpasses, followed by QC masking,
+boundary coverage measurement, and comparison against the promoted Landsat
+observation. Full-study release remains blocked until independent-sensor
+evidence, spectral/cooling layers, action-readiness, and their accountable
+review contracts pass.
 
 ## Release principles
 
