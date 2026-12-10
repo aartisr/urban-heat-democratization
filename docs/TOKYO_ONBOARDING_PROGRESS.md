@@ -7,7 +7,8 @@ without implying that a later evidence or release gate has passed.
 
 ## Current state
 
-**Upload-first identity registered. Jurisdiction selection is still required.**
+**Upload-first identity and jurisdiction scope registered. Boundary selection
+is complete; boundary capture and promotion remain blocked.**
 
 No Tokyo boundary, thermal surface, spectral overlay, cooling-access layer,
 Action Readiness grid, or planning scenario is promoted. The repository must
@@ -21,10 +22,12 @@ outline.
 | Canonical catalog identity | Complete | `tokyo` added to `data/city_catalog.json` |
 | Alias normalization | Complete | `tokyo-japan` and `tokyo-to` resolve to `tokyo`; ambiguous regional names are not aliases |
 | Jurisdiction contract | Complete | Five explicit scope choices are configured through the shared contract |
+| Jurisdiction decision | Complete for first scope | Selected `tokyo-metropolis-mainland`; islands and Greater Tokyo remain excluded |
 | Safe upload-first API/UI state | Complete | No active boundary or evidence paths; readiness remains upload-first |
 | No-fallback city workspace | Complete | Empty Tokyo city package and shared catalog resolution prevent borrowed geometry/evidence |
 | Tokyo workspace documentation | Complete | `data/cities/tokyo/README.md` and this progress log |
-| Boundary source capture | Not started | Requires selected jurisdiction and immutable official source receipt |
+| Boundary source reconnaissance | Complete | TMG open-data catalog and GSI Fundamental Geospatial Data are recorded as official candidates |
+| Boundary source capture | Next | Requires immutable official source receipt for the selected mainland scope; GSI download may require registration |
 | Boundary geometry review/promotion | Blocked by prior slice | Requires source capture, CRS transformation, cross-check, and three reviews |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
@@ -56,8 +59,8 @@ honest and intended state for this pass.
   `status=upload_first`, `ready=false`, `catalog=true`, and all local evidence
   capabilities false.
 - Tokyo identity/jurisdiction/catalog matrix tests: **47 passed**.
-- `npm run lint`: run after this record is updated; result is recorded in the
-  handoff commit.
+- Tokyo-specific and jurisdiction tests after scope selection: **5 passed**.
+- `npm run lint`: **passed**.
 - `make validate-city-catalog`: blocked by a pre-existing malformed Boston
   `boundary_promotion.json` record. This is not caused by Tokyo and is not
   being hidden or rewritten as part of Tokyo onboarding.
@@ -66,12 +69,19 @@ The catalog validator blocker must be repaired before Tokyo reaches a release
 candidate, because the final acceptance gate is intentionally all-city rather
 than Tokyo-only.
 
+The selected scope is recorded at
+`data/cities/tokyo/metadata/jurisdiction_decision.json`. Its source CRS and
+reuse terms are intentionally provisional until the exact official boundary
+dataset is captured; this is a scope decision, not boundary approval.
+
 ## Next sequential slice
 
-Select the jurisdiction through the shared transaction only after confirming
-the intended scope. The transaction must preserve authority, source URL,
-dataset/version, effective date, reuse terms, source CRS, and decision notes.
-Do not create a placeholder selection merely to make the readiness label move.
+Capture the selected mainland boundary through the source-receipt workflow.
+The jurisdiction transaction now preserves authority, source URL,
+dataset/version, effective date, reuse terms, source CRS placeholder, and
+decision notes. The source CRS and reuse terms remain explicitly provisional
+until the exact official dataset is captured; the selection does not promote a
+boundary or unlock evidence.
 
 ## Release principles
 

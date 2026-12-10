@@ -24,11 +24,10 @@ def test_tokyo_identity_is_registered_as_upload_first_with_explicit_scope_choice
     assert normalize_city_key("tokyo-to") == "tokyo"
 
 
-def test_tokyo_requires_a_jurisdiction_decision_before_boundary_onboarding():
+def test_tokyo_keeps_boundary_onboarding_blocked_until_boundary_exists():
     jurisdiction = jurisdiction_contract(ROOT, "tokyo")
-    assert jurisdiction["status"] == "missing"
-    assert jurisdiction["selected"] is None
-    assert jurisdiction["nextSteps"]
+    assert jurisdiction["status"] == "ready"
+    assert jurisdiction["selected"]["id"] == "tokyo-metropolis-mainland"
 
     onboarding = validate_city_onboarding(ROOT, "tokyo")
     assert onboarding["status"] == "upload_first"

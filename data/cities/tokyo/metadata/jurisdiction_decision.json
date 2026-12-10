@@ -1,0 +1,16 @@
+{
+  "authority": "Tokyo Metropolitan Government",
+  "cityId": "tokyo",
+  "decisionNotes": "Selected the recommended mainland Tokyo study scope: declared 23 special wards and Tama municipalities only. Remote island municipalities and Greater Tokyo remain excluded until separately selected and evidenced. This is a scope decision, not boundary approval.",
+  "effectiveDate": "2026-12-10",
+  "licenseOrReuseTerms": "Reuse terms to be confirmed from the selected official dataset; no boundary artifact is promoted by this decision.",
+  "notificationOrDatasetVersion": "Official boundary dataset candidate; version to be captured and verified",
+  "schemaVersion": 1,
+  "selectedJurisdiction": {
+    "id": "tokyo-metropolis-mainland",
+    "type": "tokyo_metropolis_mainland"
+  },
+  "sourceCrs": "To be confirmed from captured official boundary dataset",
+  "sourceUrl": "https://www.smart-tokyo.metro.tokyo.lg.jp/en/database/",
+  "status": "selected"
+}
