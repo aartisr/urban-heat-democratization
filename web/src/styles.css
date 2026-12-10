@@ -3558,6 +3558,61 @@ th {
   font-size: 12px;
 }
 
+.scenario-generation-explainer {
+  margin: 16px 0;
+  padding: 16px;
+  border: 2px solid rgba(15, 118, 110, 0.3);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(240, 253, 250, 0.98), rgba(239, 246, 255, 0.92));
+  color: #173b4a;
+}
+
+.scenario-generation-explainer h3 {
+  margin: 3px 0 0;
+  color: #10303e;
+  font-size: 20px;
+}
+
+.scenario-generation-lead {
+  max-width: 70ch;
+  margin: 7px 0 0;
+  color: #315b61;
+  line-height: 1.5;
+}
+
+.scenario-generation-steps {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 0 20px;
+  padding: 0;
+  color: #254952;
+}
+
+.scenario-generation-steps li {
+  padding-left: 4px;
+  line-height: 1.45;
+}
+
+.scenario-generation-steps strong,
+.scenario-generation-boundary {
+  color: #0f5f5b;
+}
+
+.scenario-generation-boundary {
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.decision-influence-unavailable {
+  border-color: rgba(100, 116, 139, 0.25);
+  background: rgba(248, 250, 252, 0.9);
+}
+
+.decision-influence-unavailable > strong {
+  color: #475569;
+}
+
 .city-pipeline-promotion-diagnostics {
   margin-top: 14px;
 }

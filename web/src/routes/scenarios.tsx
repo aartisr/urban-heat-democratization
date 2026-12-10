@@ -2482,6 +2482,29 @@ export function ScenariosPage() {
                   {queueRunMutation.isError ? (
                     <p className="inline-operation-note is-caution" role="status">The run was not queued. Your scenario is unchanged; retry when ready.</p>
                   ) : null}
+                  <section className="scenario-generation-explainer" aria-labelledby={`scenario-generation-${scenario.id}`}>
+                    <div className="eyebrow">Decision path</div>
+                    <h3 id={`scenario-generation-${scenario.id}`}>How this intervention plan was generated</h3>
+                    <p className="scenario-generation-lead">
+                      {scenario.scenarioEvidence?.mode === "spectral_action_readiness"
+                        ? "This plan combines comparative intervention priority with released, city-scoped Action Readiness evidence."
+                        : scenario.scenarioEvidence?.mode === "evidence_unavailable"
+                          ? "This plan uses generic comparative planning only because city-scoped spatial evidence was unavailable or withheld."
+                          : "This plan uses comparative intervention evidence and the selected budget; it does not claim city-specific spectral targeting."}
+                    </p>
+                    <ol className="scenario-generation-steps">
+                      <li><strong>Evidence scope:</strong> {scenario.scenarioEvidence?.mode === "spectral_action_readiness" ? `${scenario.scenarioEvidence.eligibleTargetCount ?? 0} bounded targets across ${scenario.scenarioEvidence.componentCount ?? 0} component(s), using ${scenario.scenarioEvidence.ruleVersion ?? "the released evidence rule"}.` : "Comparative source rankings, cost-status metadata, and explicit limitations."}</li>
+                      <li><strong>Action ranking:</strong> {scenario.scenarioEvidence?.mode === "spectral_action_readiness" ? "Comparative priority and declared spatial signals were combined; each action below should show its influencing signals." : "Interventions were ranked from the cited comparative source trail; this is not a causal effect estimate."}</li>
+                      <li><strong>Budget allocation:</strong> {scenario.allocationSummary.allocationMethod} Budget: ${scenario.budgetUsd.toLocaleString()}.</li>
+                    </ol>
+                    <p className="scenario-generation-boundary">
+                      {scenario.recommendedActions.some((action) => action.decisionInfluence?.summary)
+                        ? "Open “Why this decision” on an action to see its signals, budget rule, review flags, and limitations."
+                        : scenario.scenarioEvidence?.mode === "spectral_action_readiness"
+                          ? "This saved record has spectral context but no per-action decision lineage. Regenerate the scenario to attach exact target-level influence details."
+                          : "No per-action spectral influence is claimed for this scenario; the plan is comparative and budget-driven."}
+                    </p>
+                  </section>
                   {scenario.recommendedActions.map((action) => (
                     <div key={`${scenario.id}-${action.interventionId}`} className="panel-card nested-card premium-scenario-action-card">
                       <div className="eyebrow">{action.category}</div>
@@ -2531,7 +2554,12 @@ export function ScenariosPage() {
                             <p>{action.decisionInfluence.outcomeClaims && action.decisionInfluence.outcomeClaims !== "none" ? action.decisionInfluence.outcomeClaims : "This is a comparative planning signal, not a predicted outcome or approval."}</p>
                           </details>
                         </div>
-                      ) : null}
+                      ) : (
+                        <div className="decision-influence decision-influence-unavailable" role="note">
+                          <strong>{scenario.scenarioEvidence?.mode === "spectral_action_readiness" ? "Decision lineage unavailable" : "How this action was chosen"}</strong>
+                          <p>{scenario.scenarioEvidence?.mode === "spectral_action_readiness" ? "This saved scenario does not contain the newer per-action spectral lineage. Regenerate it for target-level influence details." : action.evidenceMode === "evidence_unavailable" ? "Spatial evidence was unavailable or withheld; this action remains a generic comparative planning row." : "Selected from comparative priority and budget rules. No city-specific spectral signal influenced this action."}</p>
+                        </div>
+                      )}
                       <p className="muted">
                         {actionCostLabel(action)}
                       </p>
