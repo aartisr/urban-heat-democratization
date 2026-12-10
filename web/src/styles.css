@@ -11812,3 +11812,74 @@ summary:focus-visible,
 .page-stack > * {
   animation: none;
 }
+
+/* Responsive foundation: every route inherits these rules. Components may
+   specialize their layout, but no page is allowed to create viewport overflow
+   or force desktop-sized controls into a narrow column. */
+:where(.app-shell, .app-main, .page-stack, .panel-card, .hero-card, .section-heading, .premium-section-card, .nested-card) {
+  min-width: 0;
+}
+
+:where(img, svg, video, iframe) {
+  max-width: 100%;
+}
+
+:where(pre, code) {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+:where(input, select, textarea, button) {
+  max-width: 100%;
+}
+
+@media (max-width: 720px) {
+  .panel-grid.two-col > *,
+  .panel-grid.two-col > .table-shell,
+  .panel-grid.two-col > .code-block {
+    grid-column: 1 / -1;
+  }
+
+  .section-heading,
+  .hero-card,
+  .panel-card,
+  .premium-section-card {
+    padding-inline: clamp(14px, 4vw, 20px);
+  }
+
+  .app-main-toolbar-actions,
+  .workflow-header-actions,
+  .city-experience-navigation-tabs,
+  .quick-links {
+    min-width: 0;
+  }
+
+  .app-main-toolbar-actions > *,
+  .workflow-header-actions > *,
+  .quick-links > * {
+    max-width: 100%;
+  }
+
+  .app-main-toolbar-actions .button-link,
+  .workflow-header-actions .button-link {
+    white-space: normal;
+    text-align: center;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-main {
+    padding-inline: 10px;
+  }
+
+  .section-heading,
+  .hero-card,
+  .panel-card,
+  .premium-section-card {
+    border-radius: 16px;
+  }
+
+  .button-link {
+    padding-inline: 13px;
+  }
+}
