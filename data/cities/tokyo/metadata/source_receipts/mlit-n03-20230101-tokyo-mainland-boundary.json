@@ -1,0 +1,18 @@
+{
+  "acquisitionMethod": "Deterministic dissolve of the captured MLIT N03 2023 Tokyo archive into the selected mainland Tokyo scope; no simplification.",
+  "artifact": "data/cities/tokyo/sources/mlit-n03-20230101-tokyo-mainland-boundary.geojson",
+  "bytes": 1341133,
+  "cityId": "tokyo",
+  "immutable": true,
+  "mediaType": "application/octet-stream",
+  "promotionStatus": "quarantined",
+  "publisher": "Ministry of Land, Infrastructure, Transport and Tourism, Japan; derived mainland scope",
+  "retrievedAt": "2026-12-10",
+  "reuseEvidenceUrl": "https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N03-v3_1.html",
+  "reuseTerms": "MLIT National Land Numerical Information open-data terms; derived artifact remains quarantined pending jurisdiction, reuse, and geometry review.",
+  "schemaVersion": 1,
+  "sha256": "39feb60dec18710387bf5c21375739d12d7892969f6944239b8c3bf65115b889",
+  "sourceId": "mlit-n03-20230101-tokyo-mainland-boundary",
+  "sourceRole": "boundary_derived",
+  "sourceUrl": "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-20230101_13_GML.zip"
+}

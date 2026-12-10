@@ -8,7 +8,8 @@ without implying that a later evidence or release gate has passed.
 ## Current state
 
 **Upload-first identity and jurisdiction scope registered. Boundary selection
-is complete; boundary capture and promotion remain blocked.**
+is complete; a checksum-bound review package is now prepared, but promotion
+remains blocked until accountable reviews are recorded.**
 
 No Tokyo boundary, thermal surface, spectral overlay, cooling-access layer,
 Action Readiness grid, or planning scenario is promoted. The repository must
@@ -28,8 +29,9 @@ outline.
 | Tokyo workspace documentation | Complete | `data/cities/tokyo/README.md` and this progress log |
 | Boundary source reconnaissance | Complete | TMG open-data catalog, GSI, and MLIT N03 administrative data were evaluated |
 | Boundary source capture | Complete for candidate | MLIT N03 2023 Tokyo archive captured with checksum-bound receipt |
+| Candidate provenance receipt | Complete | Derived mainland candidate captured through the shared immutable source-receipt path; receipt remains linked to the MLIT source URL |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
-| Boundary geometry review/promotion | Review package prepared | Candidate is valid and within 1% of independent TMG area check; three accountable reviews remain |
+| Boundary geometry review/promotion | Review required | `metadata/boundary_promotion.json` passes the shared contract with all three required reviews pending; candidate is valid and within 1% of independent TMG area check |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
@@ -67,6 +69,12 @@ honest and intended state for this pass.
 - Candidate geometry inspection: valid review-only `MultiPolygon`, WGS84 bounds
   `[138.9428676, 35.5012522, 139.9189084, 35.8984240]`, area approximately
   `1,781.69 km²`; no promotion eligibility was inferred.
+- Derived candidate receipt: `mlit-n03-20230101-tokyo-mainland-boundary.json`
+  is checksum-bound to the candidate GeoJSON and retains the MLIT archive URL,
+  publisher, reuse terms, and quarantine status.
+- Boundary promotion gate: `validate_city_boundary_promotion.py --city-id
+  tokyo` passed with `contractValid=true`, `status=review_required`, and three
+  pending reviews. No review decision was invented from automated checks.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -87,8 +95,15 @@ dataset is captured; this is a scope decision, not boundary approval.
 ## Next sequential slice
 
 Record the three accountable reviews (`jurisdiction_scope`, `reuse_terms`,
-`geometry_qa`) against the candidate and its immutable source receipt. The
-candidate is still not a legally promoted study boundary.
+`geometry_qa`) against the candidate and its immutable source receipt. Use the
+shared one-way review command; do not mark a review approved without an
+accountable reviewer and evidence. The candidate is still not a legally
+promoted study boundary.
+
+The next implementation slice after those reviews is to generate the
+boundary-registration artifact and then run the all-city catalog validator.
+Thermal acquisition and every downstream layer remain intentionally blocked
+until registration succeeds.
 
 ## Release principles
 
