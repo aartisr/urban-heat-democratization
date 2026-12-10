@@ -14,6 +14,21 @@ def test_shared_intervention_applicability_contract_is_release_ready():
     assert report["interventionCount"] > 0
 
 
+def test_promotion_fixture_rejects_unknown_applicability_override(tmp_path):
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    (data_dir / "intervention_catalog.json").write_text('{"interventions":[{"id":"known-action"}]}', encoding="utf-8")
+    (data_dir / "intervention_applicability.json").write_text(
+        '{"schemaVersion":1,"default":{"minimumEvidence":"action_readiness","signalWeights":{"action_readiness":1.0},"requiredReviewFlags":[],"outcomeClaims":"none","coveragePolicy":{"best_under_budget":{"minimumPct":0.5,"allowPartial":false},"evidence_first":{"minimumPct":0.5,"allowPartial":false},"benchmark_share":{"minimumPct":1.0,"allowPartial":true},"whole_city_benchmark":{"minimumPct":0.0,"allowPartial":true}}},"interventions":{"unknown-action":{}}}',
+        encoding="utf-8",
+    )
+
+    report = validate_intervention_applicability_catalog(tmp_path)
+
+    assert report["valid"] is False
+    assert any("unknown intervention" in error for error in report["errors"])
+
+
 def test_bundled_city_resolves_bounded_promoted_targets():
     resolve_scenario_evidence.cache_clear()
     context = resolve_scenario_evidence(str(ROOT), "boston")

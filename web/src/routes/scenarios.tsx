@@ -708,7 +708,9 @@ export function ScenariosPage() {
   const scenariosQuery = useQuery({ queryKey: ["scenarios", cityId], queryFn: ({ signal }) => listScenarios(cityId, signal), enabled: Boolean(cityId) });
   const previewQuery = useQuery({
     queryKey: ["scenario-preview", cityId, previewBudgetUsd, planningMode, activeSelectedTargetId],
-    queryFn: ({ signal }) => previewWhatIfScenario(cityId, previewBudgetUsd, planningMode, { selectedTargetId: activeSelectedTargetId }, signal),
+    queryFn: ({ signal }) => activeSelectedTargetId
+      ? previewWhatIfScenario(cityId, previewBudgetUsd, planningMode, { selectedTargetId: activeSelectedTargetId }, signal)
+      : previewWhatIfScenario(cityId, previewBudgetUsd, planningMode, undefined, signal),
     enabled: Boolean(cityId) && Number.isSafeInteger(previewBudgetUsd) && previewBudgetUsd >= 1,
     staleTime: 5 * 60 * 1000,
   });
@@ -2467,15 +2469,15 @@ export function ScenariosPage() {
                     >
                       {queueRunMutation.isPending ? "Queuing run..." : "Queue run from scenario"}
                     </button>
-                    {!scenario.id.startsWith("preview-") ? (
-                      <a
-                        className="button-link secondary"
-                        href={`/api/v1/scenarios/${encodeURIComponent(scenario.id)}/export`}
-                        download
-                      >
-                        Download audit JSON
-                      </a>
-                    ) : null}
+                    <a
+                      className="button-link secondary"
+                      href={scenario.id.startsWith("preview-")
+                        ? `/api/v1/scenarios/preview-export?city_id=${encodeURIComponent(scenario.cityId)}&budget_usd=${scenario.budgetUsd}&planning_mode=${encodeURIComponent(scenario.planningMode)}&label=${encodeURIComponent(scenario.label)}`
+                        : `/api/v1/scenarios/${encodeURIComponent(scenario.id)}/export`}
+                      download
+                    >
+                      Download audit JSON
+                    </a>
                   </div>
                   {queueRunMutation.isError ? (
                     <p className="inline-operation-note is-caution" role="status">The run was not queued. Your scenario is unchanged; retry when ready.</p>

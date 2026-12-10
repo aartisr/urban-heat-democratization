@@ -6,7 +6,7 @@ from fastapi import HTTPException
 
 import api.main as api_main
 from api.access_control import AccessControl
-from api.main import _SCENARIO_STORE, _scenario_audit_export, preview_scenario
+from api.main import _SCENARIO_STORE, _scenario_audit_export, export_preview_scenario_audit, preview_scenario
 
 
 def test_preview_is_repeatable_and_does_not_persist_a_scenario():
@@ -41,6 +41,15 @@ def test_scenario_audit_export_preserves_decision_lineage():
     assert payload["exportType"] == "scenario-audit"
     assert payload["decisionInfluence"][0]["targetId"] == "boston:target-1"
     assert payload["decisionInfluence"][0]["sourceChecksums"] == ["abc123"]
+
+
+def test_preview_audit_export_uses_the_same_deterministic_preview_id():
+    preview = asyncio.run(preview_scenario("boston", 120_000, "benchmark_share"))
+    response = asyncio.run(export_preview_scenario_audit("boston", 120_000, "benchmark_share"))
+
+    assert response.headers["content-disposition"].endswith(f'{preview.id}-audit.json"')
+    assert response.body
+    assert b'"exportType":"scenario-audit"' in response.body
 
 
 def test_preview_rejects_unknown_cities():

@@ -20,8 +20,9 @@
 - **Completed:** the scenario evidence callout now reports whether the configured component-coverage policy was met or only partially met, including the planning-mode threshold.
 - **Completed:** generation now validates every intervention applicability contract and withholds spectral targeting when a required contract is invalid or a non-partial coverage policy is not met; the generic action remains visible with an explicit reason.
 - **Completed:** city release validation now checks the shared applicability and coverage contract before a spectral package can be released, and durable scenarios expose a lineage-preserving audit JSON export with source artifacts, checksums, target IDs, scores, rules, and limitations.
+- **Completed:** stateless previews now use the same deterministic scenario builder and audit serializer, with a direct download path that preserves the preview’s evidence lineage without requiring runtime storage.
 - **Completed:** focused regression tests and frontend type/build validation.
-- **Next:** add contract fixtures for release promotion and expose the same audit export for stateless previews without requiring durable storage.
+- **Next:** add richer promotion diagnostics to the onboarding UI and verify audit exports against a versioned schema in CI.
 
 ## 1. Executive decision
 

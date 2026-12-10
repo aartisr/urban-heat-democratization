@@ -4395,16 +4395,14 @@ async def export_scenario_audit(scenario_id: str):
     )
 
 
-@app.get("/api/v1/scenarios/preview", response_model=ScenarioRecordResponse)
-async def preview_scenario(
+def _preview_scenario_record(
     city_id: str,
-    budget_usd: int = Query(ge=1),
-    planning_mode: str = "best_under_budget",
-    label: Annotated[str | None, Query(max_length=160)] = None,
-    preset_key: Annotated[str | None, Query(max_length=80)] = None,
-    selected_target_id: Annotated[str | None, Query(max_length=160)] = None,
-):
-    """Compute a read-only what-if without relying on serverless storage."""
+    budget_usd: int,
+    planning_mode: str,
+    label: str | None = None,
+    preset_key: str | None = None,
+    selected_target_id: str | None = None,
+) -> dict[str, object]:
     if city_id not in _CITY_STORE:
         raise HTTPException(status_code=404, detail="City not found")
     normalized_mode = normalize_planning_mode(planning_mode)
@@ -4422,7 +4420,38 @@ async def preview_scenario(
         f"{city_id}|{budget_usd}|{normalized_mode}|{normalized_label or ''}|{normalized_preset or ''}|{selected_target_id or ''}".encode()
     ).hexdigest()[:12]
     record["id"] = f"preview-{fingerprint}"
-    return ScenarioRecordResponse.model_validate(record)
+    return record
+
+
+@app.get("/api/v1/scenarios/preview-export")
+async def export_preview_scenario_audit(
+    city_id: str,
+    budget_usd: int = Query(ge=1),
+    planning_mode: str = "best_under_budget",
+    label: Annotated[str | None, Query(max_length=160)] = None,
+    preset_key: Annotated[str | None, Query(max_length=80)] = None,
+    selected_target_id: Annotated[str | None, Query(max_length=160)] = None,
+):
+    record = _preview_scenario_record(city_id, budget_usd, planning_mode, label, preset_key, selected_target_id)
+    payload = _scenario_audit_export(record)
+    safe_id = re.sub(r"[^A-Za-z0-9._-]+", "-", str(record["id"]))[:120] or "scenario-preview"
+    return JSONResponse(
+        content=payload,
+        headers={"Content-Disposition": f'attachment; filename="{safe_id}-audit.json"'},
+    )
+
+
+@app.get("/api/v1/scenarios/preview", response_model=ScenarioRecordResponse)
+async def preview_scenario(
+    city_id: str,
+    budget_usd: int = Query(ge=1),
+    planning_mode: str = "best_under_budget",
+    label: Annotated[str | None, Query(max_length=160)] = None,
+    preset_key: Annotated[str | None, Query(max_length=80)] = None,
+    selected_target_id: Annotated[str | None, Query(max_length=160)] = None,
+):
+    """Compute a read-only what-if without relying on serverless storage."""
+    return ScenarioRecordResponse.model_validate(_preview_scenario_record(city_id, budget_usd, planning_mode, label, preset_key, selected_target_id))
 
 
 @app.get("/api/v1/cost-sources", response_model=list[CostSourceResponse])
