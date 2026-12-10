@@ -45,10 +45,10 @@ outline.
 | Thermal acquisition planning | Inventory-ready | Tokyo now has a valid Landsat-primary/ECOSTRESS-secondary acquisition plan, an approved June–September inventory window, captured provider metadata, explicit QA rules, and no-promote semantics |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Complete and registered | Three accountable reviews approved; canonical mainland geometry is checksum-bound and registered through the shared promotion gate |
-| Thermal acquisition | Candidate processed, review required | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the top Landsat candidate is QA-masked, 95.99% valid within the boundary, and remains explicitly non-promoted |
+| Thermal acquisition | Promoted thermal-only | 47 USGS Landsat candidates and 72 NASA ECOSTRESS granules captured; the reviewed top Landsat candidate is released as scoped thermal evidence with 95.99% valid boundary coverage and missing pixels left unavailable |
 | Spectral/cooling candidates | Blocked by thermal evidence | Requires aligned, scoped Tokyo thermal grid |
 | Action Readiness | Blocked by aligned derived inputs | Requires explicit or valid deterministic derivation |
-| Full release/deployment parity | Blocked by all evidence gates | Must pass clean-checkout, asset, API, browser, and production checks |
+| Full release/deployment parity | Blocked by spectral and independent-sensor gates | Thermal-only release is active; spectral triad, action-readiness, independent ECOSTRESS comparison, and full-study review remain required |
 
 ## Validation performed
 
@@ -135,9 +135,15 @@ honest and intended state for this pass.
   1,656,937 valid pixels, is checksum-bound to the inventory, QA report,
   boundary, and processing approval, and remains `candidate_not_promoted`.
 - Thermal candidate review: `thermal_candidate_review.json` validates with
-  all automated checks passing, but remains `review_required` with all three
-  accountable review gates pending. No released thermal map or downstream
-  spectral/action layer is inferred from this candidate.
+  all automated checks passing. The three accountable gates—source/QA,
+  spatial coverage, and interpretation/scope—were approved with explicit
+  limitations, then finalized without changing the candidate arrays.
+- Thermal promotion: the atomic promotion transaction passed with
+  `promotionEligible=true`. Tokyo now has a checksum-bound thermal source,
+  map manifest, and promotion record. The release is intentionally
+  `thermal_only`: one observed daytime Landsat scene, 95.99% valid within the
+  registered mainland boundary, with missing pixels unavailable and no
+  spectral, action-readiness, or planning claims released.
 - Independent TMG area check: `627.51 + 783.95 + 375.86 = 1,787.32 km²`,
   candidate difference `0.315%`, within the declared 1% tolerance. The TMG
   source distinguishes wards, Tama, and islands; it does not by itself approve
@@ -163,11 +169,11 @@ dataset is captured; this is a scope decision, not boundary approval.
 
 Boundary review and registration are complete for the explicitly selected
 Tokyo Metropolis mainland scope. Thermal inventory discovery, candidate
-ranking, and one Landsat processing pass are complete. The next active slice
-is accountable review of source/QA, spatial coverage, and interpretation/scope
-for the non-promoted candidate, followed by independent ECOSTRESS selection
-and comparison. No released thermal surface, spectral layer, or
-action-readiness result may be inferred from this candidate alone.
+ranking, processing, review, and scoped thermal-only promotion are complete.
+The next active slice is independent ECOSTRESS selection and comparison
+against the promoted Landsat observation. Full-study release remains blocked
+until independent-sensor evidence, spectral/cooling layers, action-readiness,
+and their accountable review contracts pass.
 
 ## Release principles
 

@@ -24,7 +24,7 @@ def test_tokyo_identity_is_registered_as_upload_first_with_explicit_scope_choice
     assert normalize_city_key("tokyo-to") == "tokyo"
 
 
-def test_tokyo_exposes_boundary_workspace_after_registration_but_not_full_release():
+def test_tokyo_exposes_thermal_only_release_after_candidate_promotion():
     jurisdiction = jurisdiction_contract(ROOT, "tokyo")
     assert jurisdiction["status"] == "ready"
     assert jurisdiction["selected"]["id"] == "tokyo-metropolis-mainland"
@@ -36,4 +36,4 @@ def test_tokyo_exposes_boundary_workspace_after_registration_but_not_full_releas
     assert onboarding["capabilities"]["boundary"] is True
     assert onboarding["capabilities"]["spectral"] is False
     assert onboarding["capabilities"]["actionReadiness"] is False
-    assert onboarding["capabilities"]["thermal"] is False
+    assert onboarding["capabilities"]["thermal"] is True

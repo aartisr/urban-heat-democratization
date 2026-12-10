@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "cityId": "tokyo",
-  "status": "review_required",
+  "status": "approved",
   "truthStatus": "candidate_review_not_released_evidence",
   "outputsPromoted": false,
   "candidate": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_metadata.json",
@@ -45,32 +45,32 @@
   "reviewGates": [
     {
       "id": "source_and_qa",
-      "decision": "pending",
-      "reviewer": null,
-      "reviewedAt": null,
-      "evidence": null
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-10",
+      "evidence": "Approved: Landsat Collection 2 Level-2 ST source and QA_PIXEL/QA_RADSAT masking are recorded in the candidate metadata. The checksum-bound diagnostic and processing inputs match the registered Tokyo boundary and inventory; this remains one observed daytime scene, not a seasonal or air-temperature estimate."
     },
     {
       "id": "spatial_coverage",
-      "decision": "pending",
-      "reviewer": null,
-      "reviewedAt": null,
-      "evidence": null
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-10",
+      "evidence": "Approved for scoped investigation: the processed candidate has 1,656,937 valid pixels and 95.9877% valid coverage within the registered mainland boundary. Missing pixels remain unavailable and no citywide completeness claim is made."
     },
     {
       "id": "interpretation_and_scope",
-      "decision": "pending",
-      "reviewer": null,
-      "reviewedAt": null,
-      "evidence": null
+      "decision": "approved",
+      "reviewer": "project-owner",
+      "reviewedAt": "2026-12-10",
+      "evidence": "Approved with explicit limits: values are observed land-surface temperature from one daytime Landsat scene, not air temperature, personal exposure, seasonal climate, causal impact, or intervention priority. Spectral, action-readiness, and planning claims remain unreleased."
     }
   ],
-  "promotionEligible": false,
+  "promotionEligible": true,
   "limitations": [
     "Land-surface temperature is not near-surface air temperature or personal exposure.",
     "Cloud, shadow, snow, fill, and related QA pixels were excluded using QA_PIXEL bits.",
     "Radiometric saturation and terrain occlusion were excluded using QA_RADSAT.",
     "This is one daytime scene and does not represent a seasonal or citywide average."
   ],
-  "nextStep": "Assign accountable reviewers for source/QA, spatial coverage, and interpretation/scope. Promotion remains impossible while any decision is pending."
+  "nextStep": "Promote this exact checksum-bound candidate through the thermal promotion transaction; do not edit runtime manifests by hand."
 }

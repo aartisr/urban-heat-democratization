@@ -1,0 +1,35 @@
+{
+  "landsat-lc08-l2sp-107035-20260617-20260626-02-t1-st": {
+    "enabled": true,
+    "source": "Landsat Collection 2 Level-2 Surface Temperature",
+    "provider": "USGS LandsatLook STAC",
+    "sensor": "Landsat OLI/TIRS",
+    "scene_ids": [
+      "LC08_L2SP_107035_20260617_20260626_02_T1_ST"
+    ],
+    "captured_at": "2026-06-17T01:15:01.611681Z",
+    "resolution_m": 100,
+    "units": "degrees Celsius",
+    "bounds_wgs84": [
+      138.94167461182778,
+      35.4933588028653,
+      139.92152451404527,
+      35.90996518601252
+    ],
+    "coverageFraction": 0.9598771171540675,
+    "file": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_lst_celsius.npy",
+    "displayFile": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_lst_celsius.npy",
+    "validMaskFile": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_valid_mask.npy",
+    "metadataFile": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_metadata.json",
+    "truthStatus": "observed",
+    "outputsPromoted": true,
+    "citywide": false,
+    "promotionException": "95.988% of the registered boundary has valid observations from one daytime scene; missing pixels remain unavailable and interpretation is limited to scoped investigation.",
+    "limitations": [
+      "Land-surface temperature is not near-surface air temperature or personal exposure.",
+      "Cloud, shadow, snow, fill, and related QA pixels were excluded using QA_PIXEL bits.",
+      "Radiometric saturation and terrain occlusion were excluded using QA_RADSAT.",
+      "This is one daytime scene and does not represent a seasonal or citywide average."
+    ]
+  }
+}

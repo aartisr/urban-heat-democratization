@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "cityId": "tokyo",
+  "status": "promoted",
+  "truthStatus": "reviewed_observed_thermal_evidence",
+  "promotedBy": "project-owner",
+  "promotedAt": "2026-12-10",
+  "reviewDossier": "data/cities/tokyo/metadata/thermal_candidate_review.json",
+  "reviewDossierSha256": "d925819a9d044a2290fb8775f8850467f322b25fcd715216fbb42721cb3f8672",
+  "candidateMetadata": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_metadata.json",
+  "candidateMetadataSha256": "4c0e144ded35920f34a055e90ab1f23d7222085eb670da64be9f447f2c62f0c5",
+  "artifacts": {
+    "temperature": {
+      "path": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_lst_celsius.npy",
+      "sha256": "17af27ec9ae8fd75f9e77013cb8afbc20bd04f72bda0be96f988b61115e60a23"
+    },
+    "validMask": {
+      "path": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_valid_mask.npy",
+      "sha256": "e144381f5db0772875212539c4a8f23696cd62c2aa6998ab185ff046303c4a72"
+    }
+  },
+  "thermalSources": "data/cities/tokyo/metadata/thermal_sources.json",
+  "thermalSourcesSha256": "55423456ff7141abc57dfde00f87d479aaa65e1e7d651f7ee0a5026e89a7e356",
+  "mapManifest": "data/cities/tokyo/metadata/map_layers.json",
+  "mapManifestSha256": "441e0ad2cad19ccb5a3704976f52d6dfe714187b49134830215fc266e6eeddaa",
+  "limitations": [
+    "Land-surface temperature is not near-surface air temperature or personal exposure.",
+    "Cloud, shadow, snow, fill, and related QA pixels were excluded using QA_PIXEL bits.",
+    "Radiometric saturation and terrain occlusion were excluded using QA_RADSAT.",
+    "This is one daytime scene and does not represent a seasonal or citywide average."
+  ]
+}
