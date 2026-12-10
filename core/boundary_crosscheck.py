@@ -23,7 +23,11 @@ def _union(payload: dict[str, object]):
     features = payload.get("features")
     if not isinstance(features, list) or not features:
         raise ValueError("Cross-check geometry must contain at least one feature.")
-    return unary_union([shape(feature["geometry"]) for feature in features])
+    geometries = [shape(feature["geometry"]) for feature in features]
+    # A large GeoJSON often contains one already-dissolved MultiPolygon. Avoid
+    # sending that geometry through a second unary_union: it is mathematically
+    # redundant and can turn a bounded review operation into an unbounded one.
+    return geometries[0] if len(geometries) == 1 else unary_union(geometries)
 
 
 def _bounded_ratio(numerator: float, denominator: float) -> float:
@@ -43,7 +47,8 @@ def _polygons(geometry) -> list[object]:
 def _outer_boundary(geometry):
     from shapely.ops import unary_union
 
-    return unary_union([polygon.exterior for polygon in _polygons(geometry)])
+    rings = [polygon.exterior for polygon in _polygons(geometry)]
+    return rings[0] if len(rings) == 1 else unary_union(rings)
 
 
 def _local_metric_epsg(geometry) -> str:
@@ -66,7 +71,7 @@ def build_boundary_crosscheck(
 ) -> dict[str, object]:
     """Compare two immutable polygon sources after explicit review-only repair."""
     from pyproj import Transformer
-    from shapely import transform as transform_geometry
+    from shapely import clip_by_rect, transform as transform_geometry
 
     key = normalize_city_key(city_id)
     try:
@@ -106,7 +111,18 @@ def build_boundary_crosscheck(
     reference_area_geometry = transform_geometry(
         reference, equal_area.transform, interleaved=False,
     )
-    intersection_area = candidate_area_geometry.intersection(reference_area_geometry).area
+    # The reference may contain disconnected islands or a much broader
+    # jurisdiction. Clip only the overlap operand to the candidate envelope;
+    # this is exact for intersection area while avoiding an expensive global
+    # overlay against unrelated geometry. Keep the un-clipped reference for
+    # full-scope area and mismatch metrics below.
+    reference_overlap = clip_by_rect(reference, *candidate.bounds)
+    reference_overlap_area_geometry = transform_geometry(
+        reference_overlap, equal_area.transform, interleaved=False,
+    )
+    intersection_area = candidate_area_geometry.intersection(
+        reference_overlap_area_geometry
+    ).area
     union_area = candidate_area_geometry.union(reference_area_geometry).area
     candidate_area = candidate_area_geometry.area
     reference_area = reference_area_geometry.area

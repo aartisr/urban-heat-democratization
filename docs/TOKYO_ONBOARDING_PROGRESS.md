@@ -31,6 +31,7 @@ outline.
 | Boundary source capture | Complete for candidate | MLIT N03 2023 Tokyo archive captured with checksum-bound receipt |
 | Candidate provenance receipt | Complete | Derived mainland candidate captured through the shared immutable source-receipt path; receipt remains linked to the MLIT source URL |
 | Independent reference capture | Complete, quarantined | ArcGIS Tokyo administrative reference captured with checksum; its broader apparent scope is explicitly not treated as a mainland match |
+| Cross-check performance hardening | Complete, pending rerun | Shared geometry comparison now avoids redundant single-feature unions and clips only the exact overlap operand to the candidate envelope; full-scope mismatch metrics remain preserved |
 | Mainland boundary candidate | Complete, review-only | 151 mainland administrative features dissolved into a WGS84 MultiPolygon; 6,026 non-mainland/source features excluded |
 | Boundary geometry review/promotion | Review required | `metadata/boundary_promotion.json` passes the shared contract with all three required reviews pending; candidate is valid and within 1% of independent TMG area check |
 | Thermal acquisition | Blocked by boundary | Requires promoted boundary and source-specific QA plan |
@@ -78,6 +79,12 @@ honest and intended state for this pass.
   captured ArcGIS Tokyo administrative layer. The layer is retained as
   reference-only because its single Tokyo feature appears broader than the
   selected mainland scope; no automatic geometry match is claimed.
+- Cross-check implementation hardening: single-feature GeoJSON inputs no
+  longer pass through redundant `unary_union` operations, and overlap is
+  computed against an exact candidate-envelope clip while retaining the full
+  reference area for mismatch reporting. A clean Tokyo comparison rerun is
+  still pending because the detailed reference geometry exceeded the local
+  execution window before this optimization.
 - Boundary promotion gate: `validate_city_boundary_promotion.py --city-id
   tokyo` passed with `contractValid=true`, `status=review_required`, and three
   pending reviews. No review decision was invented from automated checks.

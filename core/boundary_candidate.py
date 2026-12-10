@@ -189,8 +189,9 @@ def inspect_boundary_candidate(
 
     area_km2 = None
     if geometries:
+        dissolved = geometries[0] if len(geometries) == 1 else unary_union(geometries)
         area_km2 = transform_geometry(
-            unary_union(geometries), equal_area.transform, interleaved=False,
+            dissolved, equal_area.transform, interleaved=False,
         ).area / 1_000_000
         if expected_area_km2 is not None:
             tolerance = expected_area_km2 * area_tolerance_pct / 100
