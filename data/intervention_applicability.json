@@ -9,7 +9,13 @@
       "fiedler_leverage": 0.1
     },
     "requiredReviewFlags": ["local_feasibility", "maintenance", "community_review"],
-    "outcomeClaims": "none"
+    "outcomeClaims": "none",
+    "coveragePolicy": {
+      "best_under_budget": 0.5,
+      "evidence_first": 0.5,
+      "benchmark_share": 1.0,
+      "whole_city_benchmark": 0.0
+    }
   },
   "interventions": {
     "light-surfaces": {"spatialRule": "hardscape_priority", "requiredReviewFlags": ["surface_condition", "local_feasibility"]},

@@ -518,6 +518,19 @@ def attach_spatial_evidence(
         used_component_ids.add(str(target.get("componentId", target.get("component_id", "unscoped"))))
         generic_score = float(action.get("rankingScore", 50.0) or 50.0)
         combined_score = round(0.6 * generic_score + 0.4 * spatial_score, 2)
+        applicability = action.get("spatialEvidence") if isinstance(action.get("spatialEvidence"), dict) else {}
+        raw_weights = applicability.get("signalWeights") if isinstance(applicability.get("signalWeights"), dict) else {}
+        access_value = target.get("coolingAccessScore", target.get("cooling_access_score"))
+        access_need = round(100.0 - float(access_value), 2) if isinstance(access_value, (int, float)) else None
+        decision_signals = [
+            {"label": "Action Readiness", "value": round(target_score, 2), "weight": float(raw_weights.get("action_readiness", 0.5) or 0.5)},
+            {"label": "Cooling access need", "value": access_need, "weight": float(raw_weights.get("cooling_access_need", 0.25) or 0.25)},
+        ]
+        if target.get("cheegerPriority", target.get("cheeger_priority")) is not None:
+            decision_signals.append({"label": "Cheeger priority", "value": round(float(target.get("cheegerPriority", target.get("cheeger_priority", 0)) or 0), 2), "weight": float(raw_weights.get("cheeger_priority", 0.15) or 0.15)})
+        decision_summary = "High Action Readiness and modeled cooling-access need made this area a strong investigation target."
+        if target_score < 50:
+            decision_summary = "This area was retained as a comparative target, but its Action Readiness signal is not high."
         action.update({
             "targetId": target_id,
             "cityId": str(evidence_context.get("cityId", "")),
@@ -533,6 +546,13 @@ def attach_spatial_evidence(
             "spatialEvidenceFields": evidence_fields,
             "spatialPriorityScore": round(spatial_score, 2),
             "combinedPriorityScore": combined_score,
+            "decisionInfluence": {
+                "summary": decision_summary,
+                "signals": decision_signals,
+                "budgetRule": str(action.get("allocationBasis", "Budget allocation rule")),
+                "requiredReviewFlags": [str(item) for item in applicability.get("requiredReviewFlags", []) if isinstance(item, str)],
+                "outcomeClaims": str(applicability.get("outcomeClaims", "none")),
+            },
             "evidenceRuleVersion": str(evidence_context.get("ruleVersion", "spectral-action-v1")),
             "sourceArtifactIds": [str(source_artifact_id)] if source_artifact_id else [],
             "sourceChecksums": [str(source_checksum)] if source_checksum else [],
@@ -912,8 +932,19 @@ def benchmark_scenario(
         allocation_method_label=f"{planning_mode_label(planning_mode)} mode. {strategy.allocation_method_label}",
         planning_mode=planning_mode,
     )
+    if isinstance(evidence_context, dict):
+        evidence_context = dict(evidence_context)
+        evidence_context["planningMode"] = planning_mode
     actions = attach_spatial_evidence(actions, evidence_context)
     covered_components = sorted({str(action.get("componentId")) for action in actions if action.get("componentId")})
+    coverage_policy = {}
+    if actions and isinstance(actions[0].get("spatialEvidence"), dict):
+        raw_policy = actions[0]["spatialEvidence"].get("coveragePolicy")
+        if isinstance(raw_policy, dict):
+            coverage_policy = {str(key): float(value) for key, value in raw_policy.items() if isinstance(value, (int, float))}
+    minimum_component_coverage = float(coverage_policy.get(planning_mode, 0.0) or 0.0)
+    component_coverage_pct = round(len(covered_components) / max(1, int(evidence_context.get("componentCount", 0) or 0)), 4) if isinstance(evidence_context, dict) and evidence_context.get("available") else 0.0
+    component_coverage_status = "met" if component_coverage_pct >= minimum_component_coverage else "partial"
     ordered_interventions = [str(item.get("name")) for item in actions]
     summary_parts = [strategy.summary_template.format(city_name=city_name, budget_usd=budget_usd)]
     summary_parts.append(f"Planning mode: {planning_mode_label(planning_mode)}.")
@@ -950,7 +981,8 @@ def benchmark_scenario(
             "eligibleTargetCount": int(evidence_context.get("eligibleTargetCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
             "componentCount": int(evidence_context.get("componentCount", 0) or 0) if isinstance(evidence_context, dict) else 0,
             "coveredComponents": covered_components,
-            "componentCoveragePct": round(len(covered_components) / max(1, int(evidence_context.get("componentCount", 0) or 0)), 4) if isinstance(evidence_context, dict) and evidence_context.get("available") else 0.0,
+            "componentCoveragePct": component_coverage_pct,
+            "componentCoveragePolicy": {"planningMode": planning_mode, "minimumPct": minimum_component_coverage, "status": component_coverage_status},
             "selectedTarget": evidence_context.get("selectedTarget") if isinstance(evidence_context, dict) and isinstance(evidence_context.get("selectedTarget"), dict) else None,
             "limitations": [str(item) for item in evidence_context.get("limitations", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else ["Generic comparative benchmark; spectral evidence was not used."],
             "diagnostics": [str(item) for item in evidence_context.get("diagnostics", []) if isinstance(item, str)] if isinstance(evidence_context, dict) else [],

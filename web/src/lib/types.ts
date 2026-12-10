@@ -100,6 +100,13 @@ export type ScenarioAction = {
   spatialPriorityScore?: number | null;
   combinedPriorityScore?: number | null;
   spatialEvidenceFields?: string[];
+  decisionInfluence?: {
+    summary?: string;
+    signals?: Array<{ label: string; value: number | null; weight: number }>;
+    budgetRule?: string;
+    requiredReviewFlags?: string[];
+    outcomeClaims?: string;
+  };
   evidenceMode?: "spectral_action_readiness" | "generic_comparative_benchmark" | "evidence_unavailable";
   evidenceFields?: string[];
   evidenceRuleVersion?: string | null;
@@ -121,6 +128,11 @@ export type ScenarioEvidenceContext = {
   componentCount?: number;
   coveredComponents?: string[];
   componentCoveragePct?: number;
+  componentCoveragePolicy?: {
+    planningMode?: string;
+    minimumPct?: number;
+    status?: "met" | "partial" | string;
+  };
   limitations?: string[];
   diagnostics?: string[];
   selectedTarget?: Record<string, unknown> | null;

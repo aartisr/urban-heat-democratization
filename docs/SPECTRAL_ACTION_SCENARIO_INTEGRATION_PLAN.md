@@ -16,8 +16,10 @@
 - **Completed:** stable map-selected target IDs now travel into scenario preview/generation, are validated against the current artifact index, and return bounded target geometry metadata.
 - **Completed:** best-effort component coverage now selects one deterministic target per available spectral component before repeating targets, and reports coverage in the scenario evidence summary.
 - **Completed:** selected target bounds are drawn as a lightweight outline on the synchronized before/after/difference comparison maps.
+- **Completed:** each spectral-backed action now has a compact “Why this decision” explanation with the signals used, budget rule, review flags, and explicit proxy boundary; details are progressively disclosed to avoid cognitive overload.
+- **Completed:** the scenario evidence callout now reports whether the configured component-coverage policy was met or only partially met, including the planning-mode threshold.
 - **Completed:** focused regression tests and frontend type/build validation.
-- **Next:** add explicit minimum component-coverage policies per planning mode and richer intervention-specific applicability validation.
+- **Next:** enforce partial-coverage release policy at generation time, add richer intervention-specific applicability validation, and expose decision-influence lineage in exports.
 
 ## 1. Executive decision
 

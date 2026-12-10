@@ -2330,6 +2330,11 @@ export function ScenariosPage() {
                           ? `Actions are linked to ${scenario.scenarioEvidence.eligibleTargetCount ?? 0} bounded Action Readiness target(s) across ${scenario.scenarioEvidence.componentCount ?? 0} component(s); ${Math.round((scenario.scenarioEvidence.componentCoveragePct ?? 0) * 100)}% component coverage in this action set. Rule: ${scenario.scenarioEvidence.ruleVersion ?? "versioned evidence rule"}.`
                           : "This scenario does not claim to use city-specific spectral evidence."}
                       </p>
+                      {scenario.scenarioEvidence.mode === "spectral_action_readiness" && scenario.scenarioEvidence.componentCoveragePolicy ? (
+                        <p className="muted">
+                          Coverage policy: {scenario.scenarioEvidence.componentCoveragePolicy.status === "met" ? "met" : "partial"} · minimum {Math.round((scenario.scenarioEvidence.componentCoveragePolicy.minimumPct ?? 0) * 100)}% for {planningModeLabel((scenario.scenarioEvidence.componentCoveragePolicy.planningMode as PlanningMode | undefined) ?? scenario.planningMode).toLowerCase()} mode.
+                        </p>
+                      ) : null}
                       {scenario.scenarioEvidence.limitations?.length ? (
                         <ul>{scenario.scenarioEvidence.limitations.slice(0, 3).map((item) => <li key={item}>{item}</li>)}</ul>
                       ) : null}
@@ -2489,6 +2494,29 @@ export function ScenariosPage() {
                         <p className="muted">
                           Combined comparative/spatial planning score: {action.combinedPriorityScore.toFixed(2)}/100. Fields used: {(action.spatialEvidenceFields ?? []).join(", ") || "Action Readiness"}.
                         </p>
+                      ) : null}
+                      {action.decisionInfluence?.summary ? (
+                        <div className="decision-influence" role="note">
+                          <strong>Why this decision</strong>
+                          <p>{action.decisionInfluence.summary}</p>
+                          {action.decisionInfluence.signals?.some((signal) => signal.value != null) ? (
+                            <div className="decision-influence-chips" aria-label="Decision influences">
+                              {action.decisionInfluence.signals.filter((signal) => signal.value != null).slice(0, 3).map((signal) => (
+                                <span key={signal.label} className="decision-influence-chip">
+                                  {signal.label}: {signal.value?.toFixed(0)}/100
+                                </span>
+                              ))}
+                            </div>
+                          ) : null}
+                          <details className="decision-influence-details">
+                            <summary>How this influenced the ranking</summary>
+                            <p>{action.decisionInfluence.budgetRule ?? "Budget and evidence rules were applied."}</p>
+                            {action.decisionInfluence.requiredReviewFlags?.length ? (
+                              <p>Still requires: {action.decisionInfluence.requiredReviewFlags.join(", ")}.</p>
+                            ) : null}
+                            <p>{action.decisionInfluence.outcomeClaims && action.decisionInfluence.outcomeClaims !== "none" ? action.decisionInfluence.outcomeClaims : "This is a comparative planning signal, not a predicted outcome or approval."}</p>
+                          </details>
+                        </div>
                       ) : null}
                       <p className="muted">
                         {actionCostLabel(action)}
