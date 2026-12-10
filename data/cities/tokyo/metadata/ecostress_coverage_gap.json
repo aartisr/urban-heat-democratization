@@ -6,7 +6,7 @@
   "outputsPromoted": false,
   "boundary": "data/cities/tokyo/boundary/municipal_boundary.geojson",
   "boundarySha256": "af5cfd75bb8b9c0556ded9764ae30c09243af624dd38199bbc760b27bf0a6882",
-  "candidateCount": 11,
+  "candidateCount": 12,
   "candidates": [
     {
       "metadata": "data/cities/tokyo/thermal/ecostress-20260616/processed/ecostress_tokyo_candidate_metadata.json",
@@ -95,6 +95,14 @@
       "coverageFraction": 0.01757824750674277,
       "validMask": "data/cities/tokyo/thermal/ecostress-20260801/processed/ecostress_tokyo_candidate_valid_mask.npy",
       "validMaskSha256": "34a8dbace1aaa4f33cbdd60f0613890759eedfa382aa672617e311a3f0979bb8"
+    },
+    {
+      "metadata": "data/cities/tokyo/thermal/ecostress-20260805/processed/ecostress_tokyo_candidate_metadata.json",
+      "metadataSha256": "95dda5f6d13402b069e73425ea6fadebd36569ce825d5d966273b7fb76a9ac58",
+      "capturedAt": "2026-08-05T07:16:39.601Z",
+      "coverageFraction": 0.5076146271090761,
+      "validMask": "data/cities/tokyo/thermal/ecostress-20260805/processed/ecostress_tokyo_candidate_valid_mask.npy",
+      "validMaskSha256": "3fc230458c355ddb04b34a6ee96f2807ddc68aee1ec9176b2dad98a3d657f8fc"
     }
   ],
   "analysisGrid": {
@@ -116,10 +124,10 @@
     ]
   },
   "boundaryPixelCount": 318860,
-  "uncoveredPixelCount": 3975,
-  "observedUnionCoverageFraction": 0.9875337138556106,
-  "gapFeatureCount": 868,
+  "uncoveredPixelCount": 3439,
+  "observedUnionCoverageFraction": 0.9892147023772189,
+  "gapFeatureCount": 462,
   "gapGeojson": "data/cities/tokyo/metadata/ecostress_coverage_gap.geojson",
-  "gapGeojsonSha256": "ec36700191a6945682089dbee2dc5d9fc80c2eb98147eaa088d120e033a9c022",
+  "gapGeojsonSha256": "eac00261011278883fffefc337c68d5eb6240588b45ac47a100c178d2d1e3f66",
   "interpretation": "Target acquisition toward these uncovered polygons; this is a diagnostic mask, not a heat or priority layer."
 }
