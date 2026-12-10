@@ -189,9 +189,34 @@
       "id": "tokyo",
       "name": "Tokyo",
       "region": "Kanto, Japan",
-      "population": "Unknown",
-      "baselineTempC": null,
-      "canopyCoverage": "Unknown",
+      "population": "14.25M (Tokyo Metropolis mainland, Oct 2025)",
+      "baselineTempC": 39.2,
+      "canopyCoverage": "52.1% green rate (2023; not tree-canopy cover)",
+      "metadataEvidence": {
+        "population": {
+          "sourceLabel": "Tokyo Metropolitan Government — Tokyo City Profile and Government FY2025",
+          "sourceUrl": "https://www.english.metro.tokyo.lg.jp/w/000-101-007591",
+          "asOf": "2025-10-01",
+          "method": "Sum of the official Tokyo 23-ward population (9.948M) and Tama-area population (4.303M); island population excluded.",
+          "scope": "Selected Tokyo Metropolis mainland study scope",
+          "limitation": "This is a population estimate for the selected mainland administrative scope, not Greater Tokyo and not the full Tokyo Metropolis including islands."
+        },
+        "baselineTempC": {
+          "sourcePath": "data/cities/tokyo/thermal/candidates/landsat-20260617/lc08_l2sp_107035_20260617_20260626_02_t1_st_metadata.json",
+          "asOf": "2026-06-17",
+          "method": "Mean observed Landsat land-surface temperature over valid pixels in the registered mainland candidate.",
+          "scope": "Selected Tokyo Metropolis mainland thermal candidate",
+          "limitation": "This 39.2°C value is one observed daytime land-surface-temperature scene, not air temperature, personal exposure, a seasonal average, or a released citywide field; 95.99% boundary coverage remains explicit."
+        },
+        "canopyCoverage": {
+          "sourceLabel": "Tokyo Metropolitan Government — 2023 green-rate survey",
+          "sourceUrl": "https://www.metro.tokyo.lg.jp/information/press/2024/10/2024102816",
+          "asOf": "2023",
+          "method": "Official green-rate measure: vegetated surface plus parks and water divided by total area.",
+          "scope": "Tokyo Metropolis mainland",
+          "limitation": "This is green rate, not tree-canopy cover; it is retained as a clearly labeled contextual metric and must not be interpreted as canopy percentage."
+        }
+      },
       "planningCostMultiplier": 1.0,
       "defaultCrs": "EPSG:4326",
       "boundaryCandidates": [],
