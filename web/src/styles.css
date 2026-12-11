@@ -1756,10 +1756,23 @@ body.is-resizing-sidebar {
 .scenario-comparison-target-zones > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
 .scenario-comparison-target-zones > div:first-child span { color: #55717c; font-size: 12px; }
 .scenario-comparison-target-zone-list { display: flex; flex-wrap: wrap; gap: 8px 14px; }
-.scenario-comparison-target-zone-list span { display: inline-flex; align-items: center; gap: 5px; color: #164e63; font-size: 12px; font-weight: 750; }
+.scenario-comparison-target-zone-list button { display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; border-radius: 999px; padding: 4px 8px 4px 4px; color: #164e63; background: transparent; font: inherit; font-size: 12px; font-weight: 750; cursor: pointer; }
+.scenario-comparison-target-zone-list button:hover,
+.scenario-comparison-target-zone-list button:focus-visible,
+.scenario-comparison-target-zone-list button.active { border-color: rgba(15, 118, 110, .32); background: #fff; outline: none; }
 .scenario-comparison-target-zone-list i { display: inline-grid; width: 19px; height: 19px; place-items: center; border-radius: 999px; color: #fff; font-size: 11px; font-style: normal; }
+.scenario-comparison-target-zone-list small { color: #55717c; font-size: 10px; font-weight: 700; }
 .scenario-comparison-target-zones p,
 .scenario-comparison-target-zones-empty { margin: 0; color: #365963; font-size: 12px; line-height: 1.45; }
+.scenario-comparison-intervention-card { display: grid; grid-template-columns: 1fr auto; gap: 8px 14px; padding: 13px 15px; border: 1px solid rgba(37, 99, 235, .22); border-radius: 14px; background: linear-gradient(135deg, #eff6ff, #f0fdfa); color: #164e63; }
+.scenario-comparison-intervention-card h3 { margin: 3px 0 0; color: #12364a; font-size: 18px; }
+.scenario-comparison-intervention-card > button { align-self: start; border: 1px solid rgba(14, 116, 144, .2); border-radius: 999px; padding: 5px 9px; background: #fff; color: #155e75; font: inherit; font-size: 11px; font-weight: 800; cursor: pointer; }
+.scenario-comparison-intervention-card p { grid-column: 1 / -1; margin: 0; line-height: 1.5; }
+.scenario-comparison-intervention-card dl { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 0; }
+.scenario-comparison-intervention-card dl div { display: grid; gap: 2px; }
+.scenario-comparison-intervention-card dt { color: #55717c; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
+.scenario-comparison-intervention-card dd { margin: 0; color: #12364a; font-weight: 800; }
+.scenario-comparison-intervention-boundary { color: #365963; font-size: 12px; }
 .scenario-comparison-mobile-tabs { display: none; }
 .scenario-comparison-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .scenario-comparison-map {
