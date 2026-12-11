@@ -11,6 +11,8 @@ export type ScenarioGridUnmatchedAction = {
 
 export type ScenarioGridDiagnostics = {
   sourceFeatureCount: number;
+  invalidSourceFeatureCount: number;
+  duplicateTargetIds: string[];
   matchedFeatureCount: number;
   matchedActionCount: number;
   unmatchedActions: ScenarioGridUnmatchedAction[];
@@ -52,6 +54,11 @@ function featureTargetId(feature: GeoJsonFeature): string | null {
   return candidate == null ? null : String(candidate);
 }
 
+function hasRenderableGeometry(feature: GeoJsonFeature): boolean {
+  const geometryType = feature.geometry?.type;
+  return (geometryType === "Polygon" || geometryType === "MultiPolygon") && featureBounds(feature) !== null;
+}
+
 function validBounds(value: unknown): value is [number, number, number, number] {
   return Array.isArray(value) && value.length === 4 && value.every((item) => typeof item === "number" && Number.isFinite(item))
     && value[0] < value[2] && value[1] < value[3];
@@ -72,6 +79,16 @@ export function buildScenarioInterventionGrid(
   source: GeoJsonFeatureCollection | null | undefined,
 ): ScenarioGridBuildResult {
   const sourceFeatures = source?.features ?? [];
+  const validSourceFeatures = sourceFeatures.filter(hasRenderableGeometry);
+  const targetIdCounts = new Map<string, number>();
+  validSourceFeatures.forEach((feature) => {
+    const targetId = featureTargetId(feature);
+    if (targetId !== null) targetIdCounts.set(targetId, (targetIdCounts.get(targetId) ?? 0) + 1);
+  });
+  const duplicateTargetIds = [...targetIdCounts.entries()]
+    .filter(([, count]) => count > 1)
+    .map(([targetId]) => targetId)
+    .sort();
   const actions = scenario?.recommendedActions ?? [];
   const unmatchedActions: ScenarioGridUnmatchedAction[] = [];
   const selectedFeatures: GeoJsonFeature[] = [];
@@ -84,8 +101,8 @@ export function buildScenarioInterventionGrid(
       return;
     }
 
-    const exactMatches = sourceFeatures.filter((feature) => featureTargetId(feature) === targetId && feature.geometry);
-    const fallbackMatches = exactMatches.length ? [] : sourceFeatures.filter((feature) => {
+    const exactMatches = validSourceFeatures.filter((feature) => featureTargetId(feature) === targetId);
+    const fallbackMatches = exactMatches.length ? [] : validSourceFeatures.filter((feature) => {
       const bounds = featureBounds(feature);
       return Boolean(feature.geometry && bounds && overlaps(bounds, targetBounds));
     }).slice(0, MAX_FEATURES_PER_ACTION);
@@ -115,6 +132,8 @@ export function buildScenarioInterventionGrid(
     geojson: { type: "FeatureCollection", features: selectedFeatures },
     diagnostics: {
       sourceFeatureCount: sourceFeatures.length,
+      invalidSourceFeatureCount: sourceFeatures.length - validSourceFeatures.length,
+      duplicateTargetIds,
       matchedFeatureCount: selectedFeatures.length,
       matchedActionCount: actions.length - unmatchedActions.length,
       unmatchedActions,

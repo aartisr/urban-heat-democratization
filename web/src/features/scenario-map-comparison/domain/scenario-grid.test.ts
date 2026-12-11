@@ -51,4 +51,20 @@ describe("buildScenarioInterventionGrid", () => {
     expect(result.geojson.features).toHaveLength(0);
     expect(result.diagnostics.unmatchedActions[0]?.reason).toBe("no_matching_feature");
   });
+
+  it("filters invalid geometry and reports duplicate source IDs", () => {
+    const valid = feature("cell-1", [[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.4], [-71.1, 42.3]]).features[0];
+    const source: GeoJsonFeatureCollection = {
+      type: "FeatureCollection",
+      features: [
+        valid,
+        { ...valid, geometry: { type: "Point", coordinates: [-71.05, 42.35] } },
+        { ...valid, id: "cell-1-copy" },
+      ],
+    };
+    const result = buildScenarioInterventionGrid(scenario({ interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "cell-1", targetBounds: [-71.1, 42.3, -71, 42.4] }), source);
+    expect(result.geojson.features).toHaveLength(2);
+    expect(result.diagnostics.invalidSourceFeatureCount).toBe(1);
+    expect(result.diagnostics.duplicateTargetIds).toEqual(["cell-1"]);
+  });
 });
