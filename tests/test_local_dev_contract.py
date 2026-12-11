@@ -14,10 +14,18 @@ def test_web_dev_starts_api_capable_runner_and_vite_proxies_api():
 
     assert package["scripts"]["dev"] == "node ../scripts/dev-python.mjs"
     assert '"/api"' in vite
-    assert 'VITE_API_PROXY_TARGET || "http://127.0.0.1:8000"' in vite
+    assert "function localApiProxyTarget" in vite
+    assert "UHD_ALLOW_REMOTE_DEV_API" in vite
+    assert 'target: localApiProxyTarget()' in vite
     assert '"--port", String(apiPort)' in runner
     assert '"--host", "0.0.0.0"' in runner
     assert "prepare-pwa.mjs" in runner
+
+
+def test_local_browser_api_base_cannot_bypass_the_local_proxy():
+    api = (Path(__file__).parents[1] / "web/src/lib/api.ts").read_text()
+    assert 'const API_BASE_URL = import.meta.env.DEV ? "/api"' in api
+    assert "configuredApiBaseUrl" in api
 
 
 def test_app_shell_exposes_hierarchical_current_location_not_only_a_highlight():

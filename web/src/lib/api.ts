@@ -2,7 +2,13 @@ import { normalizeCityKey } from "./study-city";
 import { CITY_CATALOG } from "./city-catalog";
 import type { AddressAdviceContext, ArtifactRecord, AuthSession, BenchmarkSuite, BundledPackage, CityComparisonMapData, CityDataRegistration, CityDataUploadResult, CityDataUploadRole, CityExperience, CityLiveThermalAdapter, CityMapData, CityOnboardingContract, CityOnboardingInput, CityOnboardingResult, CityProfile, CitySpectral, CostSource, GeoJsonFeatureCollection, HeatSinkAnalysisPayload, InterventionRecord, MitigationLabBaseline, MitigationLabGraphBaseline, MitigationLabGraphDelta, PackageValidation, PlannerValidation, PlanningMode, PlanningReadiness, RobustnessLab, RobustnessLabExperiment, RunDetail, RunRecord, ScenarioAuditStatus, ScenarioRecord, TrustAudit, WorkspaceMembership } from "./types";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+// Local development must always use the same-origin Vite proxy. Allowing a
+// configured remote base URL here makes a local browser silently call a
+// deployment (and surface deployment-only statuses such as 402), which is
+// impossible to diagnose from the local API logs. Remote API use remains an
+// explicit production/build-time configuration.
+const configuredApiBaseUrl = String(import.meta.env.VITE_API_BASE_URL || "").trim();
+const API_BASE_URL = import.meta.env.DEV ? "/api" : configuredApiBaseUrl || "/api";
 // Keep the app responsive when a local or remote service is unavailable.
 // A single, brief retry catches transient failures without trapping people on a spinner.
 export const API_TIMEOUT_MS = 8000;

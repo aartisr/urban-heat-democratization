@@ -2,6 +2,27 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
+function localApiProxyTarget(): string {
+  const configured = process.env.VITE_API_PROXY_TARGET?.trim();
+  const target = configured || "http://127.0.0.1:8000";
+  if (process.env.UHD_ALLOW_REMOTE_DEV_API === "1") return target;
+
+  let parsed: URL;
+  try {
+    parsed = new URL(target);
+  } catch {
+    throw new Error(`Invalid VITE_API_PROXY_TARGET: ${target}`);
+  }
+  const localHosts = new Set(["127.0.0.1", "localhost", "::1"]);
+  if (!localHosts.has(parsed.hostname)) {
+    throw new Error(
+      `Refusing remote API target in local development: ${target}. `
+      + "Start the local API or set UHD_ALLOW_REMOTE_DEV_API=1 deliberately.",
+    );
+  }
+  return target;
+}
+
 function developmentRuntimeReset(): Plugin {
   return {
     name: "development-runtime-reset",
@@ -256,7 +277,7 @@ export default defineConfig({
     port: 3000,
     proxy: {
       "/api": {
-        target: process.env.VITE_API_PROXY_TARGET || "http://127.0.0.1:8000",
+        target: localApiProxyTarget(),
         changeOrigin: true,
       },
     },
