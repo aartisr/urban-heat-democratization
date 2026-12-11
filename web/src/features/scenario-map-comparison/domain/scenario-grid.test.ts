@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GeoJsonFeatureCollection, ScenarioRecord } from "../../../lib/types";
-import { buildScenarioActionMarkers, buildScenarioInterventionGrid } from "./scenario-grid";
+import { buildScenarioActionMarkers, buildScenarioInterventionGrid, scenarioSpatialActionCount } from "./scenario-grid";
 
 const scenario = (action: Record<string, unknown>): ScenarioRecord => ({
   id: "scenario-test",
@@ -26,6 +26,16 @@ const feature = (id: string, coordinates: number[][]): GeoJsonFeatureCollection 
 });
 
 describe("buildScenarioInterventionGrid", () => {
+  it("counts only spatially eligible actions for canonical atlas selection", () => {
+    const record = {
+      ...scenario({ interventionId: "generic", name: "Generic benchmark", evidenceMode: "generic_comparative_benchmark", targetId: null, targetBounds: null }),
+      recommendedActions: [
+        { interventionId: "generic", name: "Generic benchmark", evidenceMode: "generic_comparative_benchmark", targetId: null, targetBounds: null },
+        { interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "cell-1", targetBounds: [-71.1, 42.3, -71, 42.4] },
+      ] as never,
+    } as ScenarioRecord;
+    expect(scenarioSpatialActionCount(record)).toBe(1);
+  });
   it("matches exact source target IDs", () => {
     const result = buildScenarioInterventionGrid(scenario({ interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "cell-1", targetBounds: [-71.1, 42.3, -71, 42.4] }), feature("cell-1", [[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.4], [-71.1, 42.3]]));
     expect(result.geojson.features).toHaveLength(1);

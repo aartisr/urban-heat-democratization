@@ -23,6 +23,15 @@ export type ScenarioGridBuildResult = {
   diagnostics: ScenarioGridDiagnostics;
 };
 
+/** Count only actions that carry enough lineage to be placed on a map. */
+export function scenarioSpatialActionCount(scenario: ScenarioRecord): number {
+  return scenario.recommendedActions.filter((action) => (
+    action.evidenceMode === "spectral_action_readiness"
+    && action.targetId != null
+    && validBounds(action.targetBounds)
+  )).length;
+}
+
 export type ScenarioActionMarkerProperties = {
   scenarioColor: string;
   scenarioLabel: string;

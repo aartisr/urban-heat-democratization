@@ -281,6 +281,23 @@ def test_scenario_grid_source_is_registered_before_its_layers():
     assert source_index < fill_index < line_index
 
 
+def test_scenario_polygon_and_marker_sources_update_independently():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    update_start = component.index('const source = map.getSource("scenario-interventions")')
+    update_end = component.index('}, [mapReady, scenarioActionMarkersGeojson, scenarioInterventionGridGeojson]);', update_start)
+    update_block = component[update_start:update_end]
+    assert 'source?.setData(scenarioInterventionGridGeojson as any);' in update_block
+    assert 'markerSource?.setData(scenarioActionMarkersGeojson as any);' in update_block
+    assert 'if (!source)' not in update_block
+
+
+def test_atlas_prefers_spatially_eligible_scenarios_without_rewriting_history():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert "scenarioSpatialActionCount" in component
+    assert "right.spatialCount - left.spatialCount" in component
+    assert "Historical records are retained for auditability" in component
+
+
 def test_action_readiness_map_field_is_declared_in_api_response_contract():
     api = (Path(__file__).parents[1] / "api/main.py").read_text()
     assert "actionReadinessGeojson: dict[str, object] | None = None" in api

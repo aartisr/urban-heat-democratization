@@ -4,7 +4,7 @@ import type { FilterSpecification, GeoJSONSource, Map as MapLibreMap, MapGeoJSON
 
 import { disableCityLiveThermal, enableCityLiveThermal, previewWhatIfScenario, refreshCityLiveThermal } from "../lib/api";
 import { deriveCityMapDefaultExperience } from "../lib/city-map-defaults";
-import { buildScenarioActionMarkers, buildScenarioInterventionGrid } from "../features/scenario-map-comparison/domain/scenario-grid";
+import { buildScenarioActionMarkers, buildScenarioInterventionGrid, scenarioSpatialActionCount } from "../features/scenario-map-comparison/domain/scenario-grid";
 import { loadMapLibre } from "../lib/load-maplibre";
 import type { CityMapData, CityMapOverlay, GeoJsonFeature, GeoJsonFeatureCollection, PlanningMode, ScenarioAction, ScenarioRecord } from "../lib/types";
 import { useAppShellLayout } from "../router";
@@ -1564,7 +1564,14 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   );
   const selectedEntry = visibleEntries.find((entry) => entry.key === selectedKey) ?? rankedEntries[0] ?? visibleEntries[0] ?? null;
   const cityScenarios = useMemo(
-    () => (scenarios ?? []).filter((scenario) => scenario.cityId === data.cityId),
+    () => (scenarios ?? [])
+      .filter((scenario) => scenario.cityId === data.cityId)
+      // Historical records are retained for auditability, but the atlas must
+      // open on a scenario that can actually be located. Stable input order
+      // remains the tie-breaker for equally spatial scenarios.
+      .map((scenario, index) => ({ scenario, index, spatialCount: scenarioSpatialActionCount(scenario) }))
+      .sort((left, right) => right.spatialCount - left.spatialCount || left.index - right.index)
+      .map(({ scenario }) => scenario),
     [data.cityId, scenarios],
   );
   const selectedScenario = useMemo(
@@ -2142,7 +2149,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                           <strong>{spatialScenarioStatus === "loading" ? "Preparing exact scenario grid…" : scenarioInterventionGridGeojson.features.length ? `${scenarioInterventionGridGeojson.features.length} exact grid cell${scenarioInterventionGridGeojson.features.length === 1 ? "" : "s"} matched` : "No exact grid cells matched"}</strong>
                           <p>{spatialScenarioStatus === "loading" ? "Using the selected budget with the current city evidence package." : scenarioInterventionGridGeojson.features.length ? "These cells are the evidence locations used by this scenario’s mapped actions." : spatialScenarioStatus === "unavailable" ? "The current scenario preview could not be prepared; no location is invented." : scenarioGrid.diagnostics.unmatchedActions.length ? `${scenarioGrid.diagnostics.unmatchedActions.length} action${scenarioGrid.diagnostics.unmatchedActions.length === 1 ? "" : "s"} has no matching released cell geometry; no location is invented.` : "This scenario has no released action-readiness geometry that can be placed on the atlas."}</p>
                         </div>
-                        <button type="button" className="button-link" disabled={!scenarioInterventionGridGeojson.features.length} onClick={() => { setShowScenarioInterventions(true); setMapLens("custom"); }}>{showScenarioInterventions ? "Scenario grids visible" : "Show on atlas"}</button>
+                        <button type="button" className="button-link" disabled={!scenarioActionMarkersGeojson.features.length} onClick={() => { setShowScenarioInterventions(true); setMapLens("custom"); }}>{showScenarioInterventions ? "Scenario grids visible" : "Show on atlas"}</button>
                       </div>
                       <div className="map-property-list">
                         <div className="map-property-row">
@@ -3341,12 +3348,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     }
 
     const source = map.getSource("scenario-interventions") as GeoJSONSource | undefined;
-    if (!source) {
-      return;
-    }
-
-    source.setData(scenarioInterventionGridGeojson as any);
     const markerSource = map.getSource("scenario-intervention-markers") as GeoJSONSource | undefined;
+    // These sources have independent render responsibilities. Do not let a
+    // transiently missing polygon source suppress the numbered action
+    // anchors, or vice versa, after a style/map lifecycle refresh.
+    source?.setData(scenarioInterventionGridGeojson as any);
     markerSource?.setData(scenarioActionMarkersGeojson as any);
   }, [mapReady, scenarioActionMarkersGeojson, scenarioInterventionGridGeojson]);
 
