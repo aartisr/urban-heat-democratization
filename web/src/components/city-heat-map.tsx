@@ -4,6 +4,7 @@ import type { FilterSpecification, GeoJSONSource, Map as MapLibreMap, MapGeoJSON
 
 import { disableCityLiveThermal, enableCityLiveThermal, previewWhatIfScenario, refreshCityLiveThermal } from "../lib/api";
 import { deriveCityMapDefaultExperience } from "../lib/city-map-defaults";
+import { buildScenarioInterventionGrid } from "../features/scenario-map-comparison/domain/scenario-grid";
 import { loadMapLibre } from "../lib/load-maplibre";
 import type { CityMapData, CityMapOverlay, GeoJsonFeature, GeoJsonFeatureCollection, PlanningMode, ScenarioAction, ScenarioRecord } from "../lib/types";
 import { useAppShellLayout } from "../router";
@@ -1667,47 +1668,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     },
     [coolingEntries, data.bounds, heatEntries, selectedEntry, scenarioBudget, scenarioPlanningMode, selectedScenario],
   );
-  const scenarioInterventionGridGeojson = useMemo<GeoJsonFeatureCollection>(() => {
-    const actions = (spatialScenario ?? selectedScenario)?.recommendedActions ?? [];
-    const colors = ["#0f766e", "#2563eb", "#9333ea", "#c2410c", "#15803d", "#be123c"];
-    const sourceFeatures = renderActionReadinessGeojson?.features ?? [];
-    const features = actions.flatMap((action, actionIndex) => {
-      const targetId = action.targetId == null ? null : String(action.targetId);
-      const targetBounds = action.targetBounds;
-      const exactMatches = sourceFeatures.filter((feature) => {
-        const properties = feature.properties ?? {};
-        const featureId = properties.cellId ?? properties.cell_id ?? properties.targetId ?? properties.target_id ?? properties.gridId ?? feature.id;
-        return targetId != null && featureId != null && String(featureId) === targetId;
-      });
-      const matches = exactMatches.length || !targetBounds
-        ? exactMatches
-        : sourceFeatures.filter((feature) => {
-          const bounds = featureBounds(feature);
-          return bounds
-            && bounds.minLng <= targetBounds[2]
-            && bounds.maxLng >= targetBounds[0]
-            && bounds.minLat <= targetBounds[3]
-            && bounds.maxLat >= targetBounds[1];
-        });
-      return matches.flatMap((feature) => {
-        if (!feature.geometry) return [];
-        const properties = feature.properties ?? {};
-        const featureId = properties.cellId ?? properties.cell_id ?? properties.targetId ?? properties.target_id ?? properties.gridId ?? feature.id;
-        return [{
-          ...feature,
-          properties: {
-            ...properties,
-            scenarioColor: colors[actionIndex % colors.length],
-            scenarioLabel: action.name,
-            scenarioOrder: actionIndex + 1,
-            scenarioTargetId: targetId ?? String(featureId ?? "unavailable"),
-            scenarioMatchMethod: exactMatches.length ? "target_id" : "target_bounds_overlap",
-          },
-        }];
-      });
-    });
-    return { type: "FeatureCollection", features };
-  }, [renderActionReadinessGeojson, selectedScenario, spatialScenario]);
+  const scenarioGrid = useMemo(
+    () => buildScenarioInterventionGrid(spatialScenario ?? selectedScenario, renderActionReadinessGeojson),
+    [renderActionReadinessGeojson, selectedScenario, spatialScenario],
+  );
+  const scenarioInterventionGridGeojson = scenarioGrid.geojson;
   // Ranked polygons identify a condition, not a project site. Until parcel or
   // street geometry and suitability evidence are verified, do not attach an
   // intervention label to a polygon centroid. The planning action list remains
@@ -2173,7 +2138,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                         <div>
                           <span className="eyebrow">Atlas placement</span>
                           <strong>{spatialScenarioStatus === "loading" ? "Preparing exact scenario grid…" : scenarioInterventionGridGeojson.features.length ? `${scenarioInterventionGridGeojson.features.length} exact grid cell${scenarioInterventionGridGeojson.features.length === 1 ? "" : "s"} matched` : "No exact grid cells matched"}</strong>
-                          <p>{spatialScenarioStatus === "loading" ? "Using the selected budget with the current city evidence package." : scenarioInterventionGridGeojson.features.length ? "These cells are the evidence locations used by this scenario’s mapped actions." : spatialScenarioStatus === "unavailable" ? "The current scenario preview could not be prepared; no location is invented." : "This scenario has no released action-readiness geometry that can be placed on the atlas."}</p>
+                          <p>{spatialScenarioStatus === "loading" ? "Using the selected budget with the current city evidence package." : scenarioInterventionGridGeojson.features.length ? "These cells are the evidence locations used by this scenario’s mapped actions." : spatialScenarioStatus === "unavailable" ? "The current scenario preview could not be prepared; no location is invented." : scenarioGrid.diagnostics.unmatchedActions.length ? `${scenarioGrid.diagnostics.unmatchedActions.length} action${scenarioGrid.diagnostics.unmatchedActions.length === 1 ? "" : "s"} has no matching released cell geometry; no location is invented.` : "This scenario has no released action-readiness geometry that can be placed on the atlas."}</p>
                         </div>
                         <button type="button" className="button-link" disabled={!scenarioInterventionGridGeojson.features.length} onClick={() => { setShowScenarioInterventions(true); setMapLens("custom"); }}>{showScenarioInterventions ? "Scenario grids visible" : "Show on atlas"}</button>
                       </div>

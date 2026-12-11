@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import type { GeoJsonFeatureCollection, ScenarioRecord } from "../../../lib/types";
+import { buildScenarioInterventionGrid } from "./scenario-grid";
+
+const scenario = (action: Record<string, unknown>): ScenarioRecord => ({
+  id: "scenario-test",
+  label: "Test scenario",
+  cityId: "boston",
+  planningMode: "best_under_budget",
+  budgetUsd: 100000,
+  estimatedCostUsd: 100000,
+  heatReductionC: null,
+  equityScore: null,
+  confidence: null,
+  summary: "Test",
+  recommendedActions: [action as never],
+  allocationSummary: { totalAllocatedBudgetUsd: 100000, unallocatedBudgetUsd: 0, allocationCoveragePct: 1, allocationMethod: "test" },
+  evidenceSummary: { verifiedUnitCostCount: 0, rankingOnlyCount: 0, benchmarkOnlyCount: 0, readinessLabel: "Test", explanation: "Test" },
+  benchmarkSummary: {} as never,
+  exhaustiveEstimateSummary: {} as never,
+});
+
+const feature = (id: string, coordinates: number[][]): GeoJsonFeatureCollection => ({
+  type: "FeatureCollection",
+  features: [{ type: "Feature", id, geometry: { type: "Polygon", coordinates: [coordinates] }, properties: { cell_id: id } }],
+});
+
+describe("buildScenarioInterventionGrid", () => {
+  it("matches exact source target IDs", () => {
+    const result = buildScenarioInterventionGrid(scenario({ interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "cell-1", targetBounds: [-71.1, 42.3, -71, 42.4] }), feature("cell-1", [[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.4], [-71.1, 42.3]]));
+    expect(result.geojson.features).toHaveLength(1);
+    expect(result.geojson.features[0]?.properties?.scenarioMatchMethod).toBe("target_id");
+    expect(result.diagnostics.unmatchedActions).toHaveLength(0);
+  });
+
+  it("falls back to same-city target-bound overlap when IDs were regenerated", () => {
+    const result = buildScenarioInterventionGrid(scenario({ interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "source-cell-1", targetBounds: [-71.1, 42.3, -71, 42.4] }), feature("action-readiness-0", [[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.4], [-71.1, 42.3]]));
+    expect(result.geojson.features).toHaveLength(1);
+    expect(result.geojson.features[0]?.properties?.scenarioMatchMethod).toBe("target_bounds_overlap");
+  });
+
+  it("does not invent geometry for generic, missing, or invalid actions", () => {
+    const source = feature("cell-1", [[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.4], [-71.1, 42.3]]);
+    const result = buildScenarioInterventionGrid(scenario({ interventionId: "walls", name: "Green walls", evidenceMode: "generic_comparative_benchmark", targetId: null, targetBounds: null }), source);
+    expect(result.geojson.features).toHaveLength(0);
+    expect(result.diagnostics.unmatchedActions[0]?.reason).toBe("missing_spatial_lineage");
+  });
+
+  it("does not match a non-overlapping feature", () => {
+    const result = buildScenarioInterventionGrid(scenario({ interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "missing", targetBounds: [-71.1, 42.3, -71, 42.4] }), feature("other", [[-72.1, 43.3], [-72, 43.3], [-72, 43.4], [-72.1, 43.4], [-72.1, 43.3]]));
+    expect(result.geojson.features).toHaveLength(0);
+    expect(result.diagnostics.unmatchedActions[0]?.reason).toBe("no_matching_feature");
+  });
+});
