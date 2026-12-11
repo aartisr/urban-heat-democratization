@@ -850,10 +850,10 @@ function appendScenarioIcon(target: HTMLElement, kind: string, fallbackText = ""
   const svg = documentFragment.documentElement;
   if (svg?.tagName.toLowerCase() !== "svg" || documentFragment.querySelector("parsererror")) return;
   const importedSvg = document.importNode(svg, true) as unknown as SVGElement;
-  // Set color on the SVG itself as well as the wrapper. This is deliberate:
-  // imported SVGs can otherwise lose currentColor inheritance in some DOM
-  // and map-overlay implementations.
-  importedSvg.style.color = "inherit";
+  // Keep the imported node portable across browser and map-overlay DOM
+  // implementations. Attribute styling is safer than assuming an imported
+  // SVG exposes a mutable CSSStyleDeclaration.
+  importedSvg.setAttribute("color", "currentColor");
   target.replaceChildren(importedSvg);
 }
 
@@ -3518,8 +3518,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       appendScenarioIcon(icon, markerData.icon, markerData.label);
       const renderedIcon = icon.querySelector("svg");
       if (renderedIcon instanceof SVGElement) {
-        renderedIcon.style.color = markerData.color;
-        renderedIcon.style.setProperty("stroke", markerData.color, "important");
+        renderedIcon.setAttribute("color", markerData.color);
+        renderedIcon.setAttribute("stroke", markerData.color);
       }
       visual.appendChild(icon);
 

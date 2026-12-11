@@ -292,7 +292,7 @@ def test_scenario_markers_use_semantic_intervention_icons_not_generic_bubbles():
         assert f"is-{icon_kind}" in styles
     assert 'icon.style.color = markerData.color' in component
     assert "background: transparent;" in styles
-    assert "renderedIcon.style.setProperty(\"stroke\", markerData.color, \"important\")" in component
+    assert 'renderedIcon.setAttribute("stroke", markerData.color)' in component
 
 
 def test_city_switch_resets_city_scoped_map_layers_and_source_selection():
