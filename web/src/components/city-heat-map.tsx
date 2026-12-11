@@ -1766,6 +1766,40 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       }];
     });
   }, [atlasScenario, scenarioActionMarkersGeojson]);
+  // The polygon grid and its action anchors are one source of truth. If a
+  // legacy scenario record cannot produce the richer placement objects, keep
+  // the semantic marker layer alive from the shared GeoJSON anchors rather
+  // than silently showing colored cells without an explanation icon.
+  const sharedScenarioMapMarkers = useMemo<ScenarioMapMarker[]>(() => {
+    if (scenarioMapMarkers.length) return scenarioMapMarkers;
+    return scenarioActionMarkersGeojson.features.flatMap((feature) => {
+      const geometry = feature.geometry;
+      if (!geometry || geometry.type !== "Point" || !Array.isArray(geometry.coordinates)) return [];
+      const [lng, lat] = geometry.coordinates;
+      if (typeof lng !== "number" || typeof lat !== "number") return [];
+      const properties = feature.properties ?? {};
+      const label = String(properties.scenarioLabel ?? "Cooling intervention");
+      const color = String(properties.scenarioColor ?? "#0f766e");
+      const order = Number(properties.scenarioOrder ?? 0);
+      return [{
+        lng,
+        lat,
+        kind: label,
+        label,
+        detail: `${String(properties.scenarioLabel ?? "Scenario")} · matched evidence anchor`,
+        color,
+        budgetUsd: 0,
+        order,
+        scenarioId: String(properties.scenarioId ?? atlasScenario?.id ?? "scenario"),
+        scenarioLabel: String(properties.scenarioLabel ?? "Scenario action"),
+        icon: scenarioActionIconKind(label, label),
+        emphasis: false,
+        evidenceArea: properties.scenarioGeometryStatus === "exact_cells"
+          ? `${Number(properties.scenarioCellCount ?? 0)} matched evidence cells`
+          : "Declared target bounds; exact cells not released",
+      } satisfies ScenarioMapMarker];
+    });
+  }, [atlasScenario?.id, scenarioActionMarkersGeojson, scenarioMapMarkers]);
   const scenarioInfluence = useMemo(
     () => scenarioInfluencePreview(data.heatGeojson as GeoJsonFeatureCollection | null | undefined, scenarioMapMarkers, data.bounds),
     [data.bounds, data.heatGeojson, scenarioMapMarkers],
@@ -3496,7 +3530,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     scenarioMarkerRefs.current = [];
     scenarioMarkerElementsRef.current = [];
 
-    const markersToRender = showScenarioInterventions ? scenarioMapMarkers : [];
+    const markersToRender = showScenarioInterventions ? sharedScenarioMapMarkers : [];
     markersToRender.forEach((markerData, index) => {
       const el = document.createElement("div");
       el.className = `scenario-marker ${markerData.emphasis ? "is-selected" : ""} is-${markerData.icon}`;
@@ -3647,7 +3681,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       scenarioMarkerRefs.current = [];
       scenarioMarkerElementsRef.current = [];
     };
-  }, [mapReady, scenarioMapMarkers, showScenarioInterventions]);
+  }, [mapReady, sharedScenarioMapMarkers, showScenarioInterventions]);
 
   useEffect(() => {
     const map = mapRef.current;

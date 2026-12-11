@@ -293,6 +293,8 @@ def test_scenario_markers_use_semantic_intervention_icons_not_generic_bubbles():
     assert 'icon.style.color = markerData.color' in component
     assert "background: transparent;" in styles
     assert 'renderedIcon.setAttribute("stroke", markerData.color)' in component
+    assert "sharedScenarioMapMarkers" in component
+    assert "scenarioActionMarkersGeojson.features.flatMap" in component
 
 
 def test_city_switch_resets_city_scoped_map_layers_and_source_selection():
