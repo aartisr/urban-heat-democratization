@@ -3444,7 +3444,10 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     const scaleMarkers = () => {
       const zoom = map.getZoom();
       // MapLibre owns the outer marker transform; scale only the inner visual.
-      const scale = Math.max(0.52, Math.min(2.25, 0.64 + (zoom - 9) * 0.3));
+      // Calibrated for city-fit zooms (roughly 8–18). Keep the base marker
+      // compact so it fits evidence cells, and avoid hitting the max clamp
+      // during ordinary atlas navigation.
+      const scale = Math.max(0.55, Math.min(1.8, 0.55 + (zoom - 8) * 0.13));
       for (const visual of scenarioMarkerElementsRef.current) {
         visual.style.setProperty("--scenario-scale", scale.toFixed(2));
         // Set the complete transform inline as a deliberate last-mile guard
@@ -3454,12 +3457,12 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         // Also resize the actual boxes. This is intentionally redundant with
         // transform: it remains correct if a map stylesheet or animation
         // wins the transform cascade.
-        visual.style.setProperty("width", `${Math.round(26 * scale)}px`, "important");
-        visual.style.setProperty("height", `${Math.round(26 * scale)}px`, "important");
+        visual.style.setProperty("width", `${Math.round(20 * scale)}px`, "important");
+        visual.style.setProperty("height", `${Math.round(20 * scale)}px`, "important");
         const svg = visual.querySelector("svg");
         if (svg instanceof SVGElement) {
-          svg.style.setProperty("width", `${Math.round(15 * scale)}px`, "important");
-          svg.style.setProperty("height", `${Math.round(15 * scale)}px`, "important");
+          svg.style.setProperty("width", `${Math.round(12 * scale)}px`, "important");
+          svg.style.setProperty("height", `${Math.round(12 * scale)}px`, "important");
         }
       }
     };
