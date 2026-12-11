@@ -62,12 +62,19 @@ def main() -> int:
 
     vercel = json.loads((ROOT / "vercel.json").read_text())
     include_config = vercel["functions"]["api/main.py"]["includeFiles"]
+    exclude_config = vercel["functions"]["api/main.py"]["excludeFiles"]
     include_files = "\n".join(include_config) if isinstance(include_config, list) else str(include_config)
+    exclude_files = "\n".join(exclude_config) if isinstance(exclude_config, list) else str(exclude_config)
     if len(include_files) > 256:
         errors.append(f"vercel.json: api/main.py includeFiles is {len(include_files)} characters; Vercel allows at most 256")
-    for required in ("data/*.json", "boundary", "metadata", "overlays", "thermal", "docs/**/*.md"):
+    if len(exclude_files) > 256:
+        errors.append(f"vercel.json: api/main.py excludeFiles is {len(exclude_files)} characters; Vercel allows at most 256")
+    for required in ("data/*.json", "boundary", "metadata", "docs/**/*.md"):
         if required not in include_files:
             errors.append(f"vercel.json: missing deployment include coverage token {required}")
+    for required in ("data/cities/**/thermal/**", "data/cities/**/overlays/**"):
+        if required not in exclude_files:
+            errors.append(f"vercel.json: missing large-data exclusion token {required}")
 
     # Large map overlays are staged into the static Vite output by
     # web/scripts/prepare-pwa.mjs. Keeping them out of the Python function is

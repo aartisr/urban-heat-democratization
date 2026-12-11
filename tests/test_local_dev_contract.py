@@ -2,6 +2,8 @@
 
 import json
 from pathlib import Path
+import subprocess
+import sys
 
 from core.city_release_contract import validate_city_release_state
 
@@ -168,6 +170,18 @@ def test_vercel_enables_large_function_support_and_keeps_python_runtime_lean():
     requirements = (root / "requirements.txt").read_text()
     assert "uvicorn[standard]" not in requirements
     assert "setuptools" not in requirements
+
+
+def test_deploy_asset_validator_passes_against_the_current_contract():
+    root = Path(__file__).parents[1]
+    result = subprocess.run(
+        [sys.executable, str(root / "scripts/validate_deploy_assets.py")],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
 
 
 def test_city_directory_has_generated_catalog_fallback_and_truthful_api_states():
