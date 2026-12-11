@@ -91,6 +91,14 @@ async function stageCityOverlayAssets() {
     const catalogArtifacts = [
       ...(Array.isArray(artifactCatalog.cities?.[city.id]) ? artifactCatalog.cities[city.id] : []),
     ];
+    const catalogGeojsonPaths = catalogArtifacts
+      .filter((artifact) => artifact?.kind === "geojson" && typeof artifact.relativePath === "string")
+      .map((artifact) => artifact.relativePath)
+      .filter((relativePath) => relativePath.startsWith(`data/cities/${city.id}/`));
+    const catalogPathMatching = (patterns) => catalogGeojsonPaths.find((relativePath) => {
+      const normalized = relativePath.toLowerCase();
+      return patterns.some((pattern) => normalized.includes(pattern));
+    });
     for (const artifact of catalogArtifacts) {
       if (artifact?.kind !== "geojson" || typeof artifact.relativePath !== "string") continue;
       const prefix = `data/cities/${city.id}/`;
@@ -110,9 +118,13 @@ async function stageCityOverlayAssets() {
     // The graph-cooling surface is optional. A registered Cheeger/cooling
     // pair is also sufficient for the shared derived action-readiness
     // contract, so use Cheeger as the generic temperature source fallback.
-    const graphPath = manifest.layers?.graphCoolingAccess ?? manifest.layers?.cheeger;
-    const coolingPath = manifest.layers?.coolingAccess;
-    const explicitActionPath = manifest.layers?.actionReadiness;
+    const graphPath = manifest.layers?.graphCoolingAccess
+      ?? manifest.layers?.cheeger
+      ?? catalogPathMatching(["/graph_cells.geojson", "/heatmap_candidate.geojson", "/cheeger_bottleneck.geojson", "/cheeger_candidate.geojson"]);
+    const coolingPath = manifest.layers?.coolingAccess
+      ?? catalogPathMatching(["/cooling_access.geojson", "/cooling_candidate.geojson"]);
+    const explicitActionPath = manifest.layers?.actionReadiness
+      ?? catalogPathMatching(["/action_readiness_candidate.geojson", "/action_readiness.geojson"]);
     let explicitActionValid = false;
     if (typeof explicitActionPath === "string") {
       try {
@@ -131,7 +143,13 @@ async function stageCityOverlayAssets() {
     // must not suppress a valid derived asset or be copied as action geography.
     const generatedActionTarget = join(webRoot, "public", "city-data", city.id, "overlays", "generated", "action_readiness.geojson");
     if (explicitActionValid) {
-      await rm(generatedActionTarget, { force: true });
+      // Normalize reviewed action candidates to the same immutable browser
+      // contract used by derived action surfaces. The UI must never need to
+      // know whether a city supplied an explicit candidate or required a
+      // build-time derivation.
+      const explicitAction = JSON.parse(await readFile(join(webRoot, "..", explicitActionPath), "utf-8"));
+      await mkdir(join(generatedActionTarget, ".."), { recursive: true });
+      await writeFile(generatedActionTarget, JSON.stringify(explicitAction));
     } else if (typeof graphPath === "string" && typeof coolingPath === "string") {
       const graph = JSON.parse(await readFile(join(webRoot, "..", graphPath), "utf-8"));
       const cooling = JSON.parse(await readFile(join(webRoot, "..", coolingPath), "utf-8"));

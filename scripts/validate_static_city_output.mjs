@@ -6,6 +6,10 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const dataRoot = join(root, "data");
 const outputRoot = join(root, "web", "dist", "city-data");
 const catalog = JSON.parse(readFileSync(join(dataRoot, "city_catalog.json"), "utf8"));
+const scenarioCatalogPath = join(dataRoot, "scenario_spatial_catalog.json");
+const scenarioCatalog = existsSync(scenarioCatalogPath)
+  ? JSON.parse(readFileSync(scenarioCatalogPath, "utf8"))
+  : { cities: {} };
 const missing = [];
 const invalid = [];
 
@@ -72,6 +76,16 @@ for (const city of catalog.cities ?? []) {
   }
   for (const [role, layer] of Object.entries(manifest.layers ?? {})) {
     addRequired(cityId, typeof layer === "string" ? layer : layer?.path, `${cityId} ${role}`);
+  }
+  // Every bundled city with a static scenario preview must ship the derived
+  // action-readiness surface used to match scenario target bounds to exact
+  // browser grid cells. This catches clean-deployment omissions where a
+  // locally leftover generated file masked a missing build-time derivation.
+  if (city.bundled && scenarioCatalog.cities?.[cityId]?.defaultScenario) {
+    const actionPath = join(outputRoot, cityId, "overlays", "generated", "action_readiness.geojson");
+    if (!existsSync(actionPath)) {
+      missing.push(`${cityId} generated action-readiness layer: city-data/${cityId}/overlays/generated/action_readiness.geojson`);
+    }
   }
 }
 
