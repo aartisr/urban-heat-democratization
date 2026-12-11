@@ -264,10 +264,12 @@ def test_atlas_scenario_markers_use_shared_semantic_icons_not_numbered_map_label
     root = Path(__file__).parents[1]
     component = (root / "web/src/components/city-heat-map.tsx").read_text()
     styles = (root / "web/src/styles.css").read_text()
-    assert "scenarioActionIconKind(theme.kind, label)" in component
+    assert "scenarioActionIconKind(theme.kind, action.name)" in component
     assert "Semantic SVG DOM markers replace the old numbered circle/label pair" in component
     assert 'updateLayerVisibility("scenario-intervention-marker-label", false)' in component
-    assert "width: calc(30px * var(--scenario-scale));" in styles
+    assert "atlasScenario.recommendedActions.flatMap" in component
+    assert "Declared target bounds; exact cell not released" in component
+    assert "width: calc(26px * var(--scenario-scale));" in styles
 
 
 def test_city_switch_resets_city_scoped_map_layers_and_source_selection():

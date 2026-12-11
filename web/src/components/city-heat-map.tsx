@@ -1703,37 +1703,40 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   // declared target-bounds center), never a guessed parcel or project site.
   const scenarioMapMarkers = useMemo<ScenarioMapMarker[]>(() => {
     if (!atlasScenario) return [];
-    return scenarioActionMarkersGeojson.features.flatMap((feature) => {
-      const coordinates = feature.geometry?.type === "Point" ? feature.geometry.coordinates : null;
-      if (!Array.isArray(coordinates) || coordinates.length < 2) return [];
-      const properties = feature.properties ?? {};
-      const order = Number(properties.scenarioOrder);
-      const action = atlasScenario.recommendedActions.find((candidate, index) => (
-        String(candidate.targetId ?? "") === String(properties.scenarioTargetId ?? "")
-        || index + 1 === order
+    return atlasScenario.recommendedActions.flatMap((action, index) => {
+      if (action.evidenceMode !== "spectral_action_readiness" || !Array.isArray(action.targetBounds) || action.targetBounds.length !== 4) {
+        return [];
+      }
+      const targetId = String(action.targetId ?? "");
+      const matched = scenarioActionMarkersGeojson.features.find((feature) => (
+        String(feature.properties?.scenarioTargetId ?? "") === targetId
       ));
-      const theme = action ? scenarioActionTheme(action) : {
-        kind: String(properties.scenarioLabel ?? "scenario-action"),
-        color: String(properties.scenarioColor ?? "#0f766e"),
-      };
-      const label = action?.name ?? String(properties.scenarioLabel ?? "Scenario action");
-      const geometryStatus = properties.scenarioGeometryStatus === "exact_cells"
-        ? `${Number(properties.scenarioCellCount ?? 0)} matched evidence cell${Number(properties.scenarioCellCount ?? 0) === 1 ? "" : "s"}`
+      const matchedCoordinates = matched?.geometry?.type === "Point" ? matched.geometry.coordinates : null;
+      const [minLng, minLat, maxLng, maxLat] = action.targetBounds;
+      const lng = Array.isArray(matchedCoordinates) && typeof matchedCoordinates[0] === "number"
+        ? matchedCoordinates[0]
+        : (minLng + maxLng) / 2;
+      const lat = Array.isArray(matchedCoordinates) && typeof matchedCoordinates[1] === "number"
+        ? matchedCoordinates[1]
+        : (minLat + maxLat) / 2;
+      const properties = matched?.properties ?? {};
+      const cellCount = Number(properties.scenarioCellCount ?? 0);
+      const geometryStatus = cellCount > 0
+        ? `${cellCount} matched evidence cell${cellCount === 1 ? "" : "s"}`
         : "Declared target bounds; exact cell not released";
+      const theme = scenarioActionTheme(action);
       return [{
-        lng: Number(coordinates[0]),
-        lat: Number(coordinates[1]),
+        lng,
+        lat,
         kind: theme.kind,
-        label,
-        detail: action
-          ? `${atlasScenario.label} · ${action.category}. ${action.rationale}`
-          : `${atlasScenario.label} · ${label}`,
+        label: action.name,
+        detail: `${atlasScenario.label} · ${action.category}. ${action.rationale}`,
         color: theme.color,
-        budgetUsd: Math.max(0, action?.allocatedBudgetUsd ?? 0),
-        order: Number.isFinite(order) ? order : 0,
+        budgetUsd: Math.max(0, action.allocatedBudgetUsd ?? 0),
+        order: index + 1,
         scenarioId: atlasScenario.id,
         scenarioLabel: atlasScenario.label,
-        icon: scenarioActionIconKind(theme.kind, label),
+        icon: scenarioActionIconKind(theme.kind, action.name),
         emphasis: false,
         evidenceArea: geometryStatus,
       }];
