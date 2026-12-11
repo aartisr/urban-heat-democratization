@@ -91,7 +91,7 @@ async function stageCityOverlayAssets() {
     const catalogArtifacts = [
       ...(Array.isArray(artifactCatalog.cities?.[city.id]) ? artifactCatalog.cities[city.id] : []),
     ];
-    const catalogGeojsonPaths = catalogArtifacts
+    const catalogGeojsonPaths = manifest.reviewOnly === true ? [] : catalogArtifacts
       .filter((artifact) => artifact?.kind === "geojson" && typeof artifact.relativePath === "string")
       .map((artifact) => artifact.relativePath)
       .filter((relativePath) => relativePath.startsWith(`data/cities/${city.id}/`));
@@ -190,6 +190,34 @@ async function stageCityOverlayAssets() {
         await mkdir(join(target, ".."), { recursive: true });
         await writeFile(target, JSON.stringify({ type: "FeatureCollection", features }));
       }
+    }
+
+    // Emit the browser-facing manifest from the same resolved catalog paths
+    // used above. Source manifests may intentionally leave `layers` empty
+    // while the canonical artifact catalog registers promoted or review-scoped
+    // GeoJSON. A clean deployment must not force the browser to rediscover
+    // those paths differently from the API or build process.
+    const normalizedLayers = { ...(manifest.layers ?? {}) };
+    const setLayerIfMissing = (key, value) => {
+      if (!normalizedLayers[key] && typeof value === "string") normalizedLayers[key] = value;
+    };
+    const cheegerPath = catalogPathMatching(["/cheeger_bottleneck.geojson", "/cheeger_candidate.geojson", "/graph_cells.geojson"]);
+    const observedHeatPath = catalogPathMatching(["/heatmap_candidate.geojson", "/observed_heat.geojson"]);
+    const fiedlerPath = catalogPathMatching(["/fiedler_partition_candidate.geojson", "/fiedler_partition.geojson"]);
+    setLayerIfMissing("cheeger", cheegerPath);
+    setLayerIfMissing("coolingAccess", coolingPath);
+    setLayerIfMissing("observedHeat", observedHeatPath);
+    setLayerIfMissing("fiedlerPartition", fiedlerPath);
+    if (explicitActionValid) setLayerIfMissing("actionReadiness", explicitActionPath);
+    else if (existsSync(generatedActionTarget)) setLayerIfMissing("actionReadiness", `data/cities/${city.id}/overlays/generated/action_readiness.geojson`);
+    setLayerIfMissing("graphCoolingAccess", graphPath);
+    try {
+      const manifestTarget = join(webRoot, "public", "city-data", city.id, "metadata", "map_layers.json");
+      await mkdir(join(manifestTarget, ".."), { recursive: true });
+      await writeFile(manifestTarget, `${JSON.stringify({ ...manifest, layers: normalizedLayers }, null, 2)}\n`);
+    } catch {
+      // A missing browser manifest is still handled by the API fallback; do
+      // not make an optional static optimization block the full build.
     }
   }
 }

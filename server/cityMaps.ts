@@ -94,6 +94,44 @@ type CityMapManifest = {
   thermalMetadata?: string;
 };
 
+type RegisteredArtifact = { kind?: string; relativePath?: string };
+
+function registeredGeojsonPath(cityId: string, patterns: string[]): string | null {
+  const catalogPath = resolveSafeRepoPath("data/artifact_catalog.json");
+  if (!catalogPath || !fs.existsSync(catalogPath)) return null;
+  try {
+    const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf-8")) as { cities?: Record<string, RegisteredArtifact[]> };
+    const artifacts = catalog.cities?.[cityId] ?? [];
+    return artifacts
+      .filter((artifact) => artifact.kind === "geojson" && typeof artifact.relativePath === "string")
+      .map((artifact) => artifact.relativePath as string)
+      .filter((relativePath) => relativePath.startsWith(`data/cities/${cityId}/`))
+      .find((relativePath) => {
+        const normalized = relativePath.toLowerCase();
+        const resolved = resolveSafeRepoPath(relativePath);
+        return Boolean(resolved && fs.existsSync(resolved)) && patterns.some((pattern) => normalized.includes(pattern));
+      }) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function resolveManifestLayers(cityId: string, layers: Record<string, unknown> = {}) {
+  const resolved = { ...layers } as Record<string, string>;
+  const registered = (key: string, patterns: string[]) => {
+    if (typeof resolved[key] === "string" && resolveSafeRepoPath(resolved[key]) && fs.existsSync(resolveSafeRepoPath(resolved[key])!)) return;
+    const fallback = registeredGeojsonPath(cityId, patterns);
+    if (fallback) resolved[key] = fallback;
+  };
+  registered("cheeger", ["/cheeger_bottleneck.geojson", "/cheeger_candidate.geojson", "/graph_cells.geojson"]);
+  registered("coolingAccess", ["/cooling_access.geojson", "/cooling_candidate.geojson"]);
+  registered("observedHeat", ["/heatmap_candidate.geojson", "/observed_heat.geojson"]);
+  registered("fiedlerPartition", ["/fiedler_partition_candidate.geojson", "/fiedler_partition.geojson"]);
+  registered("actionReadiness", ["/action_readiness_candidate.geojson", "/action_readiness.geojson"]);
+  registered("graphCoolingAccess", ["/graph_cells.geojson", "/heatmap_candidate.geojson", "/cheeger_bottleneck.geojson", "/cheeger_candidate.geojson"]);
+  return resolved;
+}
+
 function deriveActionReadinessLayer(
   graphFc: GeoJsonFeatureCollection | null,
   coolingFc: GeoJsonFeatureCollection | null,
@@ -139,6 +177,11 @@ function loadCityMapManifest(cityId: string): CityMapManifest | null {
   if (!resolved || !fs.existsSync(resolved)) return null;
   try {
     const parsed = JSON.parse(fs.readFileSync(resolved, "utf-8")) as CityMapManifest;
+    // Review-only/upload-first cities retain their declared release gate. The
+    // artifact catalog may contain candidate files for them, but those files
+    // must not be promoted into the bundled map contract merely because they
+    // exist on disk.
+    parsed.layers = parsed.reviewOnly === true ? { ...(parsed.layers ?? {}) } : resolveManifestLayers(cityId, parsed.layers);
     const hasSpectralTriad = Boolean(parsed.layers?.cheeger && parsed.layers?.coolingAccess);
     const hasThermalEvidence = typeof parsed.thermalMetadata === "string";
     if (parsed.cityId !== cityId || !parsed.boundary || !parsed.layers || (!hasSpectralTriad && !hasThermalEvidence)) return null;

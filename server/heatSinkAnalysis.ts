@@ -124,10 +124,16 @@ function getCityArtifactPath(cityKey: string, patterns: string[]): string | null
       }
     }
   }
-  const spec = (CITY_ARTIFACTS[cityKey] ?? []).find((candidate) => {
+  const candidates = CITY_ARTIFACTS[cityKey] ?? [];
+  const spec = (patterns.includes("graph")
+    ? candidates.find((candidate) => {
+      const normalized = `${candidate.id} ${candidate.name} ${candidate.relativePath}`.toLowerCase();
+      return ["graph_cells.geojson", "heatmap_candidate.geojson", "cooling_access.geojson", "cooling_candidate.geojson"].some((token) => normalized.includes(token));
+    })
+    : candidates.find((candidate) => {
     const haystack = `${candidate.id} ${candidate.name} ${candidate.relativePath}`.toLowerCase();
     return patterns.some((pattern) => haystack.includes(pattern));
-  });
+    }));
   return spec?.relativePath ?? null;
 }
 

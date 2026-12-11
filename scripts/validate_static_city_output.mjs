@@ -77,6 +77,29 @@ for (const city of catalog.cities ?? []) {
   for (const [role, layer] of Object.entries(manifest.layers ?? {})) {
     addRequired(cityId, typeof layer === "string" ? layer : layer?.path, `${cityId} ${role}`);
   }
+  // Validate the emitted browser manifest as well as the source manifest. The
+  // browser manifest is normalized from the artifact catalog during a clean
+  // build, so checking only source declarations would miss a broken rewrite
+  // or a cross-city asset reference.
+  const stagedManifestPath = join(outputRoot, cityId, "metadata", "map_layers.json");
+  if (existsSync(stagedManifestPath)) {
+    try {
+      const stagedManifest = JSON.parse(readFileSync(stagedManifestPath, "utf8"));
+      if (stagedManifest?.cityId !== cityId) {
+        invalid.push(`${cityId} staged manifest: cityId does not match its directory`);
+      }
+      for (const [role, layer] of Object.entries(stagedManifest?.layers ?? {})) {
+        const relativePath = typeof layer === "string" ? layer : layer?.path;
+        if (typeof relativePath !== "string" || !relativePath.startsWith(`data/cities/${cityId}/`)) {
+          invalid.push(`${cityId} staged ${role}: path is not city-scoped`);
+          continue;
+        }
+        addRequired(cityId, relativePath, `${cityId} staged ${role}`);
+      }
+    } catch {
+      invalid.push(`${cityId} staged manifest: invalid JSON`);
+    }
+  }
   // Every bundled city with a static scenario preview must ship the derived
   // action-readiness surface used to match scenario target bounds to exact
   // browser grid cells. This catches clean-deployment omissions where a
