@@ -3806,10 +3806,20 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       map.on("mouseleave", "scenario-interventions-grid-fill", onLeave);
       map.on("click", "scenario-interventions-grid-fill", onScenarioGridMove);
     }
+    if (safeHasLayer(map, "scenario-interventions-grid-line")) {
+      map.on("mousemove", "scenario-interventions-grid-line", onScenarioGridMove);
+      map.on("mouseleave", "scenario-interventions-grid-line", onLeave);
+      map.on("click", "scenario-interventions-grid-line", onScenarioGridMove);
+    }
     if (safeHasLayer(map, "scenario-intervention-marker-circle")) {
       map.on("mousemove", "scenario-intervention-marker-circle", onScenarioMarkerMove);
       map.on("mouseleave", "scenario-intervention-marker-circle", onLeave);
       map.on("click", "scenario-intervention-marker-circle", onScenarioMarkerMove);
+    }
+    if (safeHasLayer(map, "scenario-intervention-marker-label")) {
+      map.on("mousemove", "scenario-intervention-marker-label", onScenarioMarkerMove);
+      map.on("mouseleave", "scenario-intervention-marker-label", onLeave);
+      map.on("click", "scenario-intervention-marker-label", onScenarioMarkerMove);
     }
     const thermalHandlers = data.thermalSources.map((thermalSource) => ({
       source: thermalSource,
@@ -3847,10 +3857,20 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         map.off("mouseleave", "scenario-interventions-grid-fill", onLeave);
         map.off("click", "scenario-interventions-grid-fill", onScenarioGridMove);
       }
+      if (safeHasLayer(map, "scenario-interventions-grid-line")) {
+        map.off("mousemove", "scenario-interventions-grid-line", onScenarioGridMove);
+        map.off("mouseleave", "scenario-interventions-grid-line", onLeave);
+        map.off("click", "scenario-interventions-grid-line", onScenarioGridMove);
+      }
       if (safeHasLayer(map, "scenario-intervention-marker-circle")) {
         map.off("mousemove", "scenario-intervention-marker-circle", onScenarioMarkerMove);
         map.off("mouseleave", "scenario-intervention-marker-circle", onLeave);
         map.off("click", "scenario-intervention-marker-circle", onScenarioMarkerMove);
+      }
+      if (safeHasLayer(map, "scenario-intervention-marker-label")) {
+        map.off("mousemove", "scenario-intervention-marker-label", onScenarioMarkerMove);
+        map.off("mouseleave", "scenario-intervention-marker-label", onLeave);
+        map.off("click", "scenario-intervention-marker-label", onScenarioMarkerMove);
       }
       for (const handler of thermalHandlers) {
         if (safeHasLayer(map, `thermal-fill-${handler.source.id}`)) {
@@ -4267,6 +4287,12 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                       ? "The selected scenario has no matching released cells; no location has been invented."
                       : "Select a budget scenario with released action-readiness evidence to highlight its exact matched grid cells."}
               </span>
+            </div>
+          ) : null}
+          {showScenarioInterventions && displayedScenario ? (
+            <div className="map-pill scenario-sync-pill" aria-live="polite">
+              <strong>Displayed scenario: {displayedScenario.label}</strong>
+              <span>${displayedScenario.budgetUsd.toLocaleString()} · {displayedScenario.planningMode.replaceAll("_", " ")}</span>
             </div>
           ) : null}
         </div>

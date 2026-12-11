@@ -306,6 +306,18 @@ def test_atlas_requests_a_spatial_preview_even_without_saved_scenario_history():
     assert 'previewWhatIfScenario(data.cityId, budgetUsd, planningMode' in preview_block
 
 
+def test_scenario_context_is_hoverable_on_fill_outline_circle_and_label():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    for layer_id in (
+        "scenario-interventions-grid-fill",
+        "scenario-interventions-grid-line",
+        "scenario-intervention-marker-circle",
+        "scenario-intervention-marker-label",
+    ):
+        assert f'"mousemove", "{layer_id}"' in component
+    assert "Displayed scenario:" in component
+
+
 def test_action_readiness_map_field_is_declared_in_api_response_contract():
     api = (Path(__file__).parents[1] / "api/main.py").read_text()
     assert "actionReadinessGeojson: dict[str, object] | None = None" in api
