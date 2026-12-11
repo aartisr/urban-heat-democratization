@@ -3907,6 +3907,9 @@ def _serialized_city_comparison_map(city_id: str) -> str:
         # it out of this bounded comparison contract avoids mixing the scales
         # and prevents thousands of unused polygons from crossing the wire.
         "accessZones": [],
+        # The dedicated scenario layer stays bounded by the city map loader so
+        # the frontend can join actions to exact evidence cells.
+        "actionReadinessGeojson": payload.get("actionReadinessGeojson"),
         "fullHeatZoneCount": payload.get("fullHeatZoneCount", len(payload.get("heatZones", []))),
         "fullAccessZoneCount": payload.get("fullAccessZoneCount", len(payload.get("accessZones", []))),
         "displayFeatureLimit": payload.get("displayFeatureLimit"),

@@ -4,6 +4,8 @@ Status: design and implementation plan
 Owner: scenario-map-comparison / city-atlas  
 Scope: all cities and all scenario-capable action-readiness packages
 
+Implementation progress: the comparison API now carries a bounded, city-scoped action-readiness GeoJSON layer; scenario actions normalize and join to exact feature IDs; exact polygons render as a separate toggleable intervention layer; and bounds-only fallback is explicitly labeled rather than presented as exact geography.
+
 ## 1. Product promise
 
 When a user sees an intervention in the scenario ledger, they should be able to answer three questions without hunting:

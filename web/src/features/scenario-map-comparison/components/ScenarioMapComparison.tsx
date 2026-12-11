@@ -334,23 +334,37 @@ function MiniMap({
       const bottomRight = toCanvas({ x: maxLng, y: minLat });
       const width = Math.max(2, bottomRight.x - topLeft.x);
       const height = Math.max(2, bottomRight.y - topLeft.y);
+      const projectedPoints = (zone.points ?? []).map(toCanvas);
+      const labelPoint = projectedPoints.length >= 3
+        ? projectedPoints.reduce((sum, point) => ({ x: sum.x + point.x, y: sum.y + point.y }), { x: 0, y: 0 })
+        : { x: topLeft.x + 9, y: topLeft.y + 9 };
+      if (projectedPoints.length >= 3) {
+        labelPoint.x /= projectedPoints.length;
+        labelPoint.y /= projectedPoints.length;
+      }
       context.save();
       context.fillStyle = `${zone.color}18`;
-      context.fillRect(topLeft.x, topLeft.y, width, height);
+      context.beginPath();
+      if (projectedPoints.length >= 3) {
+        projectedPoints.forEach((point, pointIndex) => pointIndex === 0 ? context.moveTo(point.x, point.y) : context.lineTo(point.x, point.y));
+        context.closePath();
+        context.fill();
+      } else context.fillRect(topLeft.x, topLeft.y, width, height);
       context.setLineDash([5, 3]);
       context.strokeStyle = zone.color;
       context.lineWidth = 2;
-      context.strokeRect(topLeft.x, topLeft.y, width, height);
+      if (projectedPoints.length >= 3) context.stroke();
+      else context.strokeRect(topLeft.x, topLeft.y, width, height);
       context.setLineDash([]);
       context.fillStyle = zone.color;
       context.beginPath();
-      context.arc(topLeft.x + 9, topLeft.y + 9, 8, 0, Math.PI * 2);
+      context.arc(labelPoint.x, labelPoint.y, 8, 0, Math.PI * 2);
       context.fill();
       context.fillStyle = "#fff";
       context.font = "700 10px system-ui, sans-serif";
       context.textAlign = "center";
       context.textBaseline = "middle";
-      context.fillText(String(zone.order), topLeft.x + 9, topLeft.y + 9);
+      context.fillText(String(zone.order), labelPoint.x, labelPoint.y);
       context.restore();
     }
   }, [boundary, bounds, canvasSize.height, canvasSize.width, contextOverlays, kind, maxValue, overlays, safeCamera.x, safeCamera.y, selectedId, selectedTargetBounds, span, targetZones, values]);
@@ -430,11 +444,12 @@ export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMo
   // Street tiles are optional context, not evidence. Keep them off during the
   // first paint so two MapLibre instances cannot block the comparison UI.
   const [showStreetContext, setShowStreetContext] = useState(false);
+  const [showInterventionLayer, setShowInterventionLayer] = useState(true);
   const compact = useCompactComparison();
   const overlays = cityMap.heatZones;
   const isExactBudgetScenario = scenario?.cityId === cityMap.cityId && scenario.budgetUsd === budgetUsd && scenario.planningMode === planningMode;
   const comparisonScenario = isExactBudgetScenario ? scenario : null;
-  const targetZones = useMemo(() => buildScenarioTargetZones(comparisonScenario?.recommendedActions ?? []), [comparisonScenario]);
+  const targetZones = useMemo(() => buildScenarioTargetZones(comparisonScenario?.recommendedActions ?? [], cityMap.actionReadinessGeojson), [cityMap.actionReadinessGeojson, comparisonScenario]);
   const comparison = useMemo(() => comparisonScenario ? modelPlanningPriority(overlays.map((overlay) => ({ id: overlay.id, baseline: overlay.score })), comparisonScenario) : null, [comparisonScenario, overlays]);
   const baselineById = useMemo(() => new Map(overlays.map((overlay) => [overlay.id, overlay.score])), [overlays]);
   const scenarioById = useMemo(() => new Map(comparison?.cells.map((cell) => [cell.id, cell.scenario]) ?? []), [comparison]);
@@ -456,7 +471,7 @@ export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMo
   }
 
   const drawableBounds = comparisonBounds ?? cityMap.bounds;
-  const mapProps = { cityName: cityMap.cityName, boundary: cityMap.boundary, overlays, contextOverlays: showCoolingContext ? cityMap.accessZones : [], selectedId, onSelect: setSelectedId, bounds: drawableBounds, camera, onCameraChange: setCamera, showStreetContext, selectedTargetBounds, targetZones };
+  const mapProps = { cityName: cityMap.cityName, boundary: cityMap.boundary, overlays, contextOverlays: showCoolingContext ? cityMap.accessZones : [], selectedId, onSelect: setSelectedId, bounds: drawableBounds, camera, onCameraChange: setCamera, showStreetContext, selectedTargetBounds, targetZones: showInterventionLayer ? targetZones : [] };
   const baselineMap = <MiniMap label="Before · baseline evidence and priority" values={baselineById} maxValue={maxPriority} kind="priority" {...mapProps} />;
   const scenarioMap = <MiniMap label={`After · ${comparisonScenarioTitle("planning", "priority")}`} values={scenarioById} maxValue={maxPriority} kind="priority" {...mapProps} />;
   const differenceMap = <MiniMap label="Difference · modeled priority reduction" values={deltaById} maxValue={maxReduction} kind="difference" {...mapProps} />;
@@ -477,6 +492,7 @@ export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMo
         <button type="button" onClick={() => setCamera(DEFAULT_CAMERA)}>Reset map view</button>
         <button type="button" aria-pressed={showStreetContext} onClick={() => setShowStreetContext((current) => !current)}>Street context: {showStreetContext ? "On" : "Off"}</button>
         {cityMap.accessZones.length > 0 ? <button type="button" aria-pressed={showCoolingContext} onClick={() => setShowCoolingContext((current) => !current)}>Cooling-access context: {showCoolingContext ? "On" : "Off"}</button> : null}
+        {targetZones.length > 0 ? <button type="button" aria-pressed={showInterventionLayer} onClick={() => setShowInterventionLayer((current) => !current)}>Intervention layer: {showInterventionLayer ? "On" : "Off"}</button> : null}
         <AreaPicker overlays={overlays} selectedId={selectedId} onSelect={setSelectedId} />
       </div>
       <div className="scenario-comparison-legend" aria-label={showingDifference ? "Modeled change interpretation" : "Priority interpretation"}>

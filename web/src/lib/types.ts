@@ -722,7 +722,7 @@ export type CityMapData = {
 /** Bounded geometry contract used by the scenario before/after comparison. */
 export type CityComparisonMapData = Pick<
   CityMapData,
-  "cityId" | "cityName" | "boundary" | "heatZones" | "accessZones" | "bounds" | "fullHeatZoneCount" | "fullAccessZoneCount" | "displayFeatureLimit"
+  "cityId" | "cityName" | "boundary" | "heatZones" | "accessZones" | "bounds" | "fullHeatZoneCount" | "fullAccessZoneCount" | "displayFeatureLimit" | "actionReadinessGeojson"
 >;
 
 export type CitySpectral = {

@@ -71,6 +71,7 @@ function normalizeCityMap(payload: CityMapData): CityMapData {
     boundary: arrayValue(payload.boundary),
     heatZones: arrayValue(payload.heatZones),
     accessZones: arrayValue(payload.accessZones),
+    actionReadinessGeojson: payload.actionReadinessGeojson ?? null,
     legend: arrayValue(payload.legend),
     highlights: arrayValue(payload.highlights),
     artifactPaths: arrayValue(payload.artifactPaths),
