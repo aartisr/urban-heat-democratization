@@ -50,7 +50,7 @@ from core.city_experience import (
     resolve_city_experience,
 )
 from core.city_artifact_contract import load_manifest
-from core.city_maps import city_map_payload
+from core.city_maps import city_map_http_payload, city_map_payload
 from core.city_package_contract import validate_bundled_package
 from core.city_onboarding_contract import validate_city_onboarding_runtime
 from core.city_strategies import (
@@ -3864,7 +3864,7 @@ async def mitigation_lab_calibration_gate():
 @app.get("/api/v1/cities/{city_id}/map", response_model=None)
 async def city_map(city_id: str):
     try:
-        payload = await run_in_threadpool(city_map_payload, city_id)
+        payload = await run_in_threadpool(city_map_http_payload, city_id)
         merged = _merge_live_thermal_sources(payload, city_id)
         # City map payloads can contain thousands of GeoJSON features. FastAPI's
         # response-model validation walks every coordinate and property on the

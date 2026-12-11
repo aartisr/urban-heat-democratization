@@ -1726,3 +1726,29 @@ def city_map_payload(city: str | None) -> dict[str, Any]:
         normalized_sources.append(normalized)
     payload["thermalSources"] = normalized_sources
     return payload
+
+
+def city_map_http_payload(city: str | None) -> dict[str, Any]:
+    """Return the bounded API contract; large geometry is lazy-loaded by URL.
+
+    The in-process payload remains rich for pipeline/tests, but the public
+    serverless response must not duplicate every GeoJSON surface. Immutable
+    overlay URLs are the source of truth for those layers.
+    """
+    payload = dict(city_map_payload(city))
+    empty = {"type": "FeatureCollection", "features": []}
+    for key in ("heatGeojson", "accessGeojson", "observedHeatGeojson", "actionReadinessGeojson", "fiedlerPartitionGeojson", "heatSinkPointsGeojson", "heatSinkCellsGeojson"):
+        if key in payload:
+            payload[key] = None
+    payload["advancedLayers"] = [
+        {**layer, "geojson": empty}
+        for layer in payload.get("advancedLayers", [])
+        if isinstance(layer, dict)
+    ]
+    payload["thermalSources"] = [
+        {**source, "surfaceGeojson": empty, "corridorGeojson": empty}
+        for source in payload.get("thermalSources", [])
+        if isinstance(source, dict)
+    ]
+    payload["httpPayloadMode"] = "bounded_manifest_with_lazy_overlays"
+    return payload

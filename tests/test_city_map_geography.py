@@ -6,6 +6,7 @@ from core.city_maps import (
     _point_in_boundary,
     _prepare_boundary_rings,
     city_map_payload,
+    city_map_http_payload,
 )
 
 
@@ -55,6 +56,15 @@ def test_boston_map_payload_does_not_expose_local_filesystem_paths(boston_payloa
 
     assert all(not path.startswith("/") for path in public_paths)
     assert all("/Users/" not in path for path in public_paths)
+
+
+def test_public_city_map_http_contract_is_manifest_only_for_large_layers() -> None:
+    payload = city_map_http_payload("boston")
+    assert payload["httpPayloadMode"] == "bounded_manifest_with_lazy_overlays"
+    assert payload["heatGeojson"] is None
+    assert payload["actionReadinessGeojson"] is None
+    assert payload["thermalSources"][0]["surfaceGeojson"]["features"] == []
+    assert payload["overlayAssets"]["actionReadinessUrl"]
 
 
 def test_boston_map_bounds_large_overlay_payloads_and_keeps_full_counts(boston_payload: dict) -> None:
