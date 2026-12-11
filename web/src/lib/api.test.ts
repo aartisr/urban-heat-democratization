@@ -82,6 +82,29 @@ describe("api client", () => {
     expect(map.accessZones).toEqual([]);
   });
 
+  it("falls back to the bounded comparison contract when the full atlas is rejected with 402", async () => {
+    const comparison = {
+      cityId: "boston",
+      cityName: "Boston",
+      boundary: [[-71.1, 42.3], [-71, 42.3], [-71, 42.4]] as Array<[number, number]>,
+      heatZones: [],
+      accessZones: [],
+      bounds: { minLng: -71.1, minLat: 42.3, maxLng: -71, maxLat: 42.4 },
+      actionReadinessGeojson: { type: "FeatureCollection", features: [] },
+    };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: "payment required" }), { status: 402 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(comparison), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const map = await getCityMap("boston");
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(map.cityId).toBe("boston");
+    expect(map.truthMode.headline).toBe("Bounded comparison fallback");
+    expect(map.liveThermalAdapter.status).toBe("unavailable");
+  });
+
   it("retries idempotent GET requests on transient failures", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

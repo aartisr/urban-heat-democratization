@@ -1,6 +1,6 @@
 import { normalizeCityKey } from "./study-city";
 import { CITY_CATALOG } from "./city-catalog";
-import type { AddressAdviceContext, ArtifactRecord, AuthSession, BenchmarkSuite, BundledPackage, CityComparisonMapData, CityDataRegistration, CityDataUploadResult, CityDataUploadRole, CityExperience, CityLiveThermalAdapter, CityMapData, CityOnboardingContract, CityOnboardingInput, CityOnboardingResult, CityProfile, CitySpectral, CostSource, HeatSinkAnalysisPayload, InterventionRecord, MitigationLabBaseline, MitigationLabGraphBaseline, MitigationLabGraphDelta, PackageValidation, PlannerValidation, PlanningMode, PlanningReadiness, RobustnessLab, RobustnessLabExperiment, RunDetail, RunRecord, ScenarioAuditStatus, ScenarioRecord, TrustAudit, WorkspaceMembership } from "./types";
+import type { AddressAdviceContext, ArtifactRecord, AuthSession, BenchmarkSuite, BundledPackage, CityComparisonMapData, CityDataRegistration, CityDataUploadResult, CityDataUploadRole, CityExperience, CityLiveThermalAdapter, CityMapData, CityOnboardingContract, CityOnboardingInput, CityOnboardingResult, CityProfile, CitySpectral, CostSource, GeoJsonFeatureCollection, HeatSinkAnalysisPayload, InterventionRecord, MitigationLabBaseline, MitigationLabGraphBaseline, MitigationLabGraphDelta, PackageValidation, PlannerValidation, PlanningMode, PlanningReadiness, RobustnessLab, RobustnessLabExperiment, RunDetail, RunRecord, ScenarioAuditStatus, ScenarioRecord, TrustAudit, WorkspaceMembership } from "./types";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 // Keep the app responsive when a local or remote service is unavailable.
@@ -395,7 +395,69 @@ export async function getCityExperience(cityId: string, signal?: AbortSignal): P
 }
 
 export async function getCityMap(cityId: string, signal?: AbortSignal): Promise<CityMapData> {
-  return normalizeCityMap(await fetchJson<CityMapData>(`/v1/cities/${encodeURIComponent(normalizeCityKey(cityId))}/map`, { signal }, CITY_MAP_TIMEOUT_MS));
+  const normalized = normalizeCityKey(cityId);
+  try {
+    return normalizeCityMap(await fetchJson<CityMapData>(`/v1/cities/${encodeURIComponent(normalized)}/map`, { signal }, CITY_MAP_TIMEOUT_MS));
+  } catch (error) {
+    // Some deployments reject the large full-atlas response with 402 before
+    // the application handler runs. Preserve a useful, honest atlas by
+    // falling back to the bounded comparison contract, which contains the
+    // city boundary and action-readiness geometry needed by the scenario map.
+    if (!(error instanceof ApiError) || error.status !== 402 || signal?.aborted) throw error;
+    const comparison = await getCityComparisonMap(normalized, signal);
+    const boundaryGeojson: GeoJsonFeatureCollection | null = comparison.boundary.length >= 3
+      ? { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[...comparison.boundary, comparison.boundary[0]]] }, properties: {} }] }
+      : null;
+    const emptyGeojson: GeoJsonFeatureCollection = { type: "FeatureCollection", features: [] };
+    return normalizeCityMap({
+      cityId: comparison.cityId,
+      cityName: comparison.cityName,
+      viewBox: { width: 1000, height: 1000 },
+      boundary: comparison.boundary,
+      heatZones: comparison.heatZones,
+      accessZones: comparison.accessZones,
+      fullHeatZoneCount: comparison.fullHeatZoneCount,
+      fullAccessZoneCount: comparison.fullAccessZoneCount,
+      displayFeatureLimit: comparison.displayFeatureLimit,
+      legend: [],
+      highlights: [],
+      artifactPaths: [],
+      bounds: comparison.bounds,
+      studyAreaGeojson: boundaryGeojson,
+      boundaryGeojson,
+      heatGeojson: emptyGeojson,
+      accessGeojson: emptyGeojson,
+      actionReadinessGeojson: comparison.actionReadinessGeojson ?? emptyGeojson,
+      fiedlerPartitionGeojson: null,
+      thermalSources: [],
+      advancedLayers: [],
+      liveThermalAdapter: {
+        status: "unavailable",
+        headline: "Full atlas payload unavailable",
+        detail: "The deployment rejected the full map response (402). Boundary and scenario evidence remain available through the bounded comparison contract.",
+        providerTargets: [],
+        lastUpdated: null,
+        lastAttemptedAt: null,
+        latestSceneCapturedAt: null,
+        latestSourceLabel: null,
+        activeSourceCount: 0,
+        autoRefreshEnabled: false,
+        autoRefreshAvailable: false,
+        refreshIntervalSec: null,
+        usingBackupData: false,
+        backupAvailable: false,
+      },
+      truthMode: {
+        headline: "Bounded comparison fallback",
+        interpretationStatus: "derived",
+        methodology: "The atlas is using the bounded comparison response after the full atlas response was rejected by the deployment.",
+        caution: "Thermal and optional context layers are unavailable in this fallback state.",
+        notes: ["Scenario action-readiness geometry remains available."],
+      },
+      layerProvenance: [],
+      narrative: "Showing the bounded city boundary and scenario evidence because the full atlas response was rejected by the deployment.",
+    });
+  }
 }
 
 export async function getCityComparisonMap(cityId: string, signal?: AbortSignal): Promise<CityComparisonMapData> {
