@@ -97,9 +97,17 @@ function staticCityAssetUrl(cityId: string, relativePath: string): string {
 }
 
 async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal): Promise<CityMapData> {
+  // The manifest is preferred, but the boundary path is part of the generic
+  // city asset contract and lets a deployment recover even when a stale build
+  // omitted only the manifest file. Never invent a city-specific URL here.
   const manifestResponse = await fetch(`/city-data/${encodeURIComponent(cityId)}/metadata/map_layers.json`, { signal });
-  if (!manifestResponse.ok) throw new ApiError(`Static city assets unavailable (${manifestResponse.status})`, manifestResponse.status, null, null);
-  const manifest = await manifestResponse.json() as { cityId?: string; boundary?: string; layers?: Record<string, string> };
+  const manifest = manifestResponse.ok
+    ? await manifestResponse.json() as { cityId?: string; boundary?: string; layers?: Record<string, string> }
+    : {
+      cityId,
+      boundary: `data/cities/${cityId}/boundary/municipal_boundary.geojson`,
+      layers: {},
+    };
   const loadGeojson = async (relativePath: string | undefined): Promise<GeoJsonFeatureCollection | null> => {
     if (!relativePath) return null;
     const response = await fetch(staticCityAssetUrl(cityId, relativePath), { signal });
@@ -107,10 +115,21 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     const payload = await response.json();
     return payload?.type === "FeatureCollection" && Array.isArray(payload.features) ? payload as GeoJsonFeatureCollection : null;
   };
-  const boundary = await loadGeojson(manifest.boundary);
+  const boundary = await loadGeojson(manifest.boundary)
+    ?? await loadGeojson(`data/cities/${cityId}/boundary/municipal_boundary.geojson`);
   const heat = await loadGeojson(manifest.layers?.cheeger);
   const cooling = await loadGeojson(manifest.layers?.coolingAccess);
-  const action = await loadGeojson(`data/cities/${cityId}/overlays/generated/action_readiness.geojson`);
+  const action = await loadGeojson(manifest.layers?.actionReadiness)
+    ?? await loadGeojson(`data/cities/${cityId}/overlays/generated/action_readiness.geojson`);
+  const overlayUrl = (relativePath: string | undefined) => relativePath ? staticCityAssetUrl(cityId, relativePath) : null;
+  const overlayAssets = {
+    cheegerUrl: overlayUrl(manifest.layers?.cheeger),
+    coolingAccessUrl: overlayUrl(manifest.layers?.coolingAccess),
+    actionReadinessUrl: overlayUrl(manifest.layers?.actionReadiness)
+      ?? (action ? staticCityAssetUrl(cityId, `data/cities/${cityId}/overlays/generated/action_readiness.geojson`) : null),
+    observedHeatUrl: null,
+    fiedlerPartitionUrl: overlayUrl(manifest.layers?.fiedlerPartition),
+  };
   const coordinatePoints = ((boundary?.features[0]?.geometry?.coordinates as unknown[])?.[0] ?? []) as [number, number][];
   const bounds = coordinatePoints.length ? {
     minLng: Math.min(...coordinatePoints.map(([lng]) => lng)),
@@ -135,6 +154,7 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     heatGeojson: heat ?? empty,
     accessGeojson: cooling ?? empty,
     actionReadinessGeojson: action,
+    overlayAssets,
     fiedlerPartitionGeojson: null,
     thermalSources: [],
     advancedLayers: [],
