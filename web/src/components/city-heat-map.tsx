@@ -1641,26 +1641,41 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   const scenarioInterventionGridGeojson = useMemo<GeoJsonFeatureCollection>(() => {
     const actions = selectedScenario?.recommendedActions ?? [];
     const colors = ["#0f766e", "#2563eb", "#9333ea", "#c2410c", "#15803d", "#be123c"];
-    const actionByTarget = new Map(actions.flatMap((action) => {
-      const targetId = action.targetId;
-      return targetId ? [[String(targetId), action] as const] : [];
-    }));
-    const features = (renderActionReadinessGeojson?.features ?? []).flatMap((feature) => {
-      const properties = feature.properties ?? {};
-      const targetId = properties.cellId ?? properties.cell_id ?? properties.targetId ?? properties.target_id ?? properties.gridId ?? feature.id;
-      const action = targetId == null ? undefined : actionByTarget.get(String(targetId));
-      if (!action || !feature.geometry) return [];
-      const order = actions.findIndex((candidate) => candidate.interventionId === action.interventionId) + 1;
-      return [{
-        ...feature,
-        properties: {
-          ...properties,
-          scenarioColor: colors[(order - 1) % colors.length],
-          scenarioLabel: action.name,
-          scenarioOrder: order,
-          scenarioTargetId: String(targetId),
-        },
-      }];
+    const sourceFeatures = renderActionReadinessGeojson?.features ?? [];
+    const features = actions.flatMap((action, actionIndex) => {
+      const targetId = action.targetId == null ? null : String(action.targetId);
+      const targetBounds = action.targetBounds;
+      const exactMatches = sourceFeatures.filter((feature) => {
+        const properties = feature.properties ?? {};
+        const featureId = properties.cellId ?? properties.cell_id ?? properties.targetId ?? properties.target_id ?? properties.gridId ?? feature.id;
+        return targetId != null && featureId != null && String(featureId) === targetId;
+      });
+      const matches = exactMatches.length || !targetBounds
+        ? exactMatches
+        : sourceFeatures.filter((feature) => {
+          const bounds = featureBounds(feature);
+          return bounds
+            && bounds.minLng <= targetBounds[2]
+            && bounds.maxLng >= targetBounds[0]
+            && bounds.minLat <= targetBounds[3]
+            && bounds.maxLat >= targetBounds[1];
+        });
+      return matches.flatMap((feature) => {
+        if (!feature.geometry) return [];
+        const properties = feature.properties ?? {};
+        const featureId = properties.cellId ?? properties.cell_id ?? properties.targetId ?? properties.target_id ?? properties.gridId ?? feature.id;
+        return [{
+          ...feature,
+          properties: {
+            ...properties,
+            scenarioColor: colors[actionIndex % colors.length],
+            scenarioLabel: action.name,
+            scenarioOrder: actionIndex + 1,
+            scenarioTargetId: targetId ?? String(featureId ?? "unavailable"),
+            scenarioMatchMethod: exactMatches.length ? "target_id" : "target_bounds_overlap",
+          },
+        }];
+      });
     });
     return { type: "FeatureCollection", features };
   }, [renderActionReadinessGeojson, selectedScenario]);
@@ -3672,9 +3687,10 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       const readiness = safeToFixed(Number(feature.properties?.street_intervention_signal ?? feature.properties?.priority ?? 0), 1);
       const label = String(feature.properties?.scenarioLabel ?? "Scenario intervention");
       const targetId = String(feature.properties?.scenarioTargetId ?? feature.properties?.cell_id ?? feature.id ?? "unavailable");
+      const matchMethod = String(feature.properties?.scenarioMatchMethod ?? "target_id");
       popup
         .setLngLat(event.lngLat)
-        .setHTML(`<div style="font-family:var(--body-font); max-width:250px; padding:2px;"><strong style="color:#0f766e; font-size:13px;">${label}</strong><div style="font-size:12px; color:#102033; margin-top:4px;">Exact scenario grid cell</div><div style="font-size:11px; color:#405866; margin-top:4px; line-height:1.4;"><strong>Target:</strong> ${targetId}<br/><strong>Action Readiness:</strong> ${readiness}/100<br/>This is an evidence-backed investigation area, not an approved project site.</div></div>`)
+        .setHTML(`<div style="font-family:var(--body-font); max-width:250px; padding:2px;"><strong style="color:#0f766e; font-size:13px;">${label}</strong><div style="font-size:12px; color:#102033; margin-top:4px;">Exact scenario grid cell</div><div style="font-size:11px; color:#405866; margin-top:4px; line-height:1.4;"><strong>Target:</strong> ${targetId}<br/><strong>Action Readiness:</strong> ${readiness}/100<br/><strong>Matched by:</strong> ${matchMethod === "target_id" ? "target ID" : "validated target bounds"}<br/>This is an evidence-backed investigation area, not an approved project site.</div></div>`)
         .addTo(map);
       map.getCanvas().style.cursor = "pointer";
     };
