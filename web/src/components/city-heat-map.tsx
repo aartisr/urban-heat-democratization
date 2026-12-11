@@ -1578,6 +1578,10 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     () => cityScenarios.find((scenario) => scenario.id === selectedScenarioId) ?? cityScenarios[0] ?? null,
     [cityScenarios, selectedScenarioId],
   );
+  const explicitlySelectedScenario = useMemo(
+    () => selectedScenarioId ? cityScenarios.find((scenario) => scenario.id === selectedScenarioId) ?? null : null,
+    [cityScenarios, selectedScenarioId],
+  );
   // Historical saved scenarios may predate spatial evidence lineage. Build a
   // read-only current preview for the selected budget so the atlas can show
   // exact cells when the city artifact supports them, without mutating the
@@ -1585,9 +1589,9 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   useEffect(() => {
     const controller = new AbortController();
     setSpatialScenarioStatus("loading");
-    const budgetUsd = selectedScenario?.budgetUsd ?? ATLAS_DEFAULT_SCENARIO_SELECTION.budgetUsd;
-    const planningMode = selectedScenario?.planningMode ?? ATLAS_DEFAULT_SCENARIO_SELECTION.planningMode;
-    const label = selectedScenario?.label ?? "Atlas spatial action catalog";
+    const budgetUsd = explicitlySelectedScenario?.budgetUsd ?? ATLAS_DEFAULT_SCENARIO_SELECTION.budgetUsd;
+    const planningMode = explicitlySelectedScenario?.planningMode ?? ATLAS_DEFAULT_SCENARIO_SELECTION.planningMode;
+    const label = explicitlySelectedScenario?.label ?? "Atlas spatial action catalog";
     // The atlas must not depend on durable scenario history being present in
     // a fresh/serverless deployment. Use the selected saved scenario when it
     // exists; otherwise compute the shared full spatial action-catalog preview
@@ -1604,7 +1608,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         setSpatialScenarioStatus("unavailable");
       });
     return () => controller.abort();
-  }, [data.cityId, selectedScenario?.budgetUsd, selectedScenario?.id, selectedScenario?.label, selectedScenario?.planningMode]);
+  }, [data.cityId, explicitlySelectedScenario?.budgetUsd, explicitlySelectedScenario?.id, explicitlySelectedScenario?.label, explicitlySelectedScenario?.planningMode]);
   const selectedProperties = selectedEntry
     ? Object.entries(selectedEntry.overlay.properties ?? {})
         .filter(([, value]) => ["string", "number", "boolean"].includes(typeof value))
@@ -1685,8 +1689,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   // shows the current 11-action spatial catalog. Only a scenario with real
   // target IDs/bounds may be used as a fallback.
   const atlasScenario = spatialScenario ?? (
-    selectedScenario && scenarioSpatialActionCount(selectedScenario) > 0
-      ? selectedScenario
+    explicitlySelectedScenario && scenarioSpatialActionCount(explicitlySelectedScenario) > 0
+      ? explicitlySelectedScenario
       : null
   );
   const scenarioGrid = useMemo(
@@ -1752,14 +1756,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   );
 
   useEffect(() => {
-    if (!cityScenarios.length) {
-      if (selectedScenarioId !== null) {
-        setSelectedScenarioId(null);
-      }
-      return;
-    }
-    if (!selectedScenarioId || !cityScenarios.some((scenario) => scenario.id === selectedScenarioId)) {
-      setSelectedScenarioId(cityScenarios[0].id);
+    if (selectedScenarioId !== null && !cityScenarios.some((scenario) => scenario.id === selectedScenarioId)) {
+      setSelectedScenarioId(cityScenarios[0]?.id ?? null);
     }
   }, [cityScenarios, selectedScenarioId]);
   const sidebarContent = (
@@ -2155,7 +2153,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                       <button
                         key={scenario.id}
                         type="button"
-                        className={selectedScenario?.id === scenario.id ? "active" : ""}
+                        className={explicitlySelectedScenario?.id === scenario.id ? "active" : ""}
                         onClick={() => setSelectedScenarioId(scenario.id)}
                       >
                         {scenario.label}
@@ -2231,7 +2229,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                       </div>
                       <div className="map-layer-section-title">Recommended actions</div>
                       <div className="map-property-list map-property-list--scenario-actions">
-                        {selectedScenario.recommendedActions.map((action, index) => (
+                        {(displayedScenario ?? selectedScenario).recommendedActions.map((action, index) => (
                           <div key={action.interventionId} className="map-property-row scenario-action-row">
                             <div className="scenario-action-lead">
                               <ScenarioActionIcon kind={action.category} fallbackText={`${action.name} ${action.allocationBasis} ${action.rationale}`} />
@@ -3447,8 +3445,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       const zoom = map.getZoom();
       // MapLibre owns the outer marker transform; scale only the inner visual.
       const scale = Math.max(0.62, Math.min(1.9, 0.72 + (zoom - 9) * 0.22));
-      for (const el of scenarioMarkerElementsRef.current) {
-        el.style.setProperty("--scenario-scale", scale.toFixed(2));
+      for (const visual of scenarioMarkerElementsRef.current) {
+        visual.style.setProperty("--scenario-scale", scale.toFixed(2));
       }
     };
 
@@ -3583,7 +3581,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         .setLngLat([markerData.lng, markerData.lat])
         .addTo(map);
       scenarioMarkerRefs.current.push(marker);
-      scenarioMarkerElementsRef.current.push(el);
+      scenarioMarkerElementsRef.current.push(visual);
     });
 
     scaleMarkers();

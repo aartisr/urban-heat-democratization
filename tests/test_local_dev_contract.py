@@ -255,7 +255,7 @@ def test_action_view_is_exclusive_and_has_distinct_amber_encoding():
 def test_atlas_does_not_render_legacy_nonspatial_saved_scenarios():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     assert "const atlasScenario = spatialScenario ??" in component
-    assert "scenarioSpatialActionCount(selectedScenario) > 0" in component
+    assert "scenarioSpatialActionCount(explicitlySelectedScenario) > 0" in component
     assert "buildScenarioInterventionGrid(atlasScenario" in component
     assert "buildScenarioActionMarkers(scenarioInterventionGridGeojson, atlasScenario)" in component
 
@@ -346,9 +346,18 @@ def test_atlas_prefers_spatially_eligible_scenarios_without_rewriting_history():
 def test_atlas_requests_a_spatial_preview_even_without_saved_scenario_history():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     preview_block = component.split("const controller = new AbortController();", 1)[1].split(".then((preview)", 1)[0]
+    assert "const explicitlySelectedScenario = useMemo" in component
+    assert "explicitlySelectedScenario?.budgetUsd ?? ATLAS_DEFAULT_SCENARIO_SELECTION.budgetUsd" in preview_block
     assert "ATLAS_DEFAULT_SCENARIO_SELECTION.budgetUsd" in preview_block
     assert "ATLAS_DEFAULT_SCENARIO_SELECTION.planningMode" in preview_block
     assert 'previewWhatIfScenario(data.cityId, budgetUsd, planningMode' in preview_block
+
+
+def test_atlas_does_not_auto_select_a_legacy_saved_scenario_or_scale_the_map_anchor():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert "if (!selectedScenarioId || !cityScenarios.some" not in component
+    assert "scenarioMarkerElementsRef.current.push(visual)" in component
+    assert "visual.style.setProperty(\"--scenario-scale\", scale.toFixed(2))" in component
 
 
 def test_scenario_context_is_hoverable_on_fill_outline_circle_and_label():
