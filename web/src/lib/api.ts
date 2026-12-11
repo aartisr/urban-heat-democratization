@@ -479,7 +479,21 @@ export async function getCityExperience(cityId: string, signal?: AbortSignal): P
 export async function getCityMap(cityId: string, signal?: AbortSignal): Promise<CityMapData> {
   const normalized = normalizeCityKey(cityId);
   try {
-    return normalizeCityMap(await fetchJson<CityMapData>(`/v1/cities/${encodeURIComponent(normalized)}/map`, { signal }, CITY_MAP_TIMEOUT_MS));
+    const map = normalizeCityMap(await fetchJson<CityMapData>(`/v1/cities/${encodeURIComponent(normalized)}/map`, { signal }, CITY_MAP_TIMEOUT_MS));
+    // The serverless function intentionally excludes large GeoJSON overlays
+    // from its bundle. A successful but metadata-only response is therefore
+    // not a usable atlas response; hydrate the canonical static city package
+    // instead of silently rendering an empty map. Local development keeps the
+    // complete in-process API contract and never takes this branch.
+    const hasStaticLayerContract = Boolean(
+      map.overlayAssets?.cheegerUrl
+      || map.overlayAssets?.coolingAccessUrl
+      || map.overlayAssets?.actionReadinessUrl,
+    );
+    if (!import.meta.env.DEV && !hasStaticLayerContract && !signal?.aborted) {
+      return fetchStaticCityMapFallback(normalized, signal);
+    }
+    return map;
   } catch (error) {
     // Some deployments reject the large full-atlas response with 402 before
     // the application handler runs. Preserve a useful, honest atlas by

@@ -6,6 +6,7 @@ import { defaultStudyCityId } from "./study-city";
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllEnvs();
 });
 
 describe("api client", () => {
@@ -119,6 +120,27 @@ describe("api client", () => {
     const map = await getCityMap("boston");
     expect(map.truthMode.headline).toBe("Bundled asset fallback");
     expect(map.boundaryGeojson).toEqual(boundary);
+  });
+
+  it("hydrates static city layers when production API returns metadata without overlays", async () => {
+    const manifest = { cityId: "boston", boundary: "data/cities/boston/boundary/municipal_boundary.geojson", layers: { cheeger: "data/cities/boston/overlays/cheeger_bottleneck.geojson", coolingAccess: "data/cities/boston/overlays/cooling_access.geojson" } };
+    const boundary = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: {} }] };
+    const cooling = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: {} }] };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ cityId: "boston", cityName: "Boston", boundary: [], heatZones: [], accessZones: [], thermalSources: [], advancedLayers: [], liveThermalAdapter: {}, truthMode: {} }), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(boundary), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(cooling), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(cooling), { status: 200 }))
+      .mockResolvedValue(new Response(JSON.stringify(cooling), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("DEV", false);
+
+    const map = await getCityMap("boston");
+
+    expect(map.cityId).toBe("boston");
+    expect(map.truthMode.headline).toBe("Bundled asset fallback");
+    expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(5);
   });
 
   it("retries idempotent GET requests on transient failures", async () => {
