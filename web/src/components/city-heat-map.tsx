@@ -3451,6 +3451,16 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         // against MapLibre/plugin CSS or animation rules overriding the CSS
         // custom property. The map anchor remains untouched.
         visual.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(2)})`;
+        // Also resize the actual boxes. This is intentionally redundant with
+        // transform: it remains correct if a map stylesheet or animation
+        // wins the transform cascade.
+        visual.style.setProperty("width", `${Math.round(26 * scale)}px`, "important");
+        visual.style.setProperty("height", `${Math.round(26 * scale)}px`, "important");
+        const svg = visual.querySelector("svg");
+        if (svg instanceof SVGElement) {
+          svg.style.setProperty("width", `${Math.round(15 * scale)}px`, "important");
+          svg.style.setProperty("height", `${Math.round(15 * scale)}px`, "important");
+        }
       }
     };
 
@@ -3590,10 +3600,12 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
 
     scaleMarkers();
     map.on("zoom", scaleMarkers);
+    map.on("zoomend", scaleMarkers);
     map.on("move", scaleMarkers);
 
     return () => {
       map.off("zoom", scaleMarkers);
+      map.off("zoomend", scaleMarkers);
       map.off("move", scaleMarkers);
       scenarioPopup?.remove();
       for (const marker of scenarioMarkerRefs.current) {
