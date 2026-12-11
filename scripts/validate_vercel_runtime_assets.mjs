@@ -32,13 +32,14 @@ const excludeFiles = String(vercel.functions?.["api/main.py"]?.excludeFiles ?? "
 if (includeFiles.length > 256) {
   throw new Error(`vercel.json api/main.py includeFiles is ${includeFiles.length} characters; Vercel allows at most 256.`);
 }
-for (const requiredToken of ["data/*.json", "boundary", "metadata", "action_readiness", "cooling_access", "docs/**/*.md"]) {
+for (const requiredToken of ["data/*.json", "boundary", "metadata", "docs/**/*.md"]) {
   if (!includeFiles.includes(requiredToken)) {
     throw new Error(`vercel.json api/main.py includeFiles is missing required coverage token: ${requiredToken}`);
   }
 }
 for (const requiredToken of [
   "data/cities/**/thermal/**",
+  "data/cities/**/overlays/**",
   "data/cities/**/overlays/**/heatmap_candidate.geojson",
   "data/cities/**/overlays/**/cooling_candidate.geojson",
   "data/cities/**/overlays/**/fiedler_partition_candidate.geojson",
@@ -102,7 +103,8 @@ for (const relativePath of [...required, ...staticRequired]) {
 // Keep a large-data city onboarding from silently turning the Python function
 // into a multi-hundred-megabyte Lambda. Static map layers and thermal arrays
 // have their own immutable delivery path; only compact runtime metadata and
-// bounded action-readiness/cooling evidence belong in this function bundle.
+// contract files belong in this function bundle. The browser loads registered
+// GeoJSON layers from the PWA asset tree.
 const runtimeDataBytes = [...required]
   .map((relativePath) => join(root, relativePath))
   .filter((absolutePath) => existsSync(absolutePath))

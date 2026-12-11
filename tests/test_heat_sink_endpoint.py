@@ -27,13 +27,14 @@ def test_vercel_includes_only_registered_runtime_city_assets():
     exclude_files = config["functions"]["api/main.py"]["excludeFiles"]
     assert len(include_files) <= 256
     assert "data/cities/**/{boundary,context,guides,metadata,sources}/**" in include_files
-    assert "data/cities/**/overlays/**/action_readiness*.geojson" in include_files
-    assert "data/cities/**/overlays/**/cooling_access.geojson" in include_files
+    assert "action_readiness" not in include_files
+    assert "cooling_access" not in include_files
     assert "thermal" not in include_files
     assert "data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*" not in include_files
     assert "/raw/" not in include_files
     assert "valid_mask" not in include_files
     assert "data/cities/**/thermal/**" in exclude_files
+    assert "data/cities/**/overlays/**" in exclude_files
     assert "data/cities/**/overlays/**/heatmap_candidate.geojson" in exclude_files
     assert "data/cities/**/overlays/**/cooling_candidate.geojson" in exclude_files
     assert "data/cities/**/overlays/**/fiedler_partition_candidate.geojson" in exclude_files

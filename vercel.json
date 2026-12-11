@@ -11,8 +11,8 @@
   },
   "functions": {
     "api/main.py": {
-      "includeFiles": "{data/*.json,data/cities/**/{boundary,context,guides,metadata,sources}/**,data/cities/**/overlays/**/action_readiness*.geojson,data/cities/**/overlays/**/cooling_access.geojson,docs/**/*.md}",
-      "excludeFiles": "{.venv/**,venv/**,web/**,site/**,tests/**,data/runtime/**,docs/screenshots/**,data/cities/**/thermal/**,data/cities/**/overlays/**/heatmap_candidate.geojson,data/cities/**/overlays/**/cooling_candidate.geojson,data/cities/**/overlays/**/fiedler_partition_candidate.geojson,data/cities/**/overlays/**/cheeger_candidate.geojson,data/cities/**/overlays/**/graph_cells.geojson,data/cities/**/overlays/**/thermal_componentwise.geojson}",
+      "includeFiles": "{data/*.json,data/cities/**/{boundary,context,guides,metadata,sources}/**,docs/**/*.md}",
+      "excludeFiles": "{.venv/**,venv/**,web/**,site/**,tests/**,data/runtime/**,docs/screenshots/**,data/cities/**/thermal/**,data/cities/**/overlays/**,data/cities/**/overlays/**/heatmap_candidate.geojson,data/cities/**/overlays/**/cooling_candidate.geojson,data/cities/**/overlays/**/fiedler_partition_candidate.geojson,data/cities/**/overlays/**/cheeger_candidate.geojson,data/cities/**/overlays/**/graph_cells.geojson,data/cities/**/overlays/**/thermal_componentwise.geojson}",
       "maxDuration": 60
     }
   },

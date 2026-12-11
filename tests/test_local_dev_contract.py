@@ -142,10 +142,11 @@ def test_vercel_keeps_large_city_overlays_out_of_the_lambda_bundle():
     include_files = config["functions"]["api/main.py"]["includeFiles"]
     exclude_files = config["functions"]["api/main.py"]["excludeFiles"]
     assert "data/cities/**/{boundary,context,guides,metadata,sources}/**" in include_files
-    assert "data/cities/**/overlays/**/action_readiness*.geojson" in include_files
-    assert "data/cities/**/overlays/**/cooling_access.geojson" in include_files
+    assert "action_readiness" not in include_files
+    assert "cooling_access" not in include_files
     assert "data/cities/**/thermal" not in include_files
     assert "data/cities/**/thermal/**" in exclude_files
+    assert "data/cities/**/overlays/**" in exclude_files
     assert "data/cities/**/overlays/**/heatmap_candidate.geojson" in exclude_files
     assert "data/cities/**/overlays/**/cooling_candidate.geojson" in exclude_files
     assert "data/cities/**/overlays/**/fiedler_partition_candidate.geojson" in exclude_files
