@@ -4174,9 +4174,15 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
             <div className="map-live-placement-note">
               <span className="map-live-placement-dot" aria-hidden="true" />
               <span>
-                {scenarioInterventions.length
+                {spatialScenarioStatus === "loading"
+                  ? "Preparing the selected scenario’s exact evidence cells…"
+                  : scenarioInterventionGridGeojson.features.length
                   ? "Exact matched scenario grid cells are highlighted on the atlas; they are investigation areas, not approved intervention sites."
-                  : "Select a budget scenario with released action-readiness evidence to highlight its exact matched grid cells."}
+                  : spatialScenarioStatus === "unavailable"
+                    ? "The scenario preview is unavailable, so no location has been invented."
+                    : scenarioGrid.diagnostics.unmatchedActions.length
+                      ? "The selected scenario has no matching released cells; no location has been invented."
+                      : "Select a budget scenario with released action-readiness evidence to highlight its exact matched grid cells."}
               </span>
             </div>
           ) : null}
