@@ -1698,9 +1698,47 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     () => buildScenarioActionMarkers(scenarioInterventionGridGeojson, atlasScenario),
     [atlasScenario, scenarioInterventionGridGeojson],
   );
-  // Markers identify the center of matched evidence cells for orientation;
-  // they are not parcel-level project sites or implementation commitments.
-  const scenarioMapMarkers = useMemo<ScenarioMapMarker[]>(() => [], []);
+  // Render the same shared scenario marker source as small semantic SVG icons.
+  // The marker is the envelope center of matched evidence cells (or a
+  // declared target-bounds center), never a guessed parcel or project site.
+  const scenarioMapMarkers = useMemo<ScenarioMapMarker[]>(() => {
+    if (!atlasScenario) return [];
+    return scenarioActionMarkersGeojson.features.flatMap((feature) => {
+      const coordinates = feature.geometry?.type === "Point" ? feature.geometry.coordinates : null;
+      if (!Array.isArray(coordinates) || coordinates.length < 2) return [];
+      const properties = feature.properties ?? {};
+      const order = Number(properties.scenarioOrder);
+      const action = atlasScenario.recommendedActions.find((candidate, index) => (
+        String(candidate.targetId ?? "") === String(properties.scenarioTargetId ?? "")
+        || index + 1 === order
+      ));
+      const theme = action ? scenarioActionTheme(action) : {
+        kind: String(properties.scenarioLabel ?? "scenario-action"),
+        color: String(properties.scenarioColor ?? "#0f766e"),
+      };
+      const label = action?.name ?? String(properties.scenarioLabel ?? "Scenario action");
+      const geometryStatus = properties.scenarioGeometryStatus === "exact_cells"
+        ? `${Number(properties.scenarioCellCount ?? 0)} matched evidence cell${Number(properties.scenarioCellCount ?? 0) === 1 ? "" : "s"}`
+        : "Declared target bounds; exact cell not released";
+      return [{
+        lng: Number(coordinates[0]),
+        lat: Number(coordinates[1]),
+        kind: theme.kind,
+        label,
+        detail: action
+          ? `${atlasScenario.label} · ${action.category}. ${action.rationale}`
+          : `${atlasScenario.label} · ${label}`,
+        color: theme.color,
+        budgetUsd: Math.max(0, action?.allocatedBudgetUsd ?? 0),
+        order: Number.isFinite(order) ? order : 0,
+        scenarioId: atlasScenario.id,
+        scenarioLabel: atlasScenario.label,
+        icon: scenarioActionIconKind(theme.kind, label),
+        emphasis: false,
+        evidenceArea: geometryStatus,
+      }];
+    });
+  }, [atlasScenario, scenarioActionMarkersGeojson]);
   const scenarioInfluence = useMemo(
     () => scenarioInfluencePreview(data.heatGeojson as GeoJsonFeatureCollection | null | undefined, scenarioMapMarkers, data.bounds),
     [data.bounds, data.heatGeojson, scenarioMapMarkers],
@@ -3321,8 +3359,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     updateLayerVisibility("fiedler-partition-fill", showFiedlerPartition);
     updateLayerVisibility("scenario-interventions-grid-fill", showScenarioInterventions);
     updateLayerVisibility("scenario-interventions-grid-line", showScenarioInterventions);
-    updateLayerVisibility("scenario-intervention-marker-circle", showScenarioInterventions);
-    updateLayerVisibility("scenario-intervention-marker-label", showScenarioInterventions);
+    // Semantic SVG DOM markers replace the old numbered circle/label pair.
+    // Keep the GeoJSON marker source for hit-test/data continuity, but do not
+    // render a second contradictory visual representation.
+    updateLayerVisibility("scenario-intervention-marker-circle", false);
+    updateLayerVisibility("scenario-intervention-marker-label", false);
     // The package has no verified intervention geometry. The numbered marker
     // is a matched-evidence anchor, never an approved project site.
     updateLayerVisibility("scenario-interventions-circle", false);

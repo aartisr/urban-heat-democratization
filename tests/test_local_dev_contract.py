@@ -260,6 +260,16 @@ def test_atlas_does_not_render_legacy_nonspatial_saved_scenarios():
     assert "buildScenarioActionMarkers(scenarioInterventionGridGeojson, atlasScenario)" in component
 
 
+def test_atlas_scenario_markers_use_shared_semantic_icons_not_numbered_map_labels():
+    root = Path(__file__).parents[1]
+    component = (root / "web/src/components/city-heat-map.tsx").read_text()
+    styles = (root / "web/src/styles.css").read_text()
+    assert "scenarioActionIconKind(theme.kind, label)" in component
+    assert "Semantic SVG DOM markers replace the old numbered circle/label pair" in component
+    assert 'updateLayerVisibility("scenario-intervention-marker-label", false)' in component
+    assert "width: calc(30px * var(--scenario-scale));" in styles
+
+
 def test_city_switch_resets_city_scoped_map_layers_and_source_selection():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     city_reset = component.split("// Layer visibility is city-scoped.", 1)[1].split("}, [data.cityId]);", 1)[0]
@@ -355,7 +365,8 @@ def test_action_readiness_map_field_is_declared_in_api_response_contract():
 
 def test_map_never_presents_polygon_centroids_as_intervention_sites():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
-    assert "const scenarioMapMarkers = useMemo<ScenarioMapMarker[]>(() => [], []);" in component
+    assert "The marker is the envelope center of matched evidence cells" in component
+    assert "Investigation marker · no intervention site has been verified" in component
     assert 'updateLayerVisibility("scenario-interventions-circle", false);' in component
     assert "Only then can this zone-level hypothesis become a site-level recommendation." in component
     assert "Markers show recommended action types" not in component

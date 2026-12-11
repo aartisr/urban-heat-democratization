@@ -4924,8 +4924,8 @@ body.map-fullpage-lock .sidebar-restore {
   position: relative;
   display: grid;
   place-items: center;
-  width: calc(40px * var(--scenario-scale));
-  height: calc(40px * var(--scenario-scale));
+  width: calc(30px * var(--scenario-scale));
+  height: calc(30px * var(--scenario-scale));
   border: 1px solid rgba(255,255,255,0.9);
   border-radius: 18px;
   background:
@@ -5040,8 +5040,8 @@ body.map-fullpage-lock .sidebar-restore {
 }
 
 .scenario-marker-icon svg {
-  width: calc(15px * var(--scenario-scale));
-  height: calc(15px * var(--scenario-scale));
+  width: calc(17px * var(--scenario-scale));
+  height: calc(17px * var(--scenario-scale));
   display: block;
 }
 
