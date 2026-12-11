@@ -139,7 +139,10 @@ def test_city_uploads_restrict_extensions_to_non_executable_data_formats():
 def test_vercel_keeps_large_city_overlays_out_of_the_lambda_bundle():
     root = Path(__file__).parents[1]
     vercel = (root / "vercel.json").read_text()
-    assert "data/cities/**/{boundary,context,guides,metadata,overlays,sources}/**" in vercel
+    assert "data/cities/**/{boundary,context,guides,metadata,sources}/**" in vercel
+    assert "data/cities/**/overlays/**/action_readiness*.geojson" in vercel
+    assert "data/cities/**/overlays/**/cooling_access.geojson" in vercel
+    assert "data/cities/**/thermal" not in vercel
     assert 'data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*' not in vercel
     assert '"public", "city-data"' in (root / "web/scripts/prepare-pwa.mjs").read_text()
 

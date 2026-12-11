@@ -11,7 +11,7 @@
   },
   "functions": {
     "api/main.py": {
-      "includeFiles": "{data/*.json,data/cities/**/{boundary,context,guides,metadata,overlays,sources}/**,data/cities/**/thermal/**/*.{json,npy},docs/**/*.md}",
+      "includeFiles": "{data/*.json,data/cities/**/{boundary,context,guides,metadata,sources}/**,data/cities/**/overlays/**/action_readiness*.geojson,data/cities/**/overlays/**/cooling_access.geojson,docs/**/*.md}",
       "excludeFiles": "{.venv/**,venv/**,web/**,site/**,tests/**,data/runtime/**,docs/screenshots/**}",
       "maxDuration": 60
     }

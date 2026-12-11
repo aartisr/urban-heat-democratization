@@ -18,8 +18,8 @@ function isBundledByVercel(relativePath) {
   const normalized = normalize(relativePath).split(sep).join("/");
   if (/^data\/[^/]+\.json$/.test(normalized)) return true;
   if (/^data\/cities\/[^/]+\/(boundary|context|guides|metadata|sources)\//.test(normalized)) return true;
-  if (/^data\/cities\/[^/]+\/overlays\//.test(normalized)) return true;
-  if (/^data\/cities\/[^/]+\/thermal\/.+\.(json|npy)$/.test(normalized)) return true;
+  if (/^data\/cities\/[^/]+\/overlays\/.+\/action_readiness[^/]*\.geojson$/.test(normalized)) return true;
+  if (/^data\/cities\/[^/]+\/overlays\/.+\/cooling_access\.geojson$/.test(normalized)) return true;
   return /^docs\/.+\.md$/.test(normalized);
 }
 
@@ -31,7 +31,7 @@ const includeFiles = String(vercel.functions?.["api/main.py"]?.includeFiles ?? "
 if (includeFiles.length > 256) {
   throw new Error(`vercel.json api/main.py includeFiles is ${includeFiles.length} characters; Vercel allows at most 256.`);
 }
-for (const requiredToken of ["data/*.json", "boundary", "metadata", "overlays", "thermal", "docs/**/*.md"]) {
+for (const requiredToken of ["data/*.json", "boundary", "metadata", "action_readiness", "cooling_access", "docs/**/*.md"]) {
   if (!includeFiles.includes(requiredToken)) {
     throw new Error(`vercel.json api/main.py includeFiles is missing required coverage token: ${requiredToken}`);
   }
@@ -41,6 +41,7 @@ const artifactById = new Map(
     .map((artifact) => [artifact.id, artifact.relativePath]),
 );
 const required = new Set(["data/city_catalog.json", "data/city_experience_catalog.json", "data/artifact_catalog.json"]);
+const staticRequired = new Set();
 
 for (const city of catalog.cities ?? []) {
   const manifestPath = join(root, "data", "cities", city.id, "metadata", "map_layers.json");
@@ -50,8 +51,8 @@ for (const city of catalog.cities ?? []) {
   addPath(required, manifest.thermalMetadata);
   const layers = Array.isArray(manifest.layers) ? manifest.layers : Object.values(manifest.layers ?? {});
   for (const layer of layers) {
-    if (typeof layer === "string") addPath(required, layer);
-    else if (layer && typeof layer.path === "string" && layer.path.startsWith("data/")) addPath(required, layer.path);
+    if (typeof layer === "string") addPath(staticRequired, layer);
+    else if (layer && typeof layer.path === "string" && layer.path.startsWith("data/")) addPath(staticRequired, layer.path);
   }
 }
 
@@ -59,7 +60,10 @@ for (const pkg of experience.packages ?? []) {
   for (const artifactId of pkg.artifactIds ?? []) {
     const path = artifactById.get(artifactId);
     if (!path) throw new Error(`Package ${pkg.id} references unregistered artifact ${artifactId}.`);
-    addPath(required, path);
+    // Large GeoJSON and thermal arrays are immutable browser assets. They are
+    // staged under web/public/city-data, never copied into the Python Lambda.
+    if (path.includes("/overlays/") || path.includes("/thermal/")) addPath(staticRequired, path);
+    else addPath(required, path);
   }
 }
 
@@ -67,10 +71,10 @@ const missing = [];
 const unbundled = [];
 const untracked = [];
 let gitAvailable = true;
-for (const relativePath of required) {
+for (const relativePath of [...required, ...staticRequired]) {
   const absolutePath = join(root, relativePath);
   if (!existsSync(absolutePath)) missing.push(relativePath);
-  if (!isBundledByVercel(relativePath)) unbundled.push(relativePath);
+  if (required.has(relativePath) && !isBundledByVercel(relativePath)) unbundled.push(relativePath);
   if (gitAvailable) {
     try {
       execFileSync("git", ["ls-files", "--error-unmatch", "--", relativePath], { cwd: root, stdio: "ignore" });
@@ -79,6 +83,19 @@ for (const relativePath of required) {
       else untracked.push(relativePath);
     }
   }
+}
+
+// Keep a large-data city onboarding from silently turning the Python function
+// into a multi-hundred-megabyte Lambda. Static map layers and thermal arrays
+// have their own immutable delivery path; only compact runtime metadata and
+// bounded action-readiness/cooling evidence belong in this function bundle.
+const runtimeDataBytes = [...required]
+  .map((relativePath) => join(root, relativePath))
+  .filter((absolutePath) => existsSync(absolutePath))
+  .reduce((total, absolutePath) => total + readFileSync(absolutePath).byteLength, 0);
+const RUNTIME_DATA_BUDGET_BYTES = 300 * 1024 * 1024;
+if (runtimeDataBytes > RUNTIME_DATA_BUDGET_BYTES) {
+  throw new Error(`Vercel runtime data budget exceeded: ${(runtimeDataBytes / 1024 / 1024).toFixed(1)} MB > 300 MB.`);
 }
 
 if (missing.length || unbundled.length || untracked.length) {

@@ -25,11 +25,28 @@ def test_vercel_includes_only_registered_runtime_city_assets():
     config = json.loads((Path(__file__).parents[1] / "vercel.json").read_text())
     include_files = config["functions"]["api/main.py"]["includeFiles"]
     assert len(include_files) <= 256
-    assert "data/cities/**/{boundary,context,guides,metadata,overlays,sources}/**" in include_files
-    assert "data/cities/**/thermal/**/*.{json,npy}" in include_files
+    assert "data/cities/**/{boundary,context,guides,metadata,sources}/**" in include_files
+    assert "data/cities/**/overlays/**/action_readiness*.geojson" in include_files
+    assert "data/cities/**/overlays/**/cooling_access.geojson" in include_files
+    assert "thermal" not in include_files
     assert "data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*" not in include_files
     assert "/raw/" not in include_files
     assert "valid_mask" not in include_files
+
+
+def test_vercel_runtime_data_payload_stays_below_300mb_budget():
+    root = Path(__file__).parents[1]
+    runtime_paths = list((root / "data").glob("*.json"))
+    for city_root in (root / "data/cities").iterdir():
+        if not city_root.is_dir():
+            continue
+        for directory_name in ("boundary", "context", "guides", "metadata", "sources"):
+            runtime_paths.extend((city_root / directory_name).rglob("*"))
+        runtime_paths.extend((city_root / "overlays").glob("**/action_readiness*.geojson"))
+        runtime_paths.extend((city_root / "overlays").glob("**/cooling_access.geojson"))
+    runtime_paths.extend((root / "docs").rglob("*.md"))
+    total_bytes = sum(path.stat().st_size for path in set(runtime_paths) if path.is_file())
+    assert total_bytes < 300 * 1024 * 1024
 
 
 def test_heat_sink_analysis_route_returns_boston_payload():
@@ -170,11 +187,11 @@ def test_vercel_caches_static_city_overlay_assets():
     assert cache_header["value"] == "public, max-age=31536000, immutable"
 
 
-def test_vercel_includes_registered_city_thermal_arrays():
+def test_vercel_keeps_thermal_arrays_out_of_the_python_function():
     config = json.loads((Path(__file__).parents[1] / "vercel.json").read_text())
     include_files = config["functions"]["api/main.py"]["includeFiles"]
-    assert "data/cities/**/thermal/**/*.{json,npy}" in include_files
-    assert "data/cities/**/{boundary,context,guides,metadata,overlays,sources}/**" in include_files
+    assert "data/cities/**/thermal" not in include_files
+    assert "data/cities/**/{boundary,context,guides,metadata,sources}/**" in include_files
 
 
 def test_boston_exposes_the_same_static_overlay_contract():
