@@ -95,10 +95,15 @@ async function stageCityOverlayAssets() {
       .filter((artifact) => artifact?.kind === "geojson" && typeof artifact.relativePath === "string")
       .map((artifact) => artifact.relativePath)
       .filter((relativePath) => relativePath.startsWith(`data/cities/${city.id}/`));
-    const catalogPathMatching = (patterns) => catalogGeojsonPaths.find((relativePath) => {
-      const normalized = relativePath.toLowerCase();
-      return patterns.some((pattern) => normalized.includes(pattern));
-    });
+    const catalogPathMatching = (patterns) => {
+      // Pattern order is semantic priority. Prefer a specific Cheeger or
+      // action export over a generic graph grid regardless of catalog order.
+      for (const pattern of patterns) {
+        const match = catalogGeojsonPaths.find((relativePath) => relativePath.toLowerCase().includes(pattern));
+        if (match) return match;
+      }
+      return undefined;
+    };
     for (const artifact of catalogArtifacts) {
       if (artifact?.kind !== "geojson" || typeof artifact.relativePath !== "string") continue;
       const prefix = `data/cities/${city.id}/`;

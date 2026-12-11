@@ -102,15 +102,21 @@ function registeredGeojsonPath(cityId: string, patterns: string[]): string | nul
   try {
     const catalog = JSON.parse(fs.readFileSync(catalogPath, "utf-8")) as { cities?: Record<string, RegisteredArtifact[]> };
     const artifacts = catalog.cities?.[cityId] ?? [];
-    return artifacts
+    const paths = artifacts
       .filter((artifact) => artifact.kind === "geojson" && typeof artifact.relativePath === "string")
       .map((artifact) => artifact.relativePath as string)
       .filter((relativePath) => relativePath.startsWith(`data/cities/${cityId}/`))
-      .find((relativePath) => {
-        const normalized = relativePath.toLowerCase();
+      .filter((relativePath) => {
         const resolved = resolveSafeRepoPath(relativePath);
-        return Boolean(resolved && fs.existsSync(resolved)) && patterns.some((pattern) => normalized.includes(pattern));
-      }) ?? null;
+        return Boolean(resolved && fs.existsSync(resolved));
+      });
+    // Pattern order is semantic priority. Do not let catalog insertion order
+    // select a generic graph grid before a more specific Cheeger export.
+    for (const pattern of patterns) {
+      const match = paths.find((relativePath) => relativePath.toLowerCase().includes(pattern));
+      if (match) return match;
+    }
+    return null;
   } catch {
     return null;
   }
