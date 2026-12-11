@@ -1,6 +1,6 @@
 import type { GeoJsonFeature, GeoJsonFeatureCollection, ScenarioRecord } from "../../../lib/types";
 
-export type ScenarioGridMatchMethod = "target_id" | "target_bounds_overlap";
+export type ScenarioGridMatchMethod = "target_id" | "target_bounds_overlap" | "target_bounds_declared";
 
 export type ScenarioGridUnmatchedAction = {
   interventionId: string;
@@ -29,6 +29,7 @@ export type ScenarioActionMarkerProperties = {
   scenarioOrder: number;
   scenarioTargetId: string;
   scenarioMatchMethod: ScenarioGridMatchMethod;
+  scenarioGeometryStatus: "exact_cells" | "bounds_only";
   scenarioCellCount: number;
   scenarioMarkerLabel: string;
 };
@@ -156,7 +157,7 @@ export function buildScenarioInterventionGrid(
  * the center of the matched evidence-cell envelope, not a guessed parcel or
  * project site. Polygon cells remain the authoritative spatial layer.
  */
-export function buildScenarioActionMarkers(source: GeoJsonFeatureCollection): GeoJsonFeatureCollection {
+export function buildScenarioActionMarkers(source: GeoJsonFeatureCollection, scenario: ScenarioRecord | null = null): GeoJsonFeatureCollection {
   const groups = new Map<string, { minLng: number; minLat: number; maxLng: number; maxLat: number; properties: ScenarioActionMarkerProperties }>();
   source.features.forEach((feature) => {
     const properties = feature.properties ?? {};
@@ -182,8 +183,32 @@ export function buildScenarioActionMarkers(source: GeoJsonFeatureCollection): Ge
         scenarioOrder: order,
         scenarioTargetId: targetId,
         scenarioMatchMethod: properties.scenarioMatchMethod === "target_bounds_overlap" ? "target_bounds_overlap" : "target_id",
+        scenarioGeometryStatus: "exact_cells",
         scenarioCellCount: 1,
         scenarioMarkerLabel: String(order),
+      },
+    });
+  });
+  const actions = scenario?.recommendedActions ?? [];
+  actions.forEach((action, actionIndex) => {
+    if (action.evidenceMode !== "spectral_action_readiness" || !validBounds(action.targetBounds) || action.targetId == null) return;
+    const targetId = String(action.targetId);
+    const key = `${actionIndex + 1}:${targetId}`;
+    if (groups.has(key)) return;
+    groups.set(key, {
+      minLng: action.targetBounds[0],
+      minLat: action.targetBounds[1],
+      maxLng: action.targetBounds[2],
+      maxLat: action.targetBounds[3],
+      properties: {
+        scenarioColor: SCENARIO_COLORS[actionIndex % SCENARIO_COLORS.length],
+        scenarioLabel: action.name,
+        scenarioOrder: actionIndex + 1,
+        scenarioTargetId: targetId,
+        scenarioMatchMethod: "target_bounds_declared",
+        scenarioGeometryStatus: "bounds_only",
+        scenarioCellCount: 0,
+        scenarioMarkerLabel: String(actionIndex + 1),
       },
     });
   });

@@ -1674,8 +1674,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   );
   const scenarioInterventionGridGeojson = scenarioGrid.geojson;
   const scenarioActionMarkersGeojson = useMemo(
-    () => buildScenarioActionMarkers(scenarioInterventionGridGeojson),
-    [scenarioInterventionGridGeojson],
+    () => buildScenarioActionMarkers(scenarioInterventionGridGeojson, spatialScenario ?? selectedScenario),
+    [scenarioInterventionGridGeojson, selectedScenario, spatialScenario],
   );
   // Markers identify the center of matched evidence cells for orientation;
   // they are not parcel-level project sites or implementation commitments.
@@ -3744,9 +3744,10 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       const cells = String(feature.properties?.scenarioCellCount ?? "—");
       const targetId = String(feature.properties?.scenarioTargetId ?? "unavailable");
       const matchMethod = String(feature.properties?.scenarioMatchMethod ?? "target_id");
+      const geometryStatus = String(feature.properties?.scenarioGeometryStatus ?? "exact_cells");
       popup
         .setLngLat(event.lngLat)
-        .setHTML(`<div style="font-family:var(--body-font); max-width:270px; padding:2px;"><strong style="color:#0f766e; font-size:14px;">${order}. ${label}</strong><div style="font-size:12px; color:#102033; margin-top:5px;">Scenario action anchor</div><div style="font-size:11px; color:#405866; margin-top:5px; line-height:1.4;"><strong>Matched evidence cells:</strong> ${cells}<br/><strong>Target:</strong> ${targetId}<br/><strong>Matched by:</strong> ${matchMethod === "target_id" ? "target ID" : "validated target bounds"}<br/>This marker identifies the center of the evidence-cell envelope, not an approved project site.</div></div>`)
+        .setHTML(`<div style="font-family:var(--body-font); max-width:270px; padding:2px;"><strong style="color:#0f766e; font-size:14px;">${order}. ${label}</strong><div style="font-size:12px; color:#102033; margin-top:5px;">${geometryStatus === "exact_cells" ? "Exact evidence-cell action anchor" : "Validated bounds-only action anchor"}</div><div style="font-size:11px; color:#405866; margin-top:5px; line-height:1.4;"><strong>Matched evidence cells:</strong> ${cells}<br/><strong>Target:</strong> ${targetId}<br/><strong>Spatial basis:</strong> ${matchMethod === "target_id" ? "target ID" : matchMethod === "target_bounds_overlap" ? "validated target bounds" : "declared target bounds"}<br/>This marker identifies an investigation area, not an approved project site.</div></div>`)
         .addTo(map);
       map.getCanvas().style.cursor = "pointer";
     };
@@ -4243,8 +4244,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
               <span>
                 {spatialScenarioStatus === "loading"
                   ? "Preparing the selected scenario’s exact evidence cells…"
-                  : scenarioInterventionGridGeojson.features.length
-                  ? "Exact matched scenario grid cells are highlighted on the atlas; they are investigation areas, not approved intervention sites."
+                  : scenarioActionMarkersGeojson.features.length
+                    ? `${scenarioActionMarkersGeojson.features.length} spatially eligible scenario action${scenarioActionMarkersGeojson.features.length === 1 ? "" : "s"} shown; ${scenarioInterventionGridGeojson.features.length} supporting cell${scenarioInterventionGridGeojson.features.length === 1 ? "" : "s"} are exact matches, and the rest are bounds-only anchors.`
                   : spatialScenarioStatus === "unavailable"
                     ? "The scenario preview is unavailable, so no location has been invented."
                     : scenarioGrid.diagnostics.unmatchedActions.length

@@ -78,4 +78,14 @@ describe("buildScenarioInterventionGrid", () => {
     expect(markers.features[0]?.properties?.scenarioMarkerLabel).toBe("1");
     expect(markers.features[0]?.properties?.scenarioCellCount).toBe(1);
   });
+
+  it("keeps a spatially eligible action visible as a bounds-only marker when cells are not in the bounded atlas payload", () => {
+    const actionScenario = scenario({ interventionId: "roofs", name: "Cool roofs", evidenceMode: "spectral_action_readiness", targetId: "missing-cell", targetBounds: [-71.2, 42.2, -71.1, 42.3] });
+    const grid = buildScenarioInterventionGrid(actionScenario, { type: "FeatureCollection", features: [] });
+    const markers = buildScenarioActionMarkers(grid.geojson, actionScenario);
+    expect(markers.features).toHaveLength(1);
+    expect(markers.features[0]?.properties?.scenarioGeometryStatus).toBe("bounds_only");
+    expect(markers.features[0]?.properties?.scenarioCellCount).toBe(0);
+    expect(markers.features[0]?.properties?.scenarioMatchMethod).toBe("target_bounds_declared");
+  });
 });
