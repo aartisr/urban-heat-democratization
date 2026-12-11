@@ -1773,6 +1773,11 @@ body.is-resizing-sidebar {
 .scenario-comparison-intervention-card dt { color: #55717c; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; }
 .scenario-comparison-intervention-card dd { margin: 0; color: #12364a; font-weight: 800; }
 .scenario-comparison-intervention-boundary { color: #365963; font-size: 12px; }
+.scenario-grid-summary { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 12px; padding: 12px 14px; border: 1px solid rgba(15, 118, 110, .2); border-radius: 13px; background: linear-gradient(135deg, rgba(240, 253, 250, .9), rgba(239, 246, 255, .85)); }
+.scenario-grid-summary > div { display: grid; gap: 3px; }
+.scenario-grid-summary strong { color: #12364a; }
+.scenario-grid-summary p { margin: 0; color: #55717c; font-size: 12px; line-height: 1.4; }
+.scenario-grid-summary button:disabled { cursor: not-allowed; opacity: .55; }
 .scenario-comparison-mobile-tabs { display: none; }
 .scenario-comparison-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .scenario-comparison-map {

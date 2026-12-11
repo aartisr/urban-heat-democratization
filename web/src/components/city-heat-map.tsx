@@ -2125,6 +2125,14 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                           <p>Equity score</p>
                         </div>
                       </div>
+                      <div className="scenario-grid-summary">
+                        <div>
+                          <span className="eyebrow">Atlas placement</span>
+                          <strong>{scenarioInterventionGridGeojson.features.length ? `${scenarioInterventionGridGeojson.features.length} exact grid cell${scenarioInterventionGridGeojson.features.length === 1 ? "" : "s"} matched` : "No exact grid cells matched"}</strong>
+                          <p>{scenarioInterventionGridGeojson.features.length ? "These cells are the evidence locations used by this scenario’s mapped actions." : "This scenario has no released action-readiness geometry that can be placed on the atlas."}</p>
+                        </div>
+                        <button type="button" className="button-link" disabled={!scenarioInterventionGridGeojson.features.length} onClick={() => { setShowScenarioInterventions(true); setMapLens("custom"); }}>{showScenarioInterventions ? "Scenario grids visible" : "Show on atlas"}</button>
+                      </div>
                       <div className="map-property-list">
                         <div className="map-property-row">
                           <span>Cost method</span>
