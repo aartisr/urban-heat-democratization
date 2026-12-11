@@ -4934,21 +4934,13 @@ body.map-fullpage-lock .sidebar-restore {
   top: 50%;
   display: grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
-  border: 1.5px solid color-mix(in srgb, var(--scenario-color) 72%, white);
+  width: 24px;
+  height: 24px;
+  border: 2px solid color-mix(in srgb, var(--scenario-color) 76%, white);
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.94);
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--scenario-color) 16%, transparent),
-    0 4px 10px color-mix(in srgb, var(--scenario-color) 22%, transparent),
-    0 5px 12px rgba(15, 23, 42, 0.13);
-  animation:
-    scenarioMarkerPulse 1.6s ease-in-out infinite,
-    scenarioMarkerBlink 1.45s ease-in-out infinite,
-    scenarioMarkerWiggle 6s ease-in-out infinite;
-  animation-delay: var(--scenario-delay), calc(var(--scenario-delay) + 0.08s), calc(var(--scenario-delay) + 0.14s);
-  will-change: opacity, box-shadow, filter;
+  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.18);
+  will-change: transform;
   transform: translate(-50%, -50%) scale(var(--scenario-scale));
   transform-origin: center;
   transition: transform 180ms ease;
@@ -4956,23 +4948,11 @@ body.map-fullpage-lock .sidebar-restore {
 }
 
 .scenario-marker-visual::before {
-  content: "";
-  position: absolute;
-  inset: -5px;
-  border: 1px solid color-mix(in srgb, var(--scenario-color) 42%, transparent);
-  border-radius: inherit;
-  opacity: 0.42;
-  animation: scenarioMarkerRing 1.2s ease-out infinite;
-  animation-delay: var(--scenario-delay);
+  display: none;
 }
 
 .scenario-marker-visual::after {
-  content: "";
-  position: absolute;
-  inset: 3px;
-  border-radius: inherit;
-  border: 1px solid color-mix(in srgb, var(--scenario-color) 18%, transparent);
-  opacity: 0.75;
+  display: none;
 }
 
 .scenario-marker.is-selected .scenario-marker-visual {
@@ -5070,14 +5050,13 @@ body.map-fullpage-lock .sidebar-restore {
   z-index: 2;
   line-height: 1;
   color: var(--scenario-color);
-  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.12));
-  animation: scenarioMarkerIconBlink 1.9s ease-in-out infinite;
-  animation-delay: var(--scenario-delay);
+  filter: none;
+  animation: none;
 }
 
 .scenario-marker-icon svg {
-  width: 15px;
-  height: 15px;
+  width: 17px;
+  height: 17px;
   display: block;
 }
 

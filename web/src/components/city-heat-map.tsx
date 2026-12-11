@@ -3462,7 +3462,10 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       // Calibrated for city-fit zooms (roughly 8–18). Keep the base marker
       // compact so it fits evidence cells, and avoid hitting the max clamp
       // during ordinary atlas navigation.
-      const scale = Math.max(0.55, Math.min(1.8, 0.55 + (zoom - 8) * 0.13));
+      // Map markers must remain legible without becoming map-sized bubbles.
+      // City-fit views commonly span zoom 8–18, so keep the visual compact
+      // across that range and reserve the larger end for close inspection.
+      const scale = Math.max(0.72, Math.min(1.18, 0.72 + (zoom - 8) * 0.055));
       for (const visual of scenarioMarkerElementsRef.current) {
         visual.style.setProperty("--scenario-scale", scale.toFixed(2));
         // Set the complete transform inline as a deliberate last-mile guard
@@ -3472,12 +3475,12 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         // Also resize the actual boxes. This is intentionally redundant with
         // transform: it remains correct if a map stylesheet or animation
         // wins the transform cascade.
-        visual.style.setProperty("width", `${Math.round(20 * scale)}px`, "important");
-        visual.style.setProperty("height", `${Math.round(20 * scale)}px`, "important");
+        visual.style.setProperty("width", `${Math.round(24 * scale)}px`, "important");
+        visual.style.setProperty("height", `${Math.round(24 * scale)}px`, "important");
         const svg = visual.querySelector("svg");
         if (svg instanceof SVGElement) {
-          svg.style.setProperty("width", `${Math.round(12 * scale)}px`, "important");
-          svg.style.setProperty("height", `${Math.round(12 * scale)}px`, "important");
+          svg.style.setProperty("width", `${Math.round(17 * scale)}px`, "important");
+          svg.style.setProperty("height", `${Math.round(17 * scale)}px`, "important");
         }
       }
     };

@@ -277,7 +277,7 @@ def test_scenario_marker_zoom_scaling_is_visible_and_maplibre_safe():
     root = Path(__file__).parents[1]
     component = (root / "web/src/components/city-heat-map.tsx").read_text()
     styles = (root / "web/src/styles.css").read_text()
-    assert "Math.max(0.55, Math.min(1.8" in component
+    assert "Math.max(0.72, Math.min(1.18" in component
     assert "const visual = document.createElement(\"span\")" in component
     assert "width: 42px;" in styles
     assert "width: 26px;" in styles
@@ -370,9 +370,9 @@ def test_atlas_does_not_auto_select_a_legacy_saved_scenario_or_scale_the_map_anc
     assert "scenarioMarkerElementsRef.current.push(visual)" in component
     assert "visual.style.setProperty(\"--scenario-scale\", scale.toFixed(2))" in component
     assert "visual.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(2)})`" in component
-    assert "Math.max(0.55, Math.min(1.8" in component
-    assert 'visual.style.setProperty("width", `${Math.round(20 * scale)}px`, "important")' in component
-    assert 'svg.style.setProperty("width", `${Math.round(12 * scale)}px`, "important")' in component
+    assert "Math.max(0.72, Math.min(1.18" in component
+    assert 'visual.style.setProperty("width", `${Math.round(24 * scale)}px`, "important")' in component
+    assert 'svg.style.setProperty("width", `${Math.round(17 * scale)}px`, "important")' in component
     assert 'map.on("zoomend", scaleMarkers)' in component
 
 
