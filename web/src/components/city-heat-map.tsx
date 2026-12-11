@@ -3558,7 +3558,13 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     scenarioMarkerRefs.current = [];
     scenarioMarkerElementsRef.current = [];
 
-    const markersToRender = showScenarioInterventions ? sharedScenarioMapMarkers : [];
+    // The native MapLibre symbol layer is the canonical atlas renderer. DOM
+    // markers remain a defensive fallback only for a style lifecycle in which
+    // that layer could not be registered; rendering both creates duplicate
+    // glyphs and makes the atlas count disagree with the scenario packet.
+    const markersToRender = showScenarioInterventions && !safeHasLayer(map, "scenario-intervention-marker-icon")
+      ? sharedScenarioMapMarkers
+      : [];
     markersToRender.forEach((markerData, index) => {
       const el = document.createElement("div");
       el.className = `scenario-marker ${markerData.emphasis ? "is-selected" : ""} is-${markerData.icon}`;
@@ -4072,7 +4078,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
 
     const heatLayerReady = safeHasLayer(map, "heat-fill");
     const coolingLayerReady = safeHasLayer(map, "cooling-fill");
-    const scenarioLayerReady = scenarioMarkerRefs.current.length > 0;
+    const nativeScenarioLayerReady = safeHasLayer(map, "scenario-intervention-marker-icon");
+    const scenarioLayerReady = nativeScenarioLayerReady || scenarioMarkerRefs.current.length > 0;
+    const scenarioVisibilityLayer = nativeScenarioLayerReady
+      ? "scenario-intervention-marker-icon"
+      : "scenario-interventions-circle";
     setDebugState((prev) => {
       const next: MapDebugState = {
         heatLayerReady,
@@ -4080,10 +4090,14 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         scenarioLayerReady,
         heatVisibility: heatLayerReady ? String(map.getLayoutProperty("heat-fill", "visibility") ?? "visible") : "missing",
         coolingVisibility: coolingLayerReady ? String(map.getLayoutProperty("cooling-fill", "visibility") ?? "visible") : "missing",
-        scenarioVisibility: scenarioLayerReady ? String(map.getLayoutProperty("scenario-interventions-circle", "visibility") ?? "visible") : "missing",
+        scenarioVisibility: scenarioLayerReady
+          ? String(map.getLayoutProperty(scenarioVisibilityLayer, "visibility") ?? "visible")
+          : "missing",
         heatRenderedCount: showHeat ? visibleEntries.filter((entry) => entry.layer === "heat").length : 0,
         coolingRenderedCount: showCooling ? visibleEntries.filter((entry) => entry.layer === "cooling").length : 0,
-        scenarioRenderedCount: showScenarioInterventions ? scenarioMarkerRefs.current.length : 0,
+        scenarioRenderedCount: showScenarioInterventions
+          ? Math.max(scenarioMarkerRefs.current.length, scenarioActionMarkersGeojson.features.length)
+          : 0,
         severityFilter,
       };
       const unchanged =
@@ -4108,6 +4122,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     showHeat,
     showScenarioInterventions,
     visibleEntries,
+    scenarioActionMarkersGeojson.features.length,
   ]);
 
   useEffect(() => {

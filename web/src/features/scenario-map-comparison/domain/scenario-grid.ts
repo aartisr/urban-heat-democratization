@@ -116,7 +116,12 @@ function validBounds(value: unknown): value is [number, number, number, number] 
     && value[0] < value[2] && value[1] < value[3];
 }
 
-function isFundableSpatialAction(action: ScenarioRecord["recommendedActions"][number]) {
+/**
+ * A spatial marker represents a funded, mappable intervention—not merely a
+ * ranked row in the what-if response. Keep this predicate shared by every
+ * map surface so zero-budget and below-unit rows cannot reappear as icons.
+ */
+export function isFundableSpatialAction(action: ScenarioRecord["recommendedActions"][number]) {
   if (action.allocatedBudgetUsd == null) return true;
   if (action.allocatedBudgetUsd <= 0) return false;
   const unitCost = action.unitCostUsd ?? 0;
@@ -261,6 +266,7 @@ export function buildScenarioActionMarkers(source: GeoJsonFeatureCollection, sce
   });
   const actions = scenario?.recommendedActions ?? [];
   actions.forEach((action, actionIndex) => {
+    if (!isFundableSpatialAction(action)) return;
     if (action.evidenceMode !== "spectral_action_readiness" || !validBounds(action.targetBounds) || action.targetId == null) return;
     const targetId = String(action.targetId);
     const key = `${actionIndex + 1}:${targetId}`;

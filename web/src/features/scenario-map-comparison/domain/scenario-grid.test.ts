@@ -103,4 +103,23 @@ describe("buildScenarioInterventionGrid", () => {
     expect(markers.features[0]?.properties?.scenarioCellCount).toBe(0);
     expect(markers.features[0]?.properties?.scenarioMatchMethod).toBe("target_bounds_declared");
   });
+
+  it("uses the same funded-unit rule for grids and atlas markers", () => {
+    const actionScenario = scenario({
+      interventionId: "shade",
+      name: "Shade structures",
+      evidenceMode: "spectral_action_readiness",
+      targetId: "shade-cell",
+      targetBounds: [-71.2, 42.2, -71.1, 42.3],
+      allocatedBudgetUsd: 500,
+      unitCostUsd: 1000,
+      costStatus: "verified_unit_cost",
+      measurementUnit: "structure",
+    });
+    const grid = buildScenarioInterventionGrid(actionScenario, { type: "FeatureCollection", features: [] });
+    const markers = buildScenarioActionMarkers(grid.geojson, actionScenario);
+    expect(grid.geojson.features).toHaveLength(0);
+    expect(markers.features).toHaveLength(0);
+    expect(grid.diagnostics.unmatchedActions[0]?.reason).toBe("below_unit_threshold");
+  });
 });

@@ -1,4 +1,5 @@
 import type { GeoJsonFeatureCollection, Point, ScenarioAction } from "../../../lib/types";
+import { isFundableSpatialAction } from "./scenario-grid";
 
 export type ScenarioTargetZone = {
   id: string;
@@ -51,7 +52,7 @@ export function buildScenarioTargetZones(actions: ScenarioAction[], actionReadin
     return id && points.length >= 3 ? [[id, points] as const] : [];
   }));
   return actions.flatMap((action, index) => {
-    if (action.evidenceMode !== "spectral_action_readiness" || !validBounds(action.targetBounds)) return [];
+    if (!isFundableSpatialAction(action) || action.evidenceMode !== "spectral_action_readiness" || !validBounds(action.targetBounds)) return [];
     const targetId = action.targetId ?? action.interventionId;
     const points = featureIndex.get(targetId);
     return [{
