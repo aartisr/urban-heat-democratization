@@ -101,13 +101,15 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
   // city asset contract and lets a deployment recover even when a stale build
   // omitted only the manifest file. Never invent a city-specific URL here.
   const manifestResponse = await fetch(`/city-data/${encodeURIComponent(cityId)}/metadata/map_layers.json`, { signal });
-  const manifest = manifestResponse.ok
-    ? await manifestResponse.json() as { cityId?: string; boundary?: string; layers?: Record<string, string> }
-    : {
-      cityId,
-      boundary: `data/cities/${cityId}/boundary/municipal_boundary.geojson`,
-      layers: {},
-    };
+  let manifest: { cityId?: string; boundary?: string; layers?: Record<string, string> };
+  try {
+    const contentType = manifestResponse.headers.get("content-type") ?? "";
+    manifest = manifestResponse.ok && (contentType.includes("json") || contentType.includes("geo+json"))
+      ? await manifestResponse.json() as { cityId?: string; boundary?: string; layers?: Record<string, string> }
+      : { cityId, boundary: `data/cities/${cityId}/boundary/municipal_boundary.geojson`, layers: {} };
+  } catch {
+    manifest = { cityId, boundary: `data/cities/${cityId}/boundary/municipal_boundary.geojson`, layers: {} };
+  }
   const loadGeojson = async (relativePath: string | undefined): Promise<GeoJsonFeatureCollection | null> => {
     if (!relativePath) return null;
     const response = await fetch(staticCityAssetUrl(cityId, relativePath), { signal });
@@ -129,6 +131,9 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
   const cooling = await loadGeojson(manifest.layers?.coolingAccess);
   const action = await loadGeojson(manifest.layers?.actionReadiness)
     ?? await loadGeojson(`data/cities/${cityId}/overlays/generated/action_readiness.geojson`);
+  if (!boundary && !heat && !cooling && !action) {
+    throw new Error(`Static city package unavailable for ${cityId}; no boundary or registered map layer was served.`);
+  }
   const overlayUrl = (relativePath: string | undefined) => relativePath ? staticCityAssetUrl(cityId, relativePath) : null;
   const overlayAssets = {
     cheegerUrl: overlayUrl(manifest.layers?.cheeger),
@@ -486,21 +491,14 @@ export async function getCityExperience(cityId: string, signal?: AbortSignal): P
 
 export async function getCityMap(cityId: string, signal?: AbortSignal): Promise<CityMapData> {
   const normalized = normalizeCityKey(cityId);
+  if (!import.meta.env.DEV) {
+    // Production layers are immutable browser assets. Treat them as the
+    // authoritative map source and keep the Lambda out of large GeoJSON
+    // delivery entirely. The API remains available for metadata and compute.
+    return fetchStaticCityMapFallback(normalized, signal);
+  }
   try {
     const map = normalizeCityMap(await fetchJson<CityMapData>(`/v1/cities/${encodeURIComponent(normalized)}/map`, { signal }, CITY_MAP_TIMEOUT_MS));
-    // The serverless function intentionally excludes large GeoJSON overlays
-    // from its bundle. A successful but metadata-only response is therefore
-    // not a usable atlas response; hydrate the canonical static city package
-    // instead of silently rendering an empty map. Local development keeps the
-    // complete in-process API contract and never takes this branch.
-    const hasStaticLayerContract = Boolean(
-      map.overlayAssets?.cheegerUrl
-      || map.overlayAssets?.coolingAccessUrl
-      || map.overlayAssets?.actionReadinessUrl,
-    );
-    if (!import.meta.env.DEV && !hasStaticLayerContract && !signal?.aborted) {
-      return fetchStaticCityMapFallback(normalized, signal);
-    }
     return map;
   } catch (error) {
     // Some deployments reject the large full-atlas response with 402 before
