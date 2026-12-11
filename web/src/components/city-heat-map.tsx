@@ -3222,6 +3222,27 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
           "text-halo-width": 0.8,
         },
       });
+      // Native MapLibre glyph fallback: the semantic marker remains visible
+      // even if a browser or overlay lifecycle prevents DOM markers from
+      // attaching. It uses the exact same action-anchor source and colors.
+      map.addLayer({
+        id: "scenario-intervention-marker-icon",
+        type: "symbol",
+        source: "scenario-intervention-markers",
+        layout: {
+          visibility: "none",
+          "text-field": ["get", "scenarioIconGlyph"],
+          "text-size": ["interpolate", ["linear"], ["zoom"], 8, 14, 12, 19, 16, 23],
+          "text-allow-overlap": true,
+          "text-ignore-placement": true,
+        },
+        paint: {
+          "text-color": ["coalesce", ["get", "scenarioColor"], "#0f766e"],
+          "text-halo-color": "#ffffff",
+          "text-halo-width": 2.2,
+          "text-halo-blur": 0.15,
+        },
+      });
 
       // Cooling grids can contain tens of thousands of fine cells and are
       // registered after Cheeger for source setup. Keep the semantic stack
@@ -3238,6 +3259,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         "scenario-interventions-grid-line",
         "scenario-intervention-marker-circle",
         "scenario-intervention-marker-label",
+        "scenario-intervention-marker-icon",
       ]) {
         if (safeHasLayer(map, layerId)) {
           map.moveLayer(layerId);
@@ -3424,6 +3446,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     // render a second contradictory visual representation.
     updateLayerVisibility("scenario-intervention-marker-circle", false);
     updateLayerVisibility("scenario-intervention-marker-label", false);
+    updateLayerVisibility("scenario-intervention-marker-icon", showScenarioInterventions);
     // The package has no verified intervention geometry. The numbered marker
     // is a matched-evidence anchor, never an approved project site.
     updateLayerVisibility("scenario-interventions-circle", false);
@@ -3967,6 +3990,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       map.on("mouseleave", "scenario-intervention-marker-label", onLeave);
       map.on("click", "scenario-intervention-marker-label", onScenarioMarkerMove);
     }
+    if (safeHasLayer(map, "scenario-intervention-marker-icon")) {
+      map.on("mousemove", "scenario-intervention-marker-icon", onScenarioMarkerMove);
+      map.on("mouseleave", "scenario-intervention-marker-icon", onLeave);
+      map.on("click", "scenario-intervention-marker-icon", onScenarioMarkerMove);
+    }
     const thermalHandlers = data.thermalSources.map((thermalSource) => ({
       source: thermalSource,
       move: makeThermalMove(thermalSource.sourceName, thermalSource.provider),
@@ -4017,6 +4045,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         map.off("mousemove", "scenario-intervention-marker-label", onScenarioMarkerMove);
         map.off("mouseleave", "scenario-intervention-marker-label", onLeave);
         map.off("click", "scenario-intervention-marker-label", onScenarioMarkerMove);
+      }
+      if (safeHasLayer(map, "scenario-intervention-marker-icon")) {
+        map.off("mousemove", "scenario-intervention-marker-icon", onScenarioMarkerMove);
+        map.off("mouseleave", "scenario-intervention-marker-icon", onLeave);
+        map.off("click", "scenario-intervention-marker-icon", onScenarioMarkerMove);
       }
       for (const handler of thermalHandlers) {
         if (safeHasLayer(map, `thermal-fill-${handler.source.id}`)) {

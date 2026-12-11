@@ -51,10 +51,22 @@ export type ScenarioActionMarkerProperties = {
   scenarioGeometryStatus: "exact_cells" | "bounds_only";
   scenarioCellCount: number;
   scenarioMarkerLabel: string;
+  scenarioIconGlyph: string;
 };
 
 const SCENARIO_COLORS = ["#0f766e", "#2563eb", "#9333ea", "#c2410c", "#15803d", "#be123c"] as const;
 const MAX_FEATURES_PER_ACTION = 250;
+
+function scenarioIconGlyph(label: string) {
+  const text = label.toLowerCase();
+  if (text.includes("tree") || text.includes("canopy") || text.includes("plant")) return "♣";
+  if (text.includes("shade") || text.includes("shelter")) return "☂";
+  if (text.includes("roof")) return "⌂";
+  if (text.includes("permeable")) return "≋";
+  if (text.includes("pavement") || text.includes("paving") || text.includes("surface")) return "▱";
+  if (text.includes("cooling") || text.includes("access") || text.includes("node") || text.includes("center")) return "✚";
+  return "✦";
+}
 
 function scenarioContext(scenario: ScenarioRecord | null) {
   return {
@@ -164,6 +176,7 @@ export function buildScenarioInterventionGrid(
           scenarioOrder: actionIndex + 1,
           scenarioTargetId: targetId,
           scenarioMatchMethod: matchMethod,
+          scenarioIconGlyph: scenarioIconGlyph(action.name),
         },
       });
     });
@@ -218,6 +231,7 @@ export function buildScenarioActionMarkers(source: GeoJsonFeatureCollection, sce
         scenarioGeometryStatus: "exact_cells",
         scenarioCellCount: 1,
         scenarioMarkerLabel: String(order),
+        scenarioIconGlyph: scenarioIconGlyph(String(properties.scenarioLabel ?? "")),
       },
     });
   });
@@ -242,6 +256,7 @@ export function buildScenarioActionMarkers(source: GeoJsonFeatureCollection, sce
         scenarioGeometryStatus: "bounds_only",
         scenarioCellCount: 0,
         scenarioMarkerLabel: String(actionIndex + 1),
+        scenarioIconGlyph: scenarioIconGlyph(action.name),
       },
     });
   });
