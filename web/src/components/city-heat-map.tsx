@@ -1638,6 +1638,32 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     },
     [coolingEntries, data.bounds, heatEntries, selectedEntry, scenarioBudget, scenarioPlanningMode, selectedScenario],
   );
+  const scenarioInterventionGridGeojson = useMemo<GeoJsonFeatureCollection>(() => {
+    const actions = selectedScenario?.recommendedActions ?? [];
+    const colors = ["#0f766e", "#2563eb", "#9333ea", "#c2410c", "#15803d", "#be123c"];
+    const actionByTarget = new Map(actions.flatMap((action) => {
+      const targetId = action.targetId;
+      return targetId ? [[String(targetId), action] as const] : [];
+    }));
+    const features = (renderActionReadinessGeojson?.features ?? []).flatMap((feature) => {
+      const properties = feature.properties ?? {};
+      const targetId = properties.cellId ?? properties.cell_id ?? properties.targetId ?? properties.target_id ?? properties.gridId ?? feature.id;
+      const action = targetId == null ? undefined : actionByTarget.get(String(targetId));
+      if (!action || !feature.geometry) return [];
+      const order = actions.findIndex((candidate) => candidate.interventionId === action.interventionId) + 1;
+      return [{
+        ...feature,
+        properties: {
+          ...properties,
+          scenarioColor: colors[(order - 1) % colors.length],
+          scenarioLabel: action.name,
+          scenarioOrder: order,
+          scenarioTargetId: String(targetId),
+        },
+      }];
+    });
+    return { type: "FeatureCollection", features };
+  }, [renderActionReadinessGeojson, selectedScenario]);
   // Ranked polygons identify a condition, not a project site. Until parcel or
   // street geometry and suitability evidence are verified, do not attach an
   // intervention label to a polygon centroid. The planning action list remains
@@ -1978,10 +2004,10 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
               </div>
               <label className="map-switch">
                 <input type="checkbox" checked={showScenarioInterventions} onChange={() => { setActiveControlTab("actions"); setShowScenarioInterventions((value) => !value); }} />
-                <span>Show planning actions (no site pins)</span>
+                <span>Show scenario intervention grids</span>
               </label>
               <p className="map-layer-summary">The ranked polygons show where a heat or cooling-access condition was detected. They do not identify a tree-planting site, parcel, street, owner, or feasible project location.</p>
-              <p className="map-layer-summary">Actions below are evidence-anchored planning proxies only. No intervention is placed on the map until site geometry and suitability evidence are verified.</p>
+              <p className="map-layer-summary">When a selected budget scenario has matching target IDs, this layer highlights the exact action-readiness grid cells that informed it. It is an investigation layer—not a project approval or installation footprint.</p>
               <div className="map-focus-card map-focus-card-spectral">
                 <div className="map-insight-head">
                   <div className="truth-badge derived">Zone-level</div>
@@ -2991,6 +3017,28 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         });
       }
 
+      map.addLayer({
+        id: "scenario-interventions-grid-fill",
+        type: "fill",
+        source: "scenario-interventions",
+        layout: { visibility: "none" },
+        paint: {
+          "fill-color": ["coalesce", ["get", "scenarioColor"], "#0f766e"],
+          "fill-opacity": 0.42,
+        },
+      });
+      map.addLayer({
+        id: "scenario-interventions-grid-line",
+        type: "line",
+        source: "scenario-interventions",
+        layout: { visibility: "none" },
+        paint: {
+          "line-color": ["coalesce", ["get", "scenarioColor"], "#0f766e"],
+          "line-width": 2.4,
+          "line-opacity": 0.96,
+        },
+      });
+
       // Cooling grids can contain tens of thousands of fine cells and are
       // registered after Cheeger for source setup. Keep the semantic stack
       // deterministic so the sparse Cheeger cut cannot disappear beneath
@@ -3002,6 +3050,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         "heat-line",
         "action-readiness-fill",
         "action-readiness-line",
+        "scenario-interventions-grid-fill",
+        "scenario-interventions-grid-line",
       ]) {
         if (safeHasLayer(map, layerId)) {
           map.moveLayer(layerId);
@@ -3188,6 +3238,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       map.setPaintProperty("action-readiness-line", "line-opacity", effectiveShowActionReadiness ? 0.98 : 0);
     }
     updateLayerVisibility("fiedler-partition-fill", showFiedlerPartition);
+    updateLayerVisibility("scenario-interventions-grid-fill", showScenarioInterventions);
+    updateLayerVisibility("scenario-interventions-grid-line", showScenarioInterventions);
     // The package has no verified intervention geometry. Never render an
     // action at a polygon centroid as though it were a project site.
     updateLayerVisibility("scenario-interventions-circle", false);
@@ -3222,7 +3274,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !mapReady || !safeHasLayer(map, "scenario-interventions-circle")) {
+    if (!map || !mapReady) {
       return;
     }
 
@@ -3231,11 +3283,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       return;
     }
 
-    source.setData({
-      type: "FeatureCollection",
-      features: [],
-    });
-  }, [mapReady, scenarioInterventions]);
+    source.setData(scenarioInterventionGridGeojson as any);
+  }, [mapReady, scenarioInterventionGridGeojson]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -4022,7 +4071,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
               <label className="map-fullpage-layer-switch"><input type="checkbox" checked={showThermalCorridors} onChange={() => { setMapLens("custom"); setShowThermalCorridors((value) => !value); }} /><span><i className="layer-swatch layer-swatch-corridor" />Heat corridors <small>derived threshold</small></span></label>
               {data.advancedLayers.length ? <label className="map-fullpage-layer-switch"><input type="checkbox" checked={showSpatialPatterns} onChange={() => { setMapLens("custom"); setShowSpatialPatterns((value) => !value); }} /><span><i className="layer-swatch layer-swatch-cheeger" />Spatial pattern preview <small>derived · gated</small></span></label> : null}
               <label className="map-fullpage-layer-switch"><input type="checkbox" checked={showActionReadiness} onChange={() => { setMapLens("custom"); setShowActionReadiness((value) => !value); }} /><span><i className="layer-swatch layer-swatch-intervention" />Action readiness <small>derived</small></span></label>
-              <label className="map-fullpage-layer-switch"><input type="checkbox" checked={showScenarioInterventions} onChange={() => { setMapLens("custom"); setActiveControlTab("actions"); setShowScenarioInterventions((value) => !value); }} /><span><i className="layer-swatch layer-swatch-intervention" />Recommendations <small>ranked planning list</small></span></label>
+              <label className="map-fullpage-layer-switch"><input type="checkbox" checked={showScenarioInterventions} onChange={() => { setMapLens("custom"); setActiveControlTab("actions"); setShowScenarioInterventions((value) => !value); }} /><span><i className="layer-swatch layer-swatch-intervention" />Scenario grids <small>exact matched cells</small></span></label>
               <label className="map-fullpage-layer-switch"><input type="checkbox" checked={showStudyArea} onChange={() => { setMapLens("custom"); setShowStudyArea((value) => !value); }} /><span><i className="layer-swatch layer-swatch-study-area" />Study edge <small>scope</small></span></label>
             </div>
           </details>

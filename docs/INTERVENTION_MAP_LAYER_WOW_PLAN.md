@@ -4,7 +4,7 @@ Status: design and implementation plan
 Owner: scenario-map-comparison / city-atlas  
 Scope: all cities and all scenario-capable action-readiness packages
 
-Implementation progress: the comparison API now carries a bounded, city-scoped action-readiness GeoJSON layer; scenario actions normalize and join to exact feature IDs; exact polygons render as a separate toggleable intervention layer; bounds-only fallback is explicitly labeled rather than presented as exact geography; and the action rail now focuses zones, supports map-to-action selection, and opens a compact evidence card with target, score, influence, and limitations.
+Implementation progress: the comparison API now carries a bounded, city-scoped action-readiness GeoJSON layer; scenario actions normalize and join to exact feature IDs; exact polygons render as a separate toggleable intervention layer; bounds-only fallback is explicitly labeled rather than presented as exact geography; the action rail now focuses zones, supports map-to-action selection, and opens a compact evidence card with target, score, influence, and limitations; and the city atlas now renders the selected budget scenario’s matched action-readiness cells as its own scenario-grid layer.
 
 ## 1. Product promise
 
