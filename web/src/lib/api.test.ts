@@ -85,6 +85,35 @@ describe("api client", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 
+  it("does not accept a successful generic benchmark when the canonical spatial catalog is available", async () => {
+    const genericScenario = {
+      id: "generic-benchmark",
+      cityId: "boston",
+      label: "Generic benchmark",
+      planningMode: "benchmark_share",
+      budgetUsd: 120000,
+      recommendedActions: [{ interventionId: "trees", name: "Trees", allocatedBudgetUsd: 1000, evidenceMode: "generic_comparative_benchmark" }],
+      evidenceSummary: { mode: "generic_comparative_benchmark" },
+    };
+    const staticScenario = {
+      id: "static-atlas-boston-120000-benchmark-share",
+      cityId: "boston",
+      label: "Atlas spatial preview · $120,000",
+      planningMode: "benchmark_share",
+      budgetUsd: 120000,
+      recommendedActions: [{ interventionId: "trees", name: "Trees", targetId: "boston:target-1", targetBounds: [-71.1, 42.3, -71, 42.4], evidenceMode: "spectral_action_readiness", allocatedBudgetUsd: 1000 }],
+    };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(genericScenario), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ cities: { boston: { defaultScenario: staticScenario } } }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const scenario = await previewWhatIfScenario("boston", 120_000, "benchmark_share");
+
+    expect(scenario.id).toBe(staticScenario.id);
+    expect(scenario.recommendedActions[0].targetId).toBe("boston:target-1");
+  });
+
   it("normalizes missing runtime collections before components consume them", async () => {
     const fetchMock = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(JSON.stringify({ cityId: "boston", cityName: "Boston" }), { status: 200, headers: { "Content-Type": "application/json" } }))

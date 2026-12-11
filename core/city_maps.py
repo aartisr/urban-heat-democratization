@@ -296,7 +296,13 @@ def _static_overlay_assets(
             public_url(action_readiness_path)
             if action_readiness_path
             else f"/city-data/{city_key}/overlays/generated/action_readiness.geojson"
-            if cooling_path.exists()
+            # Large overlays are intentionally excluded from the Vercel
+            # function bundle. A city-scoped cooling export is enough to
+            # prove that the static build can derive/stage the shared action
+            # contract; do not use Path.exists() here because that is false
+            # inside the serverless function even when the browser asset is
+            # present in web/public/city-data.
+            if cooling_path and str(cooling_path).startswith(str(prefix))
             else None
         ),
     }

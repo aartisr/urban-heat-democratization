@@ -198,40 +198,78 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
   } catch {
     manifest = { cityId, boundary: `data/cities/${cityId}/boundary/municipal_boundary.geojson`, layers: {} };
   }
-  const loadGeojson = async (relativePath: string | undefined): Promise<GeoJsonFeatureCollection | null> => {
-    if (!relativePath) return null;
-    const response = await fetch(staticCityAssetUrl(cityId, relativePath), { signal });
-    if (!response.ok) return null;
-    const contentType = response.headers.get("content-type") ?? "";
-    if (!contentType.includes("json") && !contentType.includes("geo+json")) return null;
-    let payload: unknown;
-    try {
-      payload = await response.json();
-    } catch {
-      return null;
+  const loadGeojson = async (relativePaths: Array<string | undefined>): Promise<{ path: string; payload: GeoJsonFeatureCollection } | null> => {
+    for (const relativePath of relativePaths) {
+      if (!relativePath) continue;
+      try {
+        const response = await fetch(staticCityAssetUrl(cityId, relativePath), { signal, headers: { Accept: "application/geo+json, application/json" } });
+        if (!response.ok) continue;
+        // Do not trust the CDN content-type. Vercel can serve a .geojson file
+        // as application/octet-stream during a clean deployment. The JSON
+        // shape, not the MIME label, is the contract we can validate.
+        let payload: unknown;
+        try {
+          payload = await response.json();
+        } catch {
+          continue;
+        }
+        const candidate = payload as { type?: unknown; features?: unknown[] } | null;
+        if (candidate?.type === "FeatureCollection" && Array.isArray(candidate.features)) {
+          return { path: relativePath, payload: candidate as GeoJsonFeatureCollection };
+        }
+      } catch (error) {
+        if (signal?.aborted) throw error;
+      }
     }
-    const candidate = payload as { type?: unknown; features?: unknown[] } | null;
-    return candidate?.type === "FeatureCollection" && Array.isArray(candidate.features) ? candidate as GeoJsonFeatureCollection : null;
+    return null;
   };
-  const boundary = await loadGeojson(manifest.boundary)
-    ?? await loadGeojson(`data/cities/${cityId}/boundary/municipal_boundary.geojson`);
-  const heat = await loadGeojson(manifest.layers?.cheeger);
-  const cooling = await loadGeojson(manifest.layers?.coolingAccess);
-  const observedHeat = await loadGeojson(manifest.layers?.observedHeat);
-  const fiedlerPartition = await loadGeojson(manifest.layers?.fiedlerPartition);
-  const action = await loadGeojson(manifest.layers?.actionReadiness)
-    ?? await loadGeojson(`data/cities/${cityId}/overlays/generated/action_readiness.geojson`);
+  // The generated manifest is the primary source. These semantic fallbacks
+  // make a partially staged or older deployment recover without city-specific
+  // logic; every path is still city-scoped and must pass GeoJSON validation.
+  const boundaryResult = await loadGeojson([
+    manifest.boundary,
+    `data/cities/${cityId}/boundary/municipal_boundary.geojson`,
+  ]);
+  const heatResult = await loadGeojson([
+    manifest.layers?.cheeger,
+    `data/cities/${cityId}/overlays/cheeger_bottleneck.geojson`,
+    `data/cities/${cityId}/overlays/graph_cells.geojson`,
+  ]);
+  const coolingResult = await loadGeojson([
+    manifest.layers?.coolingAccess,
+    `data/cities/${cityId}/overlays/cooling_access.geojson`,
+    `data/cities/${cityId}/overlays/graph_cells.geojson`,
+  ]);
+  const observedHeatResult = await loadGeojson([
+    manifest.layers?.observedHeat,
+    `data/cities/${cityId}/overlays/observed_heat.geojson`,
+    `data/cities/${cityId}/overlays/heatmap_candidate.geojson`,
+  ]);
+  const fiedlerResult = await loadGeojson([
+    manifest.layers?.fiedlerPartition,
+    `data/cities/${cityId}/overlays/fiedler_partition.geojson`,
+  ]);
+  const actionResult = await loadGeojson([
+    manifest.layers?.actionReadiness,
+    `data/cities/${cityId}/overlays/generated/action_readiness.geojson`,
+    `data/cities/${cityId}/overlays/action_readiness.geojson`,
+  ]);
+  const boundary = boundaryResult?.payload ?? null;
+  const heat = heatResult?.payload ?? null;
+  const cooling = coolingResult?.payload ?? null;
+  const observedHeat = observedHeatResult?.payload ?? null;
+  const fiedlerPartition = fiedlerResult?.payload ?? null;
+  const action = actionResult?.payload ?? null;
   if (!boundary && !heat && !cooling && !observedHeat && !fiedlerPartition && !action) {
     throw new Error(`Static city package unavailable for ${cityId}; no boundary or registered map layer was served.`);
   }
   const overlayUrl = (relativePath: string | undefined) => relativePath ? staticCityAssetUrl(cityId, relativePath) : null;
   const overlayAssets = {
-    cheegerUrl: overlayUrl(manifest.layers?.cheeger),
-    coolingAccessUrl: overlayUrl(manifest.layers?.coolingAccess),
-    actionReadinessUrl: overlayUrl(manifest.layers?.actionReadiness)
-      ?? (action ? staticCityAssetUrl(cityId, `data/cities/${cityId}/overlays/generated/action_readiness.geojson`) : null),
-    observedHeatUrl: overlayUrl(manifest.layers?.observedHeat),
-    fiedlerPartitionUrl: overlayUrl(manifest.layers?.fiedlerPartition),
+    cheegerUrl: heatResult ? overlayUrl(heatResult.path) : null,
+    coolingAccessUrl: coolingResult ? overlayUrl(coolingResult.path) : null,
+    actionReadinessUrl: actionResult ? overlayUrl(actionResult.path) : null,
+    observedHeatUrl: observedHeatResult ? overlayUrl(observedHeatResult.path) : null,
+    fiedlerPartitionUrl: fiedlerResult ? overlayUrl(fiedlerResult.path) : null,
   };
   const boundaryGeometry = boundaryGeometryPoints(boundary);
   const coordinatePoints = boundaryGeometry.ring;
@@ -829,10 +867,46 @@ async function fetchStaticSpatialScenario(cityId: string, signal?: AbortSignal):
   return scenario;
 }
 
+function scenarioHasSpatialLineage(scenario: ScenarioRecord | null | undefined): boolean {
+  return Boolean(
+    scenario?.recommendedActions?.some((action) => (
+      action.evidenceMode === "spectral_action_readiness"
+      && typeof action.targetId === "string"
+      && Array.isArray(action.targetBounds)
+      && action.targetBounds.length === 4
+      && typeof action.allocatedBudgetUsd === "number"
+      && action.allocatedBudgetUsd > 0
+    )),
+  );
+}
+
+async function preferSpatialScenario(
+  scenario: ScenarioRecord,
+  cityId: string,
+  budgetUsd: number,
+  planningMode: PlanningMode,
+  signal?: AbortSignal,
+): Promise<ScenarioRecord> {
+  // A successful API response is not necessarily spatial. Older/serverless
+  // runtimes can return a generic benchmark with HTTP 200 when the compact
+  // catalog is present only in the browser bundle. For the canonical atlas
+  // preview, the spatial catalog is authoritative whenever it matches the
+  // requested city/budget/mode; this keeps scenario maps and atlas markers
+  // on one source instead of silently mixing 11 spatial actions with 3 legacy
+  // benchmark actions.
+  if (scenarioHasSpatialLineage(scenario)) return scenario;
+  if (budgetUsd !== 120_000 || planningMode !== "benchmark_share") return scenario;
+  return await fetchStaticSpatialScenario(cityId, signal) ?? scenario;
+}
+
 export async function listScenarios(cityId?: string, signal?: AbortSignal): Promise<ScenarioRecord[]> {
   const query = cityId ? `?city_id=${encodeURIComponent(normalizeCityKey(cityId))}` : "";
   try {
     const records = await fetchJson<ScenarioRecord[]>(`/v1/scenarios${query}`, { signal });
+    if (records.length && cityId && !records.some(scenarioHasSpatialLineage)) {
+      const spatialFallback = await fetchStaticSpatialScenario(cityId, signal).catch(() => null);
+      if (spatialFallback) return [spatialFallback];
+    }
     if (records.length || !cityId) return records;
     const fallback = await fetchStaticSpatialScenario(cityId, signal);
     return fallback ? [fallback] : records;
@@ -860,7 +934,7 @@ export async function previewWhatIfScenario(
   signal?: AbortSignal,
 ): Promise<ScenarioRecord> {
   try {
-    return await fetchPublicComputation<ScenarioRecord>(
+    const scenario = await fetchPublicComputation<ScenarioRecord>(
       "/v1/scenarios/preview",
       {
         city_id: normalizeCityKey(cityId),
@@ -873,6 +947,7 @@ export async function previewWhatIfScenario(
       SCENARIO_PREVIEW_TIMEOUT_MS,
       signal,
     );
+    return preferSpatialScenario(scenario, cityId, budgetUsd, planningMode, signal);
   } catch (error) {
     if (signal?.aborted || budgetUsd !== 120000 || planningMode !== "benchmark_share" || options?.selectedTargetId) throw error;
     const fallback = await fetchStaticSpatialScenario(cityId, signal).catch(() => null);
