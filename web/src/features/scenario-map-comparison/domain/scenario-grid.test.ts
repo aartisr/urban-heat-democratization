@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GeoJsonFeatureCollection, ScenarioRecord } from "../../../lib/types";
-import { buildScenarioActionMarkers, buildScenarioInterventionGrid, scenarioSpatialActionCount } from "./scenario-grid";
+import { ATLAS_DEFAULT_SCENARIO_SELECTION, buildScenarioActionMarkers, buildScenarioInterventionGrid, scenarioSpatialActionCount } from "./scenario-grid";
 
 const scenario = (action: Record<string, unknown>): ScenarioRecord => ({
   id: "scenario-test",
@@ -26,6 +26,9 @@ const feature = (id: string, coordinates: number[][]): GeoJsonFeatureCollection 
 });
 
 describe("buildScenarioInterventionGrid", () => {
+  it("defines one shared atlas catalog selection", () => {
+    expect(ATLAS_DEFAULT_SCENARIO_SELECTION).toEqual({ budgetUsd: 120000, planningMode: "benchmark_share" });
+  });
   it("counts only spatially eligible actions for canonical atlas selection", () => {
     const record = {
       ...scenario({ interventionId: "generic", name: "Generic benchmark", evidenceMode: "generic_comparative_benchmark", targetId: null, targetBounds: null }),

@@ -23,6 +23,12 @@ export type ScenarioGridBuildResult = {
   diagnostics: ScenarioGridDiagnostics;
 };
 
+/** Stable catalog preview used when an atlas has no selected scenario record. */
+export const ATLAS_DEFAULT_SCENARIO_SELECTION = {
+  budgetUsd: 120000,
+  planningMode: "benchmark_share" as const,
+};
+
 /** Count only actions that carry enough lineage to be placed on a map. */
 export function scenarioSpatialActionCount(scenario: ScenarioRecord): number {
   return scenario.recommendedActions.filter((action) => (

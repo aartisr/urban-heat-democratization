@@ -4,7 +4,7 @@ import type { FilterSpecification, GeoJSONSource, Map as MapLibreMap, MapGeoJSON
 
 import { disableCityLiveThermal, enableCityLiveThermal, previewWhatIfScenario, refreshCityLiveThermal } from "../lib/api";
 import { deriveCityMapDefaultExperience } from "../lib/city-map-defaults";
-import { buildScenarioActionMarkers, buildScenarioInterventionGrid, scenarioSpatialActionCount } from "../features/scenario-map-comparison/domain/scenario-grid";
+import { ATLAS_DEFAULT_SCENARIO_SELECTION, buildScenarioActionMarkers, buildScenarioInterventionGrid, scenarioSpatialActionCount } from "../features/scenario-map-comparison/domain/scenario-grid";
 import { loadMapLibre } from "../lib/load-maplibre";
 import type { CityMapData, CityMapOverlay, GeoJsonFeature, GeoJsonFeatureCollection, PlanningMode, ScenarioAction, ScenarioRecord } from "../lib/types";
 import { useAppShellLayout } from "../router";
@@ -1585,13 +1585,13 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   useEffect(() => {
     const controller = new AbortController();
     setSpatialScenarioStatus("loading");
-    const budgetUsd = selectedScenario?.budgetUsd ?? 250000;
-    const planningMode = selectedScenario?.planningMode ?? "best_under_budget";
-    const label = selectedScenario?.label ?? "Atlas spatial preview";
+    const budgetUsd = selectedScenario?.budgetUsd ?? ATLAS_DEFAULT_SCENARIO_SELECTION.budgetUsd;
+    const planningMode = selectedScenario?.planningMode ?? ATLAS_DEFAULT_SCENARIO_SELECTION.planningMode;
+    const label = selectedScenario?.label ?? "Atlas spatial action catalog";
     // The atlas must not depend on durable scenario history being present in
     // a fresh/serverless deployment. Use the selected saved scenario when it
-    // exists; otherwise compute the same read-only spatial preview contract
-    // used by the scenario page with an explicit default budget/mode.
+    // exists; otherwise compute the shared full spatial action-catalog preview
+    // used to keep atlas and comparison-map action counts aligned.
     void previewWhatIfScenario(data.cityId, budgetUsd, planningMode, { label }, controller.signal)
       .then((preview) => {
         if (controller.signal.aborted) return;
