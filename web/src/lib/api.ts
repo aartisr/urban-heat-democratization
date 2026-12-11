@@ -96,6 +96,51 @@ function staticCityAssetUrl(cityId: string, relativePath: string): string {
   return `/city-data/${encodeURIComponent(cityId)}/${scoped.split("/").map(encodeURIComponent).join("/")}`;
 }
 
+type Coordinate = [number, number];
+
+function coordinatePoints(value: unknown, output: Coordinate[] = []): Coordinate[] {
+  if (!Array.isArray(value)) return output;
+  if (value.length >= 2 && typeof value[0] === "number" && typeof value[1] === "number") {
+    output.push([value[0], value[1]]);
+    return output;
+  }
+  for (const child of value) coordinatePoints(child, output);
+  return output;
+}
+
+function firstCoordinateRing(value: unknown): Coordinate[] {
+  if (!Array.isArray(value) || value.length === 0) return [];
+  if (value.every((item) => Array.isArray(item) && item.length >= 2 && typeof item[0] === "number" && typeof item[1] === "number")) {
+    return value.map((item) => [item[0], item[1]] as Coordinate);
+  }
+  for (const child of value) {
+    const ring = firstCoordinateRing(child);
+    if (ring.length) return ring;
+  }
+  return [];
+}
+
+function boundaryGeometryPoints(boundary: GeoJsonFeatureCollection | null): { bounds: CityMapData["bounds"]; ring: Coordinate[] } {
+  const all: Coordinate[] = [];
+  let ring: Coordinate[] = [];
+  for (const feature of boundary?.features ?? []) {
+    const geometry = feature.geometry as { coordinates?: unknown } | null | undefined;
+    if (!geometry?.coordinates) continue;
+    coordinatePoints(geometry.coordinates, all);
+    if (!ring.length) ring = firstCoordinateRing(geometry.coordinates);
+  }
+  if (!all.length) return { bounds: null, ring };
+  return {
+    bounds: {
+      minLng: Math.min(...all.map(([lng]) => lng)),
+      minLat: Math.min(...all.map(([, lat]) => lat)),
+      maxLng: Math.max(...all.map(([lng]) => lng)),
+      maxLat: Math.max(...all.map(([, lat]) => lat)),
+    },
+    ring,
+  };
+}
+
 async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal): Promise<CityMapData> {
   // The manifest is preferred, but the boundary path is part of the generic
   // city asset contract and lets a deployment recover even when a stale build
@@ -143,13 +188,9 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     observedHeatUrl: null,
     fiedlerPartitionUrl: overlayUrl(manifest.layers?.fiedlerPartition),
   };
-  const coordinatePoints = ((boundary?.features[0]?.geometry?.coordinates as unknown[])?.[0] ?? []) as [number, number][];
-  const bounds = coordinatePoints.length ? {
-    minLng: Math.min(...coordinatePoints.map(([lng]) => lng)),
-    minLat: Math.min(...coordinatePoints.map(([, lat]) => lat)),
-    maxLng: Math.max(...coordinatePoints.map(([lng]) => lng)),
-    maxLat: Math.max(...coordinatePoints.map(([, lat]) => lat)),
-  } : null;
+  const boundaryGeometry = boundaryGeometryPoints(boundary);
+  const coordinatePoints = boundaryGeometry.ring;
+  const bounds = boundaryGeometry.bounds;
   const empty: GeoJsonFeatureCollection = { type: "FeatureCollection", features: [] };
   return normalizeCityMap({
     cityId: manifest.cityId ?? cityId,

@@ -143,6 +143,45 @@ describe("api client", () => {
     expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(4);
   });
 
+  it("derives usable bounds from multipolygon city boundaries", async () => {
+    const manifest = {
+      cityId: "tokyo",
+      boundary: "data/cities/tokyo/boundary/municipal_boundary.geojson",
+      layers: {},
+    };
+    const boundary = {
+      type: "FeatureCollection",
+      features: [{
+        type: "Feature",
+        geometry: {
+          type: "MultiPolygon",
+          coordinates: [
+            [[[-140, 35], [-139, 35], [-139, 36], [-140, 35]]],
+            [[[139, 35], [140, 35], [140, 36], [139, 35]]],
+          ],
+        },
+        properties: {},
+      }],
+    };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(boundary), { status: 200, headers: { "Content-Type": "application/geo+json" } }))
+      .mockResolvedValue(new Response(JSON.stringify({ type: "FeatureCollection", features: [] }), { status: 200, headers: { "Content-Type": "application/geo+json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("DEV", false);
+
+    const map = await getCityMap("tokyo");
+
+    expect(map.bounds).toEqual({ minLng: -140, minLat: 35, maxLng: 140, maxLat: 36 });
+    expect(map.boundary).toEqual([
+      { x: -140, y: 35 },
+      { x: -139, y: 35 },
+      { x: -139, y: 36 },
+      { x: -140, y: 35 },
+    ]);
+    expect(map.boundaryGeojson).toEqual(boundary);
+  });
+
   it("retries idempotent GET requests on transient failures", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

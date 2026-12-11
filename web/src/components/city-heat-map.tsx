@@ -2821,6 +2821,12 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
 
       map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
       map.on("load", () => {
+      // A city/lens transition can dispose this map before MapLibre delivers
+      // its queued load event. Never mutate a disposed instance: doing so can
+      // leave a stale WebGL lifecycle holding the atlas in a frozen state.
+      if (disposed || mapRef.current !== map) {
+        return;
+      }
       if (data.boundaryGeojson) {
         map.addSource("boundary", { type: "geojson", data: data.boundaryGeojson as any });
         map.addLayer({
@@ -3358,6 +3364,15 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         { padding: 36, duration: 0 },
       );
       setMapReady(true);
+      });
+
+      map.on("error", (event: { error?: unknown }) => {
+        // Tile failures are non-fatal because the evidence layers are local
+        // GeoJSON. Keep them observable in debug mode without allowing a
+        // transient raster request to interrupt the atlas lifecycle.
+        if (mapDebugEnabled) {
+          console.warn("[city-heat-map] MapLibre error", event.error ?? event);
+        }
       });
 
       mapRef.current = map;
