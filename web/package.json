@@ -9,7 +9,7 @@
   "scripts": {
     "predev": "npm run journal:refresh && npm run pwa:prepare",
     "dev": "node ../scripts/dev-python.mjs",
-    "pwa:prepare": "python3 ../scripts/build_scenario_spatial_catalog.py && node ../scripts/validate_vercel_runtime_assets.mjs && node scripts/prepare-pwa.mjs",
+    "pwa:prepare": "python3 ../scripts/build_scenario_spatial_catalog.py && python3 ../scripts/build_static_thermal_assets.py && node ../scripts/validate_vercel_runtime_assets.mjs && node scripts/prepare-pwa.mjs",
     "build": "npm run discovery:refresh && npm run journal:refresh && npm run pwa:prepare && tsc --noEmit && vite build && node ../scripts/validate_static_city_output.mjs && node ../scripts/build-route-pages.mjs",
     "journal:refresh": "node ../scripts/sync-journal-downloads.mjs",
     "journal:check": "node ../scripts/sync-journal-downloads.mjs --check",

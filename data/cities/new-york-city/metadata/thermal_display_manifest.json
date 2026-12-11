@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "cityId": "new-york-city",
+  "sources": [
+    {
+      "id": "landsat-summer-2024-median-composite",
+      "label": "Landsat Collection 2 Level-2 Surface Temperature multi-scene median composite",
+      "sourceName": "Landsat Collection 2 Level-2 Surface Temperature multi-scene median composite",
+      "provider": "USGS/NASA via Microsoft Planetary Computer public mirror",
+      "sensor": "Landsat 8/9 OLI/TIRS",
+      "resolutionM": 100,
+      "meanTempC": 34.458,
+      "stdTempC": 3.437,
+      "minTempC": 22.165,
+      "maxTempC": 45.852,
+      "thresholdTempC": 38.025,
+      "corridorQuantile": 0.85,
+      "gridBoundsWgs84": [
+        -74.2558921390133,
+        40.49130255995813,
+        -73.6965732476724,
+        40.91827710124897
+      ],
+      "truthStatus": "observed_derived_composite",
+      "citywide": false,
+      "modeledCellCount": 0,
+      "observedCellCount": 0,
+      "validationRmseC": null,
+      "promotionException": "99.594% of the registered municipal boundary has valid observed-derived composite coverage; remaining gaps are preserved as unavailable. Graph metrics remain component-wise.",
+      "limitations": [
+        "Land-surface temperature is not near-surface air temperature or personal exposure.",
+        "Per-pixel median of five daytime scenes; not a seasonal or citywide exposure estimate.",
+        "Scene dates and valid-scene counts remain part of interpretation."
+      ],
+      "filePath": "data/cities/new-york-city/thermal/processed/landsat_summer_2024_multi_scene_candidate/landsat_summer_new-york-city_median_composite_lst_celsius.npy",
+      "metadataPath": "data/cities/new-york-city/metadata/thermal_sources.json",
+      "bounds": {
+        "minLng": -74.24740331941453,
+        "minLat": 40.500420572990116,
+        "maxLng": -73.70411886509353,
+        "maxLat": 40.907901431247055
+      },
+      "surfacePath": "data/cities/new-york-city/thermal/display/landsat-summer-2024-median-composite.surface.geojson",
+      "corridorPath": "data/cities/new-york-city/thermal/display/landsat-summer-2024-median-composite.corridor.geojson"
+    }
+  ]
+}

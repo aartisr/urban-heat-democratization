@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "cityId": "los-angeles",
+  "sources": [
+    {
+      "id": "landsat-summer-2024-median-composite",
+      "label": "Observed-derived Landsat Collection 2 Level-2 surface-temperature multi-scene median composite",
+      "sourceName": "Observed-derived Landsat Collection 2 Level-2 surface-temperature multi-scene median composite",
+      "provider": "USGS/NASA via Microsoft Planetary Computer public mirror",
+      "sensor": "Landsat 8/9 OLI/TIRS",
+      "resolutionM": 100,
+      "meanTempC": 43.549,
+      "stdTempC": 5.505,
+      "minTempC": 18.899,
+      "maxTempC": 56.769,
+      "thresholdTempC": 48.559,
+      "corridorQuantile": 0.85,
+      "gridBoundsWgs84": [
+        -118.67146368397086,
+        33.69888468004738,
+        -118.1499580537645,
+        34.341186877319984
+      ],
+      "truthStatus": "observed_derived_composite",
+      "citywide": false,
+      "modeledCellCount": 0,
+      "observedCellCount": 0,
+      "validationRmseC": null,
+      "promotionException": "99.765% of the registered municipal boundary has valid observed-derived composite coverage; remaining QA-invalid gaps are preserved as unavailable. Graph metrics remain component-wise and local/domain review is required for high-stakes planning use.",
+      "limitations": [
+        "Land-surface temperature is not near-surface air temperature or personal exposure.",
+        "The composite combines three daytime acquisitions from June through August 2024; it is not a seasonal or citywide exposure estimate.",
+        "QA-invalid pixels remain unavailable; the reported coverage is measured inside the verified municipal boundary.",
+        "Spectral bottleneck, cooling-access, and action-readiness layers are promoted for component-wise investigation only; they are not a citywide ranking or approved project recommendation."
+      ],
+      "filePath": "data/cities/los-angeles/thermal/processed/landsat_summer_2024_multi_scene_candidate/landsat_summer_los-angeles_median_composite_lst_celsius.npy",
+      "metadataPath": "data/cities/los-angeles/metadata/thermal_sources.json",
+      "bounds": {
+        "minLng": -118.65845495151005,
+        "minLat": 33.703220653476315,
+        "maxLng": -118.15891962501527,
+        "maxLat": 34.32760082724266
+      },
+      "surfacePath": "data/cities/los-angeles/thermal/display/landsat-summer-2024-median-composite.surface.geojson",
+      "corridorPath": "data/cities/los-angeles/thermal/display/landsat-summer-2024-median-composite.corridor.geojson"
+    }
+  ]
+}

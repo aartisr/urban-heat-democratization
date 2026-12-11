@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "cityId": "chicago",
+  "sources": [
+    {
+      "id": "landsat-summer-2024-median-composite",
+      "label": "Landsat Collection 2 Level-2 Surface Temperature multi-scene median composite",
+      "sourceName": "Landsat Collection 2 Level-2 Surface Temperature multi-scene median composite",
+      "provider": "USGS/NASA via Microsoft Planetary Computer public mirror",
+      "sensor": "Landsat 8/9 OLI/TIRS",
+      "resolutionM": 100,
+      "meanTempC": 34.808,
+      "stdTempC": 2.89,
+      "minTempC": 22.968,
+      "maxTempC": 44.208,
+      "thresholdTempC": 37.618,
+      "corridorQuantile": 0.85,
+      "gridBoundsWgs84": [
+        -87.9407487227137,
+        41.641671060332584,
+        -87.52349141173964,
+        42.02390958892325
+      ],
+      "truthStatus": "observed_derived_composite",
+      "citywide": false,
+      "modeledCellCount": 0,
+      "observedCellCount": 0,
+      "validationRmseC": null,
+      "promotionException": "99.777% of the registered municipal boundary has valid observed-derived composite coverage; remaining gaps are preserved as unavailable. Graph metrics remain component-wise.",
+      "limitations": [
+        "Land-surface temperature is not near-surface air temperature or personal exposure.",
+        "Per-pixel median of five daytime scenes; not a seasonal or citywide exposure estimate.",
+        "Scene dates, QA masks, and valid-scene counts remain part of interpretation.",
+        "This promoted thermal package preserves unavailable gaps; spectral interpretation remains component-wise and local/domain review is required for high-stakes planning use."
+      ],
+      "filePath": "data/cities/chicago/thermal/processed/landsat_summer_2024_multi_scene_candidate/landsat_summer_chicago_median_composite_lst_celsius.npy",
+      "metadataPath": "data/cities/chicago/metadata/thermal_sources.json",
+      "bounds": {
+        "minLng": -87.9329872399947,
+        "minLat": 41.643842870154124,
+        "maxLng": -87.52349141173964,
+        "maxLat": 42.016153125274904
+      },
+      "surfacePath": "data/cities/chicago/thermal/display/landsat-summer-2024-median-composite.surface.geojson",
+      "corridorPath": "data/cities/chicago/thermal/display/landsat-summer-2024-median-composite.corridor.geojson"
+    }
+  ]
+}

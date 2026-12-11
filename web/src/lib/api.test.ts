@@ -201,6 +201,39 @@ describe("api client", () => {
     expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(4);
   });
 
+  it("hydrates the evidence lens from the shared static thermal display contract", async () => {
+    const manifest = {
+      cityId: "boston",
+      boundary: "data/cities/boston/boundary/municipal_boundary.geojson",
+      thermalDisplayManifest: "data/cities/boston/metadata/thermal_display_manifest.json",
+      layers: {},
+    };
+    const boundary = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: {} }] };
+    const evidenceCell = { type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: { temp_c: 34 } };
+    const collection = { type: "FeatureCollection", features: [evidenceCell] };
+    const thermalManifest = {
+      version: 1,
+      cityId: "boston",
+      sources: [{ id: "landsat", label: "Landsat", surfacePath: "data/cities/boston/thermal/generated/landsat.surface.geojson", corridorPath: "data/cities/boston/thermal/generated/landsat.corridor.geojson" }],
+    };
+    const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes("thermal_display_manifest")) return new Response(JSON.stringify(thermalManifest), { status: 200, headers: { "Content-Type": "application/json" } });
+      if (url.includes("landsat.surface") || url.includes("landsat.corridor")) return new Response(JSON.stringify(collection), { status: 200, headers: { "Content-Type": "application/geo+json" } });
+      if (url.endsWith("map_layers.json")) return new Response(JSON.stringify(manifest), { status: 200, headers: { "Content-Type": "application/json" } });
+      if (url.includes("municipal_boundary")) return new Response(JSON.stringify(boundary), { status: 200, headers: { "Content-Type": "application/geo+json" } });
+      return new Response(JSON.stringify({ type: "FeatureCollection", features: [] }), { status: 200, headers: { "Content-Type": "application/geo+json" } });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const map = await getCityMap("boston");
+
+    expect(map.thermalSources).toHaveLength(1);
+    expect(map.thermalSources[0]?.surfaceGeojson.features).toHaveLength(1);
+    expect(map.thermalSources[0]?.corridorGeojson.features).toHaveLength(1);
+    expect(map.truthMode.caution).toContain("boundary-masked display export");
+  });
+
   it("uses the same static-first map contract in local development", async () => {
     const manifest = { cityId: "boston", boundary: "data/cities/boston/boundary/municipal_boundary.geojson", layers: {} };
     const boundary = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: {} }] };

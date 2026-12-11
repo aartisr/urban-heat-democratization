@@ -195,11 +195,11 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     // API fallback without consuming a long sequence of identical failures.
     throw new ApiError("Static city manifest was rejected by the asset gateway.", 402, null, null);
   }
-  let manifest: { cityId?: string; boundary?: string; layers?: Record<string, string> };
+  let manifest: { cityId?: string; boundary?: string; layers?: Record<string, string>; thermalDisplayManifest?: string };
   try {
     const contentType = manifestResponse.headers.get("content-type") ?? "";
     manifest = manifestResponse.ok && (contentType.includes("json") || contentType.includes("geo+json"))
-      ? await manifestResponse.json() as { cityId?: string; boundary?: string; layers?: Record<string, string> }
+      ? await manifestResponse.json() as { cityId?: string; boundary?: string; layers?: Record<string, string>; thermalDisplayManifest?: string }
       : { cityId, boundary: `data/cities/${cityId}/boundary/municipal_boundary.geojson`, layers: {} };
   } catch {
     manifest = { cityId, boundary: `data/cities/${cityId}/boundary/municipal_boundary.geojson`, layers: {} };
@@ -260,6 +260,44 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     `data/cities/${cityId}/overlays/generated/action_readiness.geojson`,
     `data/cities/${cityId}/overlays/action_readiness.geojson`,
   ]);
+  // Thermal rasters are intentionally not shipped to the serverless function.
+  // The build produces the same bounded, boundary-masked GeoJSON that the
+  // Python map contract uses, then the browser loads it as a first-class
+  // evidence source. This keeps local static-first mode and clean deployments
+  // on one contract instead of making the evidence tab depend on API uptime.
+  let thermalSources: CityMapData["thermalSources"] = [];
+  const thermalManifestPath = manifest.thermalDisplayManifest
+    ?? `data/cities/${cityId}/metadata/thermal_display_manifest.json`;
+  try {
+    const thermalManifestResponse = await fetch(staticCityAssetUrl(cityId, thermalManifestPath), { signal, headers: { Accept: "application/json" } });
+    if (thermalManifestResponse.ok) {
+      const thermalManifest = await thermalManifestResponse.json() as { sources?: unknown };
+      const entries = Array.isArray(thermalManifest.sources) ? thermalManifest.sources : [];
+      thermalSources = (await Promise.all(entries.map(async (entry) => {
+        if (!entry || typeof entry !== "object") return null;
+        const source = entry as Record<string, unknown>;
+        const surfacePath = typeof source.surfacePath === "string" ? source.surfacePath : undefined;
+        const corridorPath = typeof source.corridorPath === "string" ? source.corridorPath : undefined;
+        if (!surfacePath) return null;
+        const [surfaceResult, corridorResult] = await Promise.all([
+          loadGeojson([surfacePath]),
+          loadGeojson([corridorPath]),
+        ]);
+        if (!surfaceResult) return null;
+        const empty: GeoJsonFeatureCollection = { type: "FeatureCollection", features: [] };
+        return {
+          ...source,
+          surfaceGeojson: surfaceResult.payload,
+          corridorGeojson: corridorResult?.payload ?? empty,
+        } as CityMapData["thermalSources"][number];
+      }))).filter((source): source is CityMapData["thermalSources"][number] => source !== null);
+    }
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    // Thermal display assets are optional for upload-first/review cities. The
+    // map remains truthful by showing the available layers and explicit
+    // fallback language rather than failing the entire atlas.
+  }
   const boundary = boundaryResult?.payload ?? null;
   const heat = heatResult?.payload ?? null;
   const cooling = coolingResult?.payload ?? null;
@@ -301,12 +339,12 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     overlayAssets,
     fiedlerPartitionGeojson: fiedlerPartition,
     observedHeatGeojson: observedHeat,
-    thermalSources: [],
+    thermalSources,
     advancedLayers: [],
     liveThermalAdapter: {
       status: "unavailable", headline: "API unavailable", detail: "The atlas is using bundled city assets because the API response was rejected.", providerTargets: [], lastUpdated: null, lastAttemptedAt: null, latestSceneCapturedAt: null, latestSourceLabel: null, activeSourceCount: 0, autoRefreshEnabled: false, autoRefreshAvailable: false, refreshIntervalSec: null, usingBackupData: false, backupAvailable: false,
     },
-    truthMode: { headline: "Bundled asset fallback", interpretationStatus: "derived", methodology: "Bundled city GeoJSON assets are displayed after the API map contract was rejected.", caution: "Thermal and optional context layers are unavailable in this fallback.", notes: ["Scenario evidence is shown only when a bundled action-readiness asset exists."] },
+    truthMode: { headline: "Bundled asset fallback", interpretationStatus: "derived", methodology: "Bundled city GeoJSON assets are displayed after the API map contract was rejected.", caution: thermalSources.length ? "Thermal evidence is a bounded, boundary-masked display export from the registered source metadata." : "Thermal evidence is not registered in this city's browser package.", notes: ["Scenario evidence is shown only when a bundled action-readiness asset exists."] },
     layerProvenance: [],
     narrative: "Showing bundled boundary and evidence assets while the map API is unavailable.",
   });

@@ -110,6 +110,38 @@ for (const city of catalog.cities ?? []) {
       missing.push(`${cityId} generated action-readiness layer: city-data/${cityId}/overlays/generated/action_readiness.geojson`);
     }
   }
+  // Thermal display geometry is generated from the registered raster source
+  // metadata and is the browser-side counterpart of the API's bounded
+  // thermalSources contract. Validate both the manifest and every referenced
+  // GeoJSON so a clean deployment cannot silently render an empty evidence tab.
+  const thermalManifestPath = join(outputRoot, cityId, "metadata", "thermal_display_manifest.json");
+  if (existsSync(thermalManifestPath)) {
+    try {
+      const thermalManifest = JSON.parse(readFileSync(thermalManifestPath, "utf8"));
+      if (thermalManifest?.cityId !== cityId || !Array.isArray(thermalManifest?.sources)) {
+        invalid.push(`${cityId} thermal display manifest: invalid city or sources`);
+      }
+      for (const source of thermalManifest?.sources ?? []) {
+        for (const field of ["surfacePath", "corridorPath"]) {
+          const relativePath = source?.[field];
+          if (typeof relativePath !== "string" || !relativePath.startsWith(`data/cities/${cityId}/`)) {
+            invalid.push(`${cityId} thermal ${field}: path is not city-scoped`);
+            continue;
+          }
+          addRequired(cityId, relativePath, `${cityId} thermal ${field}`);
+          const geojsonPath = join(root, relativePath);
+          if (existsSync(geojsonPath)) {
+            const geojson = JSON.parse(readFileSync(geojsonPath, "utf8"));
+            if (geojson?.type !== "FeatureCollection" || !Array.isArray(geojson.features)) {
+              invalid.push(`${cityId} thermal ${field}: expected a GeoJSON FeatureCollection`);
+            }
+          }
+        }
+      }
+    } catch {
+      invalid.push(`${cityId} thermal display manifest: invalid JSON`);
+    }
+  }
 }
 
 if (missing.length) {

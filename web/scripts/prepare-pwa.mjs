@@ -71,6 +71,26 @@ async function stageCityOverlayAssets() {
     } catch {
       // The API remains authoritative for cities without a manifest.
     }
+    // Thermal display exports are canonical release inputs under data/cities.
+    // Copy the bounded GeoJSON and its manifest into the browser package;
+    // never require NumPy or raw rasters in the Vercel build image.
+    const thermalDisplaySource = join(dataRoot, "cities", city.id, "metadata", "thermal_display_manifest.json");
+    if (existsSync(thermalDisplaySource)) {
+      const thermalDisplayTarget = join(webRoot, "public", "city-data", city.id, "metadata", "thermal_display_manifest.json");
+      const thermalDisplay = JSON.parse(readFileSync(thermalDisplaySource, "utf-8"));
+      await mkdir(join(thermalDisplayTarget, ".."), { recursive: true });
+      await copyFile(thermalDisplaySource, thermalDisplayTarget);
+      for (const source of thermalDisplay.sources ?? []) {
+        for (const key of ["surfacePath", "corridorPath"]) {
+          const relativePath = source?.[key];
+          if (typeof relativePath !== "string" || !relativePath.startsWith(`data/cities/${city.id}/`)) continue;
+          const sourceFile = join(webRoot, "..", relativePath);
+          const targetFile = join(webRoot, "public", "city-data", city.id, relativePath.slice(`data/cities/${city.id}/`.length));
+          await mkdir(join(targetFile, ".."), { recursive: true });
+          await copyFile(sourceFile, targetFile);
+        }
+      }
+    }
     const relativePaths = new Set([
       manifest.boundary,
       ...Object.values(manifest.layers ?? {}),
@@ -216,10 +236,17 @@ async function stageCityOverlayAssets() {
     if (explicitActionValid) setLayerIfMissing("actionReadiness", explicitActionPath);
     else if (existsSync(generatedActionTarget)) setLayerIfMissing("actionReadiness", `data/cities/${city.id}/overlays/generated/action_readiness.geojson`);
     setLayerIfMissing("graphCoolingAccess", graphPath);
+    const thermalDisplayManifestPath = join(webRoot, "public", "city-data", city.id, "metadata", "thermal_display_manifest.json");
     try {
       const manifestTarget = join(webRoot, "public", "city-data", city.id, "metadata", "map_layers.json");
       await mkdir(join(manifestTarget, ".."), { recursive: true });
-      await writeFile(manifestTarget, `${JSON.stringify({ ...manifest, layers: normalizedLayers }, null, 2)}\n`);
+      await writeFile(manifestTarget, `${JSON.stringify({
+        ...manifest,
+        layers: normalizedLayers,
+        ...(existsSync(thermalDisplayManifestPath)
+          ? { thermalDisplayManifest: `data/cities/${city.id}/metadata/thermal_display_manifest.json` }
+          : {}),
+      }, null, 2)}\n`);
     } catch {
       // A missing browser manifest is still handled by the API fallback; do
       // not make an optional static optimization block the full build.
