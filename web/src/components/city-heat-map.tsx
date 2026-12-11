@@ -629,11 +629,17 @@ function scenarioActionTheme(action: ScenarioAction) {
   if (text.includes("shade")) {
     return { kind: "shade_corridor", color: "#f59e0b" };
   }
-  if (text.includes("roof") || text.includes("reflect") || text.includes("surface")) {
+  if (text.includes("cool pavement") || text.includes("cool paving")) {
+    return { kind: "cool_pavement", color: "#0f766e" };
+  }
+  if (text.includes("roof")) {
     return { kind: "cool_roof", color: "#38bdf8" };
   }
+  if (text.includes("reflect") || text.includes("cool surface") || text.includes("light surface") || text.includes("surface")) {
+    return { kind: "cool_surface", color: "#2563eb" };
+  }
   if (text.includes("cooling") || text.includes("center") || text.includes("node") || text.includes("access")) {
-    return { kind: "cooling_nodes", color: "#0ea5a4" };
+    return { kind: "cooling_access", color: "#0ea5a4" };
   }
   if (action.costStatus === "verified_unit_cost") {
     return { kind: "verified_unit_cost", color: "#2563eb" };
@@ -680,6 +686,9 @@ function scenarioActionIconKind(kind: string, fallbackText = "") {
   if (text.includes("permeable_paving") || text.includes("permeable paving") || text.includes("permeable pavement")) {
     return "permeable_paving";
   }
+  if (text.includes("cool pavement") || text.includes("cool paving")) {
+    return "cool_pavement";
+  }
   if (text.includes("transit_shade") || text.includes("transit shade") || text.includes("transit stop") || text.includes("waiting area")) {
     return "transit_shade";
   }
@@ -692,11 +701,11 @@ function scenarioActionIconKind(kind: string, fallbackText = "") {
   if (text.includes("roof")) {
     return "roof";
   }
-  if (text.includes("reflect")) {
-    return "reflect";
+  if (text.includes("cool surface") || text.includes("light surface") || text.includes("reflect")) {
+    return "cool_surface";
   }
   if (text.includes("cooling") || text.includes("node") || text.includes("access") || text.includes("pocket")) {
-    return "cooling";
+    return "cooling_access";
   }
   if (text.includes("water")) {
     return "water";
@@ -753,6 +762,14 @@ function scenarioActionIconMarkup(kind: string, fallbackText = "") {
         <path d="M17 17.2C17 16.2 18.3 15.4 18.8 14.4C19.3 15.4 20.6 16.2 20.6 17.2C20.6 18.2 19.8 19 18.8 19C17.8 19 17 18.2 17 17.2Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/>
       </svg>`;
   }
+  if (iconKind === "cool_pavement") {
+    return `
+      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M4.5 9.2L12 6L19.5 9.2V17.1L12 20L4.5 17.1V9.2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M4.8 9.3L12 12.3L19.2 9.3M12 12.3V19.6" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"/>
+        <path d="M8 14.6H9.6M14.4 14.6H16M8 16.8H9.6M14.4 16.8H16" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" opacity="0.82"/>
+      </svg>`;
+  }
   if (iconKind === "roof") {
     return `
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -772,22 +789,20 @@ function scenarioActionIconMarkup(kind: string, fallbackText = "") {
         <path d="M11.2 6.3V8.4M12.8 6.3V8.4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.7"/>
       </svg>`;
   }
-  if (iconKind === "reflect") {
+  if (iconKind === "cool_surface") {
     return `
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <circle cx="12" cy="12" r="3.4" stroke="currentColor" stroke-width="1.8"/>
-        <path d="M12 4.8V2.8M12 21.2V19.2M4.8 12H2.8M21.2 12H19.2M6.7 6.7L5.2 5.2M18.8 18.8L17.3 17.3M17.3 6.7L18.8 5.2M5.2 18.8L6.7 17.3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-        <path d="M7.2 14.8C8.2 15.8 9.6 16.4 12 16.4C14.4 16.4 15.8 15.8 16.8 14.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.78"/>
+        <path d="M5 14.6L16.8 10.6L19.2 15.4L7.4 19.4L5 14.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M8.2 13.5L10 10.2M12.3 12.1L14.1 8.8M16.4 10.8L18.2 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M7.4 19.4L5.4 17.5M19.2 15.4L17.2 13.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" opacity="0.7"/>
       </svg>`;
   }
-  if (iconKind === "cooling") {
+  if (iconKind === "cooling_access") {
     return `
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 4V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        <path d="M7.8 6.8L16.2 17.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        <path d="M16.2 6.8L7.8 17.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        <path d="M4.4 12H19.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        <path d="M12 8.5L15.7 6.4M12 8.5L8.3 6.4M12 15.5L15.7 17.6M12 15.5L8.3 17.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.82"/>
+        <path d="M5 10.1L12 5L19 10.1V18.7H5V10.1Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <path d="M9.4 18.7V13.1H14.6V18.7M12 8.2V11.8M10.2 10H13.8" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M3.3 12H5M19 12H20.7" stroke="currentColor" stroke-width="1.45" stroke-linecap="round"/>
       </svg>`;
   }
   if (iconKind === "water") {
@@ -3489,7 +3504,9 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
 
       const icon = document.createElement("span");
       icon.className = `scenario-marker-icon is-${markerData.icon}`;
-      icon.style.color = "#ffffff";
+      // Keep the semantic mark legible at a glance; the intervention color
+      // belongs to the line icon, not to an opaque generic bubble.
+      icon.style.color = markerData.color;
       appendScenarioIcon(icon, markerData.icon, markerData.label);
       visual.appendChild(icon);
 

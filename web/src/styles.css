@@ -4936,15 +4936,13 @@ body.map-fullpage-lock .sidebar-restore {
   place-items: center;
   width: 26px;
   height: 26px;
-  border: 1px solid rgba(255,255,255,0.9);
+  border: 1.5px solid color-mix(in srgb, var(--scenario-color) 72%, white);
   border-radius: 18px;
-  background:
-    radial-gradient(circle at 35% 30%, rgba(255,255,255,0.22), transparent 34%),
-    linear-gradient(180deg, color-mix(in srgb, var(--scenario-color) 84%, white), var(--scenario-color));
+  background: rgba(255, 255, 255, 0.94);
   box-shadow:
-    0 0 0 3px color-mix(in srgb, var(--scenario-color) 20%, transparent),
-    0 0 12px 3px color-mix(in srgb, var(--scenario-color) 34%, transparent),
-    0 10px 20px rgba(15, 23, 42, 0.18);
+    0 0 0 2px color-mix(in srgb, var(--scenario-color) 16%, transparent),
+    0 4px 10px color-mix(in srgb, var(--scenario-color) 22%, transparent),
+    0 5px 12px rgba(15, 23, 42, 0.13);
   animation:
     scenarioMarkerPulse 1.6s ease-in-out infinite,
     scenarioMarkerBlink 1.45s ease-in-out infinite,
@@ -4960,8 +4958,8 @@ body.map-fullpage-lock .sidebar-restore {
 .scenario-marker-visual::before {
   content: "";
   position: absolute;
-  inset: -9px;
-  border: 1px solid rgba(255,255,255,0.78);
+  inset: -5px;
+  border: 1px solid color-mix(in srgb, var(--scenario-color) 42%, transparent);
   border-radius: inherit;
   opacity: 0.42;
   animation: scenarioMarkerRing 1.2s ease-out infinite;
@@ -4971,13 +4969,10 @@ body.map-fullpage-lock .sidebar-restore {
 .scenario-marker-visual::after {
   content: "";
   position: absolute;
-  inset: 5px;
+  inset: 3px;
   border-radius: inherit;
-  background: radial-gradient(circle, rgba(255,255,255,0.62) 0%, rgba(255,255,255,0.04) 56%, transparent 72%);
-  mix-blend-mode: screen;
-  opacity: 0.4;
-  animation: scenarioMarkerGlow 1.05s ease-in-out infinite;
-  animation-delay: var(--scenario-delay);
+  border: 1px solid color-mix(in srgb, var(--scenario-color) 18%, transparent);
+  opacity: 0.75;
 }
 
 .scenario-marker.is-selected .scenario-marker-visual {
@@ -5018,6 +5013,16 @@ body.map-fullpage-lock .sidebar-restore {
   border-radius: 9px;
 }
 
+.scenario-marker-visual.is-cool_pavement,
+.scenario-marker.is-cool_pavement .scenario-marker-visual {
+  border-radius: 8px 12px 8px 12px;
+}
+
+.scenario-marker-visual.is-cool_surface,
+.scenario-marker.is-cool_surface .scenario-marker-visual {
+  border-radius: 7px 14px 7px 14px;
+}
+
 .scenario-marker-visual.is-reflect,
 .scenario-marker.is-reflect .scenario-marker-visual {
   border-radius: 18px 9px 18px 9px;
@@ -5026,6 +5031,11 @@ body.map-fullpage-lock .sidebar-restore {
 .scenario-marker-visual.is-cooling,
 .scenario-marker.is-cooling .scenario-marker-visual {
   border-radius: 999px;
+}
+
+.scenario-marker-visual.is-cooling_access,
+.scenario-marker.is-cooling_access .scenario-marker-visual {
+  border-radius: 10px 10px 14px 14px;
 }
 
 .scenario-marker-visual.is-water,
@@ -5059,8 +5069,8 @@ body.map-fullpage-lock .sidebar-restore {
   place-items: center;
   z-index: 2;
   line-height: 1;
-  color: #ffffff;
-  filter: drop-shadow(0 1px 2px rgba(255,255,255,0.7));
+  color: var(--scenario-color);
+  filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.12));
   animation: scenarioMarkerIconBlink 1.9s ease-in-out infinite;
   animation-delay: var(--scenario-delay);
 }
@@ -5107,16 +5117,34 @@ body.map-fullpage-lock .sidebar-restore {
   transform-origin: 50% 55%;
 }
 
+.scenario-marker-icon.is-cool_pavement svg,
+.scenario-action-icon.is-cool_pavement svg {
+  animation: iconPavingRipple 6.4s ease-in-out infinite;
+  transform-origin: 50% 55%;
+}
+
 .scenario-marker-icon.is-reflect svg,
 .scenario-action-icon.is-reflect svg {
   animation: iconReflectSweep 7.2s ease-in-out infinite;
   transform-origin: 50% 50%;
 }
 
+.scenario-marker-icon.is-cool_surface svg,
+.scenario-action-icon.is-cool_surface svg {
+  animation: iconReflectSweep 7.2s ease-in-out infinite;
+  transform-origin: 50% 58%;
+}
+
 .scenario-marker-icon.is-cooling svg,
 .scenario-action-icon.is-cooling svg {
   animation: iconCoolingPulse 4.8s ease-in-out infinite;
   transform-origin: 50% 50%;
+}
+
+.scenario-marker-icon.is-cooling_access svg,
+.scenario-action-icon.is-cooling_access svg {
+  animation: iconCoolingPulse 4.8s ease-in-out infinite;
+  transform-origin: 50% 56%;
 }
 
 .scenario-marker-icon.is-water svg,

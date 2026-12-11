@@ -283,6 +283,17 @@ def test_scenario_marker_zoom_scaling_is_visible_and_maplibre_safe():
     assert "width: 26px;" in styles
 
 
+def test_scenario_markers_use_semantic_intervention_icons_not_generic_bubbles():
+    root = Path(__file__).parents[1]
+    component = (root / "web/src/components/city-heat-map.tsx").read_text()
+    styles = (root / "web/src/styles.css").read_text()
+    for icon_kind in ("cool_pavement", "cool_surface", "cooling_access", "permeable_paving"):
+        assert f'iconKind === "{icon_kind}"' in component
+        assert f"is-{icon_kind}" in styles
+    assert 'icon.style.color = markerData.color' in component
+    assert "background: rgba(255, 255, 255, 0.94);" in styles
+
+
 def test_city_switch_resets_city_scoped_map_layers_and_source_selection():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     city_reset = component.split("// Layer visibility is city-scoped.", 1)[1].split("}, [data.cityId]);", 1)[0]
