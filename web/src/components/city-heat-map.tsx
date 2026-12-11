@@ -1709,9 +1709,15 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   // shows the current 11-action spatial catalog. Only a scenario with real
   // target IDs/bounds may be used as a fallback.
   const atlasScenario = spatialScenario ?? (
-    explicitlySelectedScenario && scenarioSpatialActionCount(explicitlySelectedScenario) > 0
-      ? explicitlySelectedScenario
-      : null
+    // If the preview endpoint is temporarily unavailable, use the first
+    // already-loaded spatial scenario from the shared scenarios contract.
+    // This keeps the atlas useful without inventing geometry or falling back
+    // to a legacy action list that has no target lineage.
+    selectedScenario && scenarioSpatialActionCount(selectedScenario) > 0
+      ? selectedScenario
+      : explicitlySelectedScenario && scenarioSpatialActionCount(explicitlySelectedScenario) > 0
+        ? explicitlySelectedScenario
+        : null
   );
   const scenarioGrid = useMemo(
     () => buildScenarioInterventionGrid(atlasScenario, renderActionReadinessGeojson),

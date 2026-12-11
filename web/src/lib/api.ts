@@ -174,9 +174,11 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     ?? await loadGeojson(`data/cities/${cityId}/boundary/municipal_boundary.geojson`);
   const heat = await loadGeojson(manifest.layers?.cheeger);
   const cooling = await loadGeojson(manifest.layers?.coolingAccess);
+  const observedHeat = await loadGeojson(manifest.layers?.observedHeat);
+  const fiedlerPartition = await loadGeojson(manifest.layers?.fiedlerPartition);
   const action = await loadGeojson(manifest.layers?.actionReadiness)
     ?? await loadGeojson(`data/cities/${cityId}/overlays/generated/action_readiness.geojson`);
-  if (!boundary && !heat && !cooling && !action) {
+  if (!boundary && !heat && !cooling && !observedHeat && !fiedlerPartition && !action) {
     throw new Error(`Static city package unavailable for ${cityId}; no boundary or registered map layer was served.`);
   }
   const overlayUrl = (relativePath: string | undefined) => relativePath ? staticCityAssetUrl(cityId, relativePath) : null;
@@ -185,7 +187,7 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     coolingAccessUrl: overlayUrl(manifest.layers?.coolingAccess),
     actionReadinessUrl: overlayUrl(manifest.layers?.actionReadiness)
       ?? (action ? staticCityAssetUrl(cityId, `data/cities/${cityId}/overlays/generated/action_readiness.geojson`) : null),
-    observedHeatUrl: null,
+    observedHeatUrl: overlayUrl(manifest.layers?.observedHeat),
     fiedlerPartitionUrl: overlayUrl(manifest.layers?.fiedlerPartition),
   };
   const boundaryGeometry = boundaryGeometryPoints(boundary);
@@ -209,7 +211,8 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     accessGeojson: cooling ?? empty,
     actionReadinessGeojson: action,
     overlayAssets,
-    fiedlerPartitionGeojson: null,
+    fiedlerPartitionGeojson: fiedlerPartition,
+    observedHeatGeojson: observedHeat,
     thermalSources: [],
     advancedLayers: [],
     liveThermalAdapter: {

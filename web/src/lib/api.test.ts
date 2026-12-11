@@ -107,7 +107,7 @@ describe("api client", () => {
   });
 
   it("falls back to bundled city assets when both API map contracts are rejected", async () => {
-    const manifest = { cityId: "boston", boundary: "data/cities/boston/boundary/municipal_boundary.geojson", layers: { cheeger: "data/cities/boston/overlays/cheeger_bottleneck.geojson", coolingAccess: "data/cities/boston/overlays/cooling_access.geojson" } };
+    const manifest = { cityId: "boston", boundary: "data/cities/boston/boundary/municipal_boundary.geojson", layers: { cheeger: "data/cities/boston/overlays/cheeger_bottleneck.geojson", coolingAccess: "data/cities/boston/overlays/cooling_access.geojson", observedHeat: "data/cities/boston/overlays/observed_heat.geojson" } };
     const boundary = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: {} }] };
     const empty = { type: "FeatureCollection", features: [] };
     const fetchMock = vi.fn<typeof fetch>()
@@ -123,7 +123,7 @@ describe("api client", () => {
   });
 
   it("hydrates static city layers when production API returns metadata without overlays", async () => {
-    const manifest = { cityId: "boston", boundary: "data/cities/boston/boundary/municipal_boundary.geojson", layers: { cheeger: "data/cities/boston/overlays/cheeger_bottleneck.geojson", coolingAccess: "data/cities/boston/overlays/cooling_access.geojson" } };
+    const manifest = { cityId: "boston", boundary: "data/cities/boston/boundary/municipal_boundary.geojson", layers: { cheeger: "data/cities/boston/overlays/cheeger_bottleneck.geojson", coolingAccess: "data/cities/boston/overlays/cooling_access.geojson", observedHeat: "data/cities/boston/overlays/observed_heat.geojson" } };
     const boundary = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: {} }] };
     const cooling = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: {} }] };
     const fetchMock = vi.fn<typeof fetch>()
@@ -140,6 +140,7 @@ describe("api client", () => {
     expect(map.cityId).toBe("boston");
     expect(map.truthMode.headline).toBe("Bundled asset fallback");
     expect(map.boundaryGeojson).toEqual(boundary);
+    expect(map.observedHeatGeojson).not.toBeNull();
     expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(4);
   });
 
