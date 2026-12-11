@@ -28,6 +28,12 @@ def test_local_browser_api_base_cannot_bypass_the_local_proxy():
     assert "configuredApiBaseUrl" in api
 
 
+def test_local_python_map_route_keeps_full_layers_and_serverless_route_is_bounded():
+    api = (Path(__file__).parents[1] / "api/main.py").read_text()
+    assert "loader = city_map_http_payload if is_serverless_runtime() else city_map_payload" in api
+    assert "payload = await run_in_threadpool(loader, city_id)" in api
+
+
 def test_app_shell_exposes_hierarchical_current_location_not_only_a_highlight():
     root = Path(__file__).parents[1]
     router = (root / "web/src/router.tsx").read_text()

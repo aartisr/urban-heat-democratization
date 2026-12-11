@@ -3864,7 +3864,13 @@ async def mitigation_lab_calibration_gate():
 @app.get("/api/v1/cities/{city_id}/map", response_model=None)
 async def city_map(city_id: str):
     try:
-        payload = await run_in_threadpool(city_map_http_payload, city_id)
+        # Local development must expose the complete registered layer
+        # contract. The bounded manifest is specifically for short-lived
+        # serverless responses; using it locally strips the thermal surface
+        # before the browser can render it and has no reliable lazy URL for
+        # every thermal source. Keep the two transport policies explicit.
+        loader = city_map_http_payload if is_serverless_runtime() else city_map_payload
+        payload = await run_in_threadpool(loader, city_id)
         merged = _merge_live_thermal_sources(payload, city_id)
         # City map payloads can contain thousands of GeoJSON features. FastAPI's
         # response-model validation walks every coordinate and property on the
