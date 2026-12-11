@@ -112,8 +112,16 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     if (!relativePath) return null;
     const response = await fetch(staticCityAssetUrl(cityId, relativePath), { signal });
     if (!response.ok) return null;
-    const payload = await response.json();
-    return payload?.type === "FeatureCollection" && Array.isArray(payload.features) ? payload as GeoJsonFeatureCollection : null;
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("json") && !contentType.includes("geo+json")) return null;
+    let payload: unknown;
+    try {
+      payload = await response.json();
+    } catch {
+      return null;
+    }
+    const candidate = payload as { type?: unknown; features?: unknown[] } | null;
+    return candidate?.type === "FeatureCollection" && Array.isArray(candidate.features) ? candidate as GeoJsonFeatureCollection : null;
   };
   const boundary = await loadGeojson(manifest.boundary)
     ?? await loadGeojson(`data/cities/${cityId}/boundary/municipal_boundary.geojson`);

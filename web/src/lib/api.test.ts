@@ -113,9 +113,9 @@ describe("api client", () => {
     const fetchMock = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(new Response("{}", { status: 402 }))
       .mockResolvedValueOnce(new Response("{}", { status: 402 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200 }))
-      .mockResolvedValueOnce(new Response(JSON.stringify(boundary), { status: 200 }))
-      .mockImplementation(async () => new Response(JSON.stringify(empty), { status: 200 }));
+      .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(boundary), { status: 200, headers: { "Content-Type": "application/geo+json" } }))
+      .mockImplementation(async () => new Response(JSON.stringify(empty), { status: 200, headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
     const map = await getCityMap("boston");
     expect(map.truthMode.headline).toBe("Bundled asset fallback");

@@ -184,6 +184,16 @@ def test_deploy_asset_validator_passes_against_the_current_contract():
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_production_build_validates_static_city_output_after_vite_build():
+    root = Path(__file__).parents[1]
+    package = json.loads((root / "web/package.json").read_text())
+    assert "validate_static_city_output.mjs" in package["scripts"]["build"]
+    validator = (root / "scripts/validate_static_city_output.mjs").read_text()
+    assert '"city-data"' in validator
+    assert "map_layers.json" in validator
+    assert "Static city asset output is incomplete" in validator
+
+
 def test_city_directory_has_generated_catalog_fallback_and_truthful_api_states():
     root = Path(__file__).parents[1]
     api = (root / "web/src/lib/api.ts").read_text()
