@@ -298,6 +298,14 @@ def test_atlas_prefers_spatially_eligible_scenarios_without_rewriting_history():
     assert "Historical records are retained for auditability" in component
 
 
+def test_atlas_requests_a_spatial_preview_even_without_saved_scenario_history():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    preview_block = component.split("const controller = new AbortController();", 1)[1].split(".then((preview)", 1)[0]
+    assert "selectedScenario?.budgetUsd ?? 250000" in preview_block
+    assert 'selectedScenario?.planningMode ?? "best_under_budget"' in preview_block
+    assert 'previewWhatIfScenario(data.cityId, budgetUsd, planningMode' in preview_block
+
+
 def test_action_readiness_map_field_is_declared_in_api_response_contract():
     api = (Path(__file__).parents[1] / "api/main.py").read_text()
     assert "actionReadinessGeojson: dict[str, object] | None = None" in api

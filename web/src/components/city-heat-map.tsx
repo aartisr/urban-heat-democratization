@@ -1583,14 +1583,16 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   // exact cells when the city artifact supports them, without mutating the
   // saved record or silently inventing geometry.
   useEffect(() => {
-    if (!selectedScenario) {
-      setSpatialScenario(null);
-      setSpatialScenarioStatus("idle");
-      return;
-    }
     const controller = new AbortController();
     setSpatialScenarioStatus("loading");
-    void previewWhatIfScenario(data.cityId, selectedScenario.budgetUsd, selectedScenario.planningMode, { label: selectedScenario.label }, controller.signal)
+    const budgetUsd = selectedScenario?.budgetUsd ?? 250000;
+    const planningMode = selectedScenario?.planningMode ?? "best_under_budget";
+    const label = selectedScenario?.label ?? "Atlas spatial preview";
+    // The atlas must not depend on durable scenario history being present in
+    // a fresh/serverless deployment. Use the selected saved scenario when it
+    // exists; otherwise compute the same read-only spatial preview contract
+    // used by the scenario page with an explicit default budget/mode.
+    void previewWhatIfScenario(data.cityId, budgetUsd, planningMode, { label }, controller.signal)
       .then((preview) => {
         if (controller.signal.aborted) return;
         setSpatialScenario(preview);
