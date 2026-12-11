@@ -273,6 +273,14 @@ def test_maplibre_visibility_is_derived_from_lens_not_raw_toggle_state():
     assert "renderActionReadinessGeojson" in component.split("effectiveShowThermalSurface,", 1)[1].split("showBoundary", 1)[0]
 
 
+def test_scenario_grid_source_is_registered_before_its_layers():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    source_index = component.index('map.addSource("scenario-interventions"')
+    fill_index = component.index('id: "scenario-interventions-grid-fill"')
+    line_index = component.index('id: "scenario-interventions-grid-line"')
+    assert source_index < fill_index < line_index
+
+
 def test_action_readiness_map_field_is_declared_in_api_response_contract():
     api = (Path(__file__).parents[1] / "api/main.py").read_text()
     assert "actionReadinessGeojson: dict[str, object] | None = None" in api
@@ -282,10 +290,10 @@ def test_map_never_presents_polygon_centroids_as_intervention_sites():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     assert "const scenarioMapMarkers = useMemo<ScenarioMapMarker[]>(() => [], []);" in component
     assert 'updateLayerVisibility("scenario-interventions-circle", false);' in component
-    assert "Ranked planning actions are shown in the analysis panel; the map contains no verified intervention sites." in component
+    assert "Only then can this zone-level hypothesis become a site-level recommendation." in component
     assert "Markers show recommended action types" not in component
     assert 'setActiveControlTab("actions")' in component
-    assert "Select a ranked heat or cooling-access polygon to generate a ranked planning list." in component
+    assert "Select a ranked heat or cooling-access polygon to generate the ranked action set." in component
     assert "Ranked recommendation for this evidence area" in component
     assert "Required before site recommendation" in component
 

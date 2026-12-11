@@ -3034,6 +3034,18 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         });
       }
 
+      // Register the shared scenario source before any scenario layer. The
+      // source starts empty and is populated by the scenario-grid resolver
+      // after the map is ready; registering layers first makes MapLibre reject
+      // the overlay while leaving the rest of the atlas usable.
+      map.addSource("scenario-interventions", {
+        type: "geojson",
+        data: {
+          type: "FeatureCollection",
+          features: [],
+        } as any,
+      });
+
       map.addLayer({
         id: "scenario-interventions-grid-fill",
         type: "fill",
@@ -3109,13 +3121,6 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         },
       });
 
-      map.addSource("scenario-interventions", {
-        type: "geojson",
-        data: {
-          type: "FeatureCollection",
-          features: [],
-        } as any,
-      });
       map.addLayer({
         id: "scenario-interventions-circle",
         type: "circle",
