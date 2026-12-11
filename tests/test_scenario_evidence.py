@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from core.city_strategies import attach_spatial_evidence, validate_intervention_applicability_catalog
-from core.scenario_evidence import resolve_scenario_evidence
+from core.scenario_evidence import _catalog_context, resolve_scenario_evidence
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +48,29 @@ def test_review_city_fails_closed_without_promoting_candidate_targets():
     assert context.available is False
     assert context.status == "review_only"
     assert context.targets == ()
+
+
+def test_deploy_safe_catalog_preserves_bounded_target_lineage():
+    context = _catalog_context(ROOT, "chicago")
+
+    assert context is not None
+    assert context.available is True
+    assert context.status == "ready_catalog_fallback"
+    assert context.eligible_target_count == 256
+    assert all(target.target_id.startswith("chicago:") for target in context.targets)
+    assert all(target.geometry_bounds is not None for target in context.targets)
+    assert context.diagnostics
+
+
+def test_bundled_legacy_city_uses_catalog_without_unlocking_review_only_city():
+    resolve_scenario_evidence.cache_clear()
+    legacy = resolve_scenario_evidence(str(ROOT), "chicago")
+    review = resolve_scenario_evidence(str(ROOT), "tokyo")
+
+    assert legacy.available is True
+    assert legacy.status == "ready_catalog_fallback"
+    assert legacy.evidence_scope == "coverage_constrained_review"
+    assert review.available is False
 
 
 def test_spatial_lineage_accepts_serialized_target_context():

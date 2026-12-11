@@ -9,7 +9,7 @@ city-name conditionals.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, replace
 from functools import lru_cache
 import hashlib
 import json
@@ -130,6 +130,79 @@ def _load_payload(root: Path, relative_path: str) -> tuple[Path | None, dict[str
     return candidate, payload, None
 
 
+def _catalog_context(root: Path, city_id: str) -> ScenarioEvidenceContext | None:
+    """Load the compact deploy-safe target catalog when overlays are absent.
+
+    Vercel intentionally excludes large overlay GeoJSON from the Python
+    function.  The catalog contains only the bounded target metadata needed
+    by scenario allocation (IDs, scores, bounds, and provenance), so request
+    time evidence resolution remains deterministic without re-bundling map
+    geometry.
+    """
+    catalog_path = root / "data" / "scenario_spatial_catalog.json"
+    try:
+        payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    city_payload = payload.get("cities", {}).get(city_id) if isinstance(payload, dict) else None
+    if not isinstance(city_payload, dict):
+        return None
+    raw_targets = city_payload.get("targets")
+    if not isinstance(raw_targets, list):
+        return None
+    targets: list[ScenarioTarget] = []
+    for raw in raw_targets:
+        if not isinstance(raw, dict):
+            continue
+        bounds = raw.get("geometry_bounds", raw.get("geometryBounds"))
+        normalized_bounds = tuple(float(value) for value in bounds) if isinstance(bounds, list) and len(bounds) == 4 and all(isinstance(value, (int, float)) for value in bounds) else None
+        target_id = raw.get("target_id", raw.get("targetId"))
+        if not isinstance(target_id, str) or normalized_bounds is None:
+            continue
+        targets.append(ScenarioTarget(
+            target_id=target_id,
+            city_id=city_id,
+            component_id=str(raw.get("component_id", raw.get("componentId", "unscoped"))),
+            action_readiness_score=float(raw.get("action_readiness_score", raw.get("actionReadinessScore", 0)) or 0),
+            action_readiness_class=str(raw["action_readiness_class"]) if raw.get("action_readiness_class") is not None else None,
+            cooling_access_score=float(raw["cooling_access_score"]) if isinstance(raw.get("cooling_access_score"), (int, float)) else None,
+            cheeger_priority=float(raw["cheeger_priority"]) if isinstance(raw.get("cheeger_priority"), (int, float)) else None,
+            fiedler_leverage=float(raw["fiedler_leverage"]) if isinstance(raw.get("fiedler_leverage"), (int, float)) else None,
+            source_artifact_id=str(raw.get("source_artifact_id", raw.get("sourceArtifactId", city_payload.get("sourceArtifactId", "scenario-spatial-catalog")))),
+            source_checksum=str(raw.get("source_checksum", raw.get("sourceChecksum", city_payload.get("sourceChecksum", "catalog")))),
+            truth_status=str(raw.get("truth_status", raw.get("truthStatus", "derived_planning_proxy"))),
+            source_feature_id=str(raw.get("source_feature_id", raw.get("sourceFeatureId", target_id))),
+            geometry_bounds=normalized_bounds,
+        ))
+    if not targets:
+        return None
+    targets.sort(key=lambda target: (-target.action_readiness_score, target.component_id, target.target_id))
+    limitations = tuple(str(item) for item in city_payload.get("limitations", []) if isinstance(item, str)) or (
+        "Spatial targets were loaded from the compact deploy-safe catalog; full overlay geometry remains a browser asset.",
+        "Action Readiness is a derived comparative investigation priority, not a measured temperature or health outcome.",
+    )
+    return ScenarioEvidenceContext(
+        schema_version=int(city_payload.get("schemaVersion", SCENARIO_EVIDENCE_SCHEMA_VERSION)),
+        city_id=city_id,
+        release_stage="bundled",
+        evidence_scope="full_study",
+        truth_status=str(city_payload.get("truthStatus", "promoted_evidence")),
+        mode="spectral_action_readiness",
+        available=True,
+        status="ready_catalog_fallback",
+        rule_version=str(city_payload.get("ruleVersion", SCENARIO_EVIDENCE_RULE_VERSION)),
+        source_artifact_id=str(city_payload.get("sourceArtifactId", "scenario-spatial-catalog")),
+        source_checksum=str(city_payload.get("sourceChecksum", "catalog")),
+        score_field="street_intervention_signal",
+        target_count=int(city_payload.get("targetCount", len(targets)) or len(targets)),
+        eligible_target_count=len(targets),
+        component_count=len({target.component_id for target in targets}),
+        targets=tuple(targets[:MAX_SCENARIO_TARGETS]),
+        limitations=limitations,
+        diagnostics=("Full overlay geometry was unavailable to the serverless function; compact spatial target metadata was used.",),
+    )
+
+
 def _derived_action_features(cooling_payload: dict[str, object], *, cheeger_weight: float = 0.0) -> list[dict[str, object]]:
     features = [feature for feature in cooling_payload.get("features", []) if isinstance(feature, dict)]
     temperatures = [
@@ -228,6 +301,24 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
     if manifest is None:
         return _empty_context(key, status="manifest_unavailable", diagnostics=diagnostics, release_stage=release_stage, evidence_scope=evidence_scope)
     if release_stage != "bundled":
+        # Some already-bundled cities still carry the legacy thermal-only
+        # release manifest after their large overlay paths were removed from
+        # the serverless bundle.  The compact catalog is the explicit,
+        # checksum-bound spatial contract for that migration path.  Use it
+        # only for bundled profiles; review-only cities (London/Tokyo) still
+        # fail closed until their evidence is promoted.
+        if profile.bundled and release.get("mode") == "thermal_only_legacy":
+            catalog = _catalog_context(root, key)
+            if catalog is not None:
+                return replace(
+                    catalog,
+                    release_stage=release_stage,
+                    evidence_scope="coverage_constrained_review",
+                    truth_status="coverage_constrained_review",
+                    limitations=tuple(catalog.limitations) + (
+                        "This city is using a legacy thermal-only release contract; spatial targets are bounded planning candidates and do not upgrade the citywide thermal release.",
+                    ),
+                )
         return _empty_context(key, status="review_only" if release_stage == "validated_review" else "not_releasable", diagnostics=diagnostics or ["City is not released for spatial scenario recommendations."], release_stage=release_stage, evidence_scope=evidence_scope, truth_status="review_only" if release_stage == "validated_review" else "not_released")
     if release.get("valid") is not True or report.get("valid") is not True:
         return _empty_context(key, status="contract_error", diagnostics=diagnostics or ["City release contract is invalid."], release_stage=release_stage, evidence_scope=evidence_scope)
@@ -235,9 +326,15 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
     role = "actionReadiness" if manifest.layers.get("actionReadiness") else "coolingAccess"
     relative_path = manifest.layers.get(role)
     if not relative_path:
+        catalog = _catalog_context(root, key)
+        if catalog is not None:
+            return catalog
         return _empty_context(key, status="action_readiness_missing", diagnostics=["No Action Readiness or derivable cooling-access layer is registered."], release_stage=release_stage, evidence_scope=evidence_scope)
     path, payload, load_error = _load_payload(root, relative_path)
     if load_error or path is None or payload is None:
+        catalog = _catalog_context(root, key)
+        if catalog is not None:
+            return catalog
         return _empty_context(key, status="artifact_unavailable", diagnostics=[load_error or "Action Readiness artifact is unavailable."], release_stage=release_stage, evidence_scope=evidence_scope)
 
     cheeger_features: list[dict[str, object]] = []
