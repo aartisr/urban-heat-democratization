@@ -5,6 +5,7 @@ import type { CityComparisonMapData, CityMapData, CityMapOverlay, PlanningMode, 
 import { loadMapLibre } from "../../../lib/load-maplibre";
 import { COMPARISON_BUDGET_PRESETS, comparisonClaimBoundary, comparisonScenarioTitle } from "../domain/evidence-policy";
 import { modelPlanningPriority } from "../engine/planning-priority";
+import { buildScenarioTargetZones, type ScenarioTargetZone } from "../domain/target-zones";
 
 type ComparisonView = "side-by-side" | "difference";
 type MobileView = "baseline" | "scenario" | "difference";
@@ -221,7 +222,7 @@ function StreetMapContext({ bounds, onStatus }: { bounds: NonNullable<CityMapDat
 }
 
 function MiniMap({
-  label, cityName, boundary, overlays, contextOverlays, values, maxValue, selectedId, onSelect, kind, bounds, camera, onCameraChange, showStreetContext, selectedTargetBounds,
+  label, cityName, boundary, overlays, contextOverlays, values, maxValue, selectedId, onSelect, kind, bounds, camera, onCameraChange, showStreetContext, selectedTargetBounds, targetZones,
 }: {
   label: string;
   cityName: string;
@@ -238,6 +239,7 @@ function MiniMap({
   onCameraChange: (next: MapCamera) => void;
   showStreetContext: boolean;
   selectedTargetBounds?: [number, number, number, number] | null;
+  targetZones: ScenarioTargetZone[];
 }) {
   const dragRef = useRef<{ clientX: number; clientY: number; camera: MapCamera; moved: boolean } | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -326,7 +328,32 @@ function MiniMap({
       context.strokeRect(topLeft.x, topLeft.y, bottomRight.x - topLeft.x, bottomRight.y - topLeft.y);
       context.restore();
     }
-  }, [boundary, bounds, canvasSize.height, canvasSize.width, contextOverlays, kind, maxValue, overlays, safeCamera.x, safeCamera.y, selectedId, selectedTargetBounds, span, values]);
+    for (const zone of targetZones) {
+      const [minLng, minLat, maxLng, maxLat] = zone.bounds;
+      const topLeft = toCanvas({ x: minLng, y: maxLat });
+      const bottomRight = toCanvas({ x: maxLng, y: minLat });
+      const width = Math.max(2, bottomRight.x - topLeft.x);
+      const height = Math.max(2, bottomRight.y - topLeft.y);
+      context.save();
+      context.fillStyle = `${zone.color}18`;
+      context.fillRect(topLeft.x, topLeft.y, width, height);
+      context.setLineDash([5, 3]);
+      context.strokeStyle = zone.color;
+      context.lineWidth = 2;
+      context.strokeRect(topLeft.x, topLeft.y, width, height);
+      context.setLineDash([]);
+      context.fillStyle = zone.color;
+      context.beginPath();
+      context.arc(topLeft.x + 9, topLeft.y + 9, 8, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = "#fff";
+      context.font = "700 10px system-ui, sans-serif";
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.fillText(String(zone.order), topLeft.x + 9, topLeft.y + 9);
+      context.restore();
+    }
+  }, [boundary, bounds, canvasSize.height, canvasSize.width, contextOverlays, kind, maxValue, overlays, safeCamera.x, safeCamera.y, selectedId, selectedTargetBounds, span, targetZones, values]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -407,6 +434,7 @@ export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMo
   const overlays = cityMap.heatZones;
   const isExactBudgetScenario = scenario?.cityId === cityMap.cityId && scenario.budgetUsd === budgetUsd && scenario.planningMode === planningMode;
   const comparisonScenario = isExactBudgetScenario ? scenario : null;
+  const targetZones = useMemo(() => buildScenarioTargetZones(comparisonScenario?.recommendedActions ?? []), [comparisonScenario]);
   const comparison = useMemo(() => comparisonScenario ? modelPlanningPriority(overlays.map((overlay) => ({ id: overlay.id, baseline: overlay.score })), comparisonScenario) : null, [comparisonScenario, overlays]);
   const baselineById = useMemo(() => new Map(overlays.map((overlay) => [overlay.id, overlay.score])), [overlays]);
   const scenarioById = useMemo(() => new Map(comparison?.cells.map((cell) => [cell.id, cell.scenario]) ?? []), [comparison]);
@@ -428,7 +456,7 @@ export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMo
   }
 
   const drawableBounds = comparisonBounds ?? cityMap.bounds;
-  const mapProps = { cityName: cityMap.cityName, boundary: cityMap.boundary, overlays, contextOverlays: showCoolingContext ? cityMap.accessZones : [], selectedId, onSelect: setSelectedId, bounds: drawableBounds, camera, onCameraChange: setCamera, showStreetContext, selectedTargetBounds };
+  const mapProps = { cityName: cityMap.cityName, boundary: cityMap.boundary, overlays, contextOverlays: showCoolingContext ? cityMap.accessZones : [], selectedId, onSelect: setSelectedId, bounds: drawableBounds, camera, onCameraChange: setCamera, showStreetContext, selectedTargetBounds, targetZones };
   const baselineMap = <MiniMap label="Before · baseline evidence and priority" values={baselineById} maxValue={maxPriority} kind="priority" {...mapProps} />;
   const scenarioMap = <MiniMap label={`After · ${comparisonScenarioTitle("planning", "priority")}`} values={scenarioById} maxValue={maxPriority} kind="priority" {...mapProps} />;
   const differenceMap = <MiniMap label="Difference · modeled priority reduction" values={deltaById} maxValue={maxReduction} kind="difference" {...mapProps} />;
@@ -455,6 +483,11 @@ export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMo
         {showingDifference ? <><span><i className="is-change-low" />Smaller modeled change</span><span><i className="is-change-high" />Larger modeled change</span><span className="scenario-comparison-legend-note">Select a cell to see its value</span></> : <><span><i className="is-low" />Lower priority</span><span><i className="is-medium" />Moderate priority</span><span><i className="is-high" />Higher priority</span><span className="scenario-comparison-legend-note">Same scale before and after</span></>}
         {showCoolingContext ? <span><i className="is-context" />Cooling-access context</span> : null}
       </div>
+      {targetZones.length > 0 ? <section className="scenario-comparison-target-zones" aria-label="Scenario intervention investigation zones">
+        <div><strong>Intervention investigation zones</strong><span>Linked to the numbered outlines on both maps</span></div>
+        <div className="scenario-comparison-target-zone-list">{targetZones.map((zone) => <span key={zone.id}><i style={{ backgroundColor: zone.color }}>{zone.order}</i>{zone.label}</span>)}</div>
+        <p>These are source-backed areas for investigation from the scenario evidence. They are not approved project sites, installation footprints, or a claim that every action applies across the whole zone.</p>
+      </section> : comparisonScenario ? <p className="scenario-comparison-target-zones-empty">This scenario has no action geometry that can be honestly mapped yet. The actions remain available in the ledger, but no location is invented.</p> : null}
       {cityMap.accessZones.length > 0 ? <p className="scenario-comparison-context-note">{showCoolingContext ? "The pale grid is a separate, derived cooling-access layer. It is context only: colored polygons remain the only Cheeger-priority scores in this comparison." : "Showing only scored Cheeger-priority polygons. Turn on Cooling-access context to inspect the separate, derived study grid without mixing its values into this scale."}</p> : null}
       {compact ? <><div className="scenario-comparison-mobile-tabs" role="tablist" aria-label="Mobile comparison view">{(["baseline", "scenario", "difference"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={mobileView === tab} className={mobileView === tab ? "active" : ""} onClick={() => setMobileView(tab)}>{tab === "baseline" ? "Before" : tab === "scenario" ? "Scenario" : "Difference"}</button>)}</div>{mobileView === "baseline" ? baselineMap : comparison ? mobileView === "scenario" ? scenarioMap : differenceMap : requiredMap}</> : view === "side-by-side" ? <div className="scenario-comparison-maps">{baselineMap}{comparison ? scenarioMap : requiredMap}</div> : comparison ? <div className="scenario-comparison-difference">{differenceMap}<div className="scenario-comparison-difference-copy"><strong>{Math.round((comparison.changedHighPriorityShare || 0) * 100)}% of high-priority cells change in this planning model.</strong><p>The displayed difference is a bounded allocation-and-evidence-weighted priority change. It does not predict degrees Celsius, project approval, or an observed outcome.</p></div></div> : requiredMap}
       {showingDifference && comparison && comparisonScenario ? <section className="scenario-comparison-value" aria-labelledby="comparison-value-title"><div><span className="eyebrow">Decision value</span><h3 id="comparison-value-title">From a static heat signal to an auditable investment question.</h3><p>Every displayed change comes from the same scored geography, the selected ${comparisonScenario.budgetUsd.toLocaleString()} scenario, and its recorded evidence mix. The number inside each teal cell is the modeled reduction in planning-priority points.</p></div><dl><div><dt>Priority shift</dt><dd>−{differenceMetrics.average.toFixed(1)}</dd><small>average points per scored cell</small></div><div><dt>Cells affected</dt><dd>{differenceMetrics.changed}/{overlays.length}</dd><small>same cells, same comparison scale</small></div><div><dt>Evidence basis</dt><dd>{comparisonScenario.evidenceSummary.verifiedUnitCostCount}</dd><small>verified unit-cost inputs</small></div><div><dt>Budget coverage</dt><dd>{Math.round(comparisonScenario.allocationSummary.allocationCoveragePct * 100)}%</dd><small>of the documented scenario package</small></div></dl><p className="scenario-comparison-value-boundary">This is the project’s planning value: it makes assumptions, evidence quality, budget scale, and spatial consequences inspectable together. It does not claim that these point changes are degrees of temperature reduction or completed projects.</p></section> : null}

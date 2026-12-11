@@ -1752,6 +1752,14 @@ body.is-resizing-sidebar {
 .scenario-comparison-legend .is-change-high { background: #0f766e; }
 .scenario-comparison-legend-note { color: #365963; font-weight: 600; }
 .scenario-comparison-context-note { margin: -7px 0 0; color: #55717c; font-size: 12px; line-height: 1.45; }
+.scenario-comparison-target-zones { display: grid; gap: 7px; padding: 11px 13px; border: 1px solid rgba(15, 118, 110, .22); border-radius: 12px; background: rgba(240, 253, 250, .72); color: #134e4a; }
+.scenario-comparison-target-zones > div:first-child { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.scenario-comparison-target-zones > div:first-child span { color: #55717c; font-size: 12px; }
+.scenario-comparison-target-zone-list { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+.scenario-comparison-target-zone-list span { display: inline-flex; align-items: center; gap: 5px; color: #164e63; font-size: 12px; font-weight: 750; }
+.scenario-comparison-target-zone-list i { display: inline-grid; width: 19px; height: 19px; place-items: center; border-radius: 999px; color: #fff; font-size: 11px; font-style: normal; }
+.scenario-comparison-target-zones p,
+.scenario-comparison-target-zones-empty { margin: 0; color: #365963; font-size: 12px; line-height: 1.45; }
 .scenario-comparison-mobile-tabs { display: none; }
 .scenario-comparison-maps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .scenario-comparison-map {
