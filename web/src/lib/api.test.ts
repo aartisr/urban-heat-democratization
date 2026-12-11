@@ -105,6 +105,22 @@ describe("api client", () => {
     expect(map.liveThermalAdapter.status).toBe("unavailable");
   });
 
+  it("falls back to bundled city assets when both API map contracts are rejected", async () => {
+    const manifest = { cityId: "boston", boundary: "data/cities/boston/boundary/municipal_boundary.geojson", layers: { cheeger: "data/cities/boston/overlays/cheeger_bottleneck.geojson", coolingAccess: "data/cities/boston/overlays/cooling_access.geojson" } };
+    const boundary = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: {} }] };
+    const empty = { type: "FeatureCollection", features: [] };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response("{}", { status: 402 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 402 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(boundary), { status: 200 }))
+      .mockImplementation(async () => new Response(JSON.stringify(empty), { status: 200 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const map = await getCityMap("boston");
+    expect(map.truthMode.headline).toBe("Bundled asset fallback");
+    expect(map.boundaryGeojson).toEqual(boundary);
+  });
+
   it("retries idempotent GET requests on transient failures", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

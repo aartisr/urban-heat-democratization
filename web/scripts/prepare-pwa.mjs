@@ -58,6 +58,15 @@ async function stageCityOverlayAssets() {
       // Their registered artifacts below still need to be staged.
       manifest = { layers: {} };
     }
+    // Copy the manifest itself so the browser can reconstruct a bounded map
+    // directly from immutable city assets when the API function is degraded.
+    try {
+      const manifestTarget = join(webRoot, "public", "city-data", city.id, "metadata", "map_layers.json");
+      await mkdir(join(manifestTarget, ".."), { recursive: true });
+      await copyFile(manifestPath, manifestTarget);
+    } catch {
+      // The API remains authoritative for cities without a manifest.
+    }
     const relativePaths = new Set([
       manifest.boundary,
       ...Object.values(manifest.layers ?? {}),

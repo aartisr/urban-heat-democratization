@@ -85,6 +85,62 @@ function normalizeCityMap(payload: CityMapData): CityMapData {
   };
 }
 
+function staticCityAssetUrl(cityId: string, relativePath: string): string {
+  const scoped = relativePath.replace(/^data\/cities\/[A-Za-z0-9_-]+\//, "");
+  return `/city-data/${encodeURIComponent(cityId)}/${scoped.split("/").map(encodeURIComponent).join("/")}`;
+}
+
+async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal): Promise<CityMapData> {
+  const manifestResponse = await fetch(`/city-data/${encodeURIComponent(cityId)}/metadata/map_layers.json`, { signal });
+  if (!manifestResponse.ok) throw new ApiError(`Static city assets unavailable (${manifestResponse.status})`, manifestResponse.status, null, null);
+  const manifest = await manifestResponse.json() as { cityId?: string; boundary?: string; layers?: Record<string, string> };
+  const loadGeojson = async (relativePath: string | undefined): Promise<GeoJsonFeatureCollection | null> => {
+    if (!relativePath) return null;
+    const response = await fetch(staticCityAssetUrl(cityId, relativePath), { signal });
+    if (!response.ok) return null;
+    const payload = await response.json();
+    return payload?.type === "FeatureCollection" && Array.isArray(payload.features) ? payload as GeoJsonFeatureCollection : null;
+  };
+  const boundary = await loadGeojson(manifest.boundary);
+  const heat = await loadGeojson(manifest.layers?.cheeger);
+  const cooling = await loadGeojson(manifest.layers?.coolingAccess);
+  const action = await loadGeojson(`data/cities/${cityId}/overlays/generated/action_readiness.geojson`);
+  const coordinatePoints = ((boundary?.features[0]?.geometry?.coordinates as unknown[])?.[0] ?? []) as [number, number][];
+  const bounds = coordinatePoints.length ? {
+    minLng: Math.min(...coordinatePoints.map(([lng]) => lng)),
+    minLat: Math.min(...coordinatePoints.map(([, lat]) => lat)),
+    maxLng: Math.max(...coordinatePoints.map(([lng]) => lng)),
+    maxLat: Math.max(...coordinatePoints.map(([, lat]) => lat)),
+  } : null;
+  const empty: GeoJsonFeatureCollection = { type: "FeatureCollection", features: [] };
+  return normalizeCityMap({
+    cityId: manifest.cityId ?? cityId,
+    cityName: manifest.cityId ?? cityId,
+    viewBox: { width: 1000, height: 1000 },
+    boundary: coordinatePoints.map(([x, y]) => ({ x, y })),
+    heatZones: [],
+    accessZones: [],
+    legend: [],
+    highlights: [],
+    artifactPaths: [],
+    bounds,
+    studyAreaGeojson: boundary,
+    boundaryGeojson: boundary,
+    heatGeojson: heat ?? empty,
+    accessGeojson: cooling ?? empty,
+    actionReadinessGeojson: action,
+    fiedlerPartitionGeojson: null,
+    thermalSources: [],
+    advancedLayers: [],
+    liveThermalAdapter: {
+      status: "unavailable", headline: "API unavailable", detail: "The atlas is using bundled city assets because the API response was rejected.", providerTargets: [], lastUpdated: null, lastAttemptedAt: null, latestSceneCapturedAt: null, latestSourceLabel: null, activeSourceCount: 0, autoRefreshEnabled: false, autoRefreshAvailable: false, refreshIntervalSec: null, usingBackupData: false, backupAvailable: false,
+    },
+    truthMode: { headline: "Bundled asset fallback", interpretationStatus: "derived", methodology: "Bundled city GeoJSON assets are displayed after the API map contract was rejected.", caution: "Thermal and optional context layers are unavailable in this fallback.", notes: ["Scenario evidence is shown only when a bundled action-readiness asset exists."] },
+    layerProvenance: [],
+    narrative: "Showing bundled boundary and evidence assets while the map API is unavailable.",
+  });
+}
+
 function normalizePlanningReadiness(payload: PlanningReadiness): PlanningReadiness {
   return { ...payload, checks: arrayValue(payload.checks) };
 }
@@ -404,7 +460,13 @@ export async function getCityMap(cityId: string, signal?: AbortSignal): Promise<
     // falling back to the bounded comparison contract, which contains the
     // city boundary and action-readiness geometry needed by the scenario map.
     if (!(error instanceof ApiError) || error.status !== 402 || signal?.aborted) throw error;
-    const comparison = await getCityComparisonMap(normalized, signal);
+    let comparison: CityComparisonMapData;
+    try {
+      comparison = await getCityComparisonMap(normalized, signal);
+    } catch (comparisonError) {
+      if (signal?.aborted) throw comparisonError;
+      return fetchStaticCityMapFallback(normalized, signal);
+    }
     const boundaryGeojson: GeoJsonFeatureCollection | null = comparison.boundary.length >= 3
       ? { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[...comparison.boundary, comparison.boundary[0]]] }, properties: {} }] }
       : null;
