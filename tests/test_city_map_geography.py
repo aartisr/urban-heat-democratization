@@ -2,7 +2,11 @@ import json
 
 import pytest
 
-from core.city_maps import city_map_payload
+from core.city_maps import (
+    _point_in_boundary,
+    _prepare_boundary_rings,
+    city_map_payload,
+)
 
 
 @pytest.fixture(scope="module")
@@ -68,6 +72,29 @@ def test_boston_thermal_display_is_city_clipped_and_detail_preserving(boston_pay
     # of oversized cells while keeping the optional LISA diagnostic bounded.
     assert len(surface) > 1_000
     assert all(len(layer["geojson"]["features"]) <= 1_200 for layer in boston_payload["advancedLayers"])
+
+
+def test_prepared_boundary_mask_matches_reference_ray_casting() -> None:
+    """The performance path must preserve polygon and hole semantics."""
+    polygons = [[
+        [(0.0, 0.0), (10.0, 0.0), (10.0, 10.0), (0.0, 10.0), (0.0, 0.0)],
+        [(3.0, 3.0), (7.0, 3.0), (7.0, 7.0), (3.0, 7.0), (3.0, 3.0)],
+    ]]
+    prepared = _prepare_boundary_rings(polygons)
+    bounds = [(0.0, 0.0, 10.0, 10.0)]
+    for point, expected in [((1.0, 1.0), True), ((5.0, 5.0), False), ((11.0, 5.0), False)]:
+        reference = _point_in_boundary(*point, polygons, bounds)
+        accelerated = _point_in_boundary(*point, polygons, bounds, prepared)
+        assert reference is expected
+        assert accelerated is expected
+
+
+def test_houston_map_exposes_bounded_action_readiness_after_boundary_masking() -> None:
+    """A high-vertex city boundary must not prevent the scenario source loading."""
+    payload = city_map_payload("houston")
+    action = payload["actionReadinessGeojson"]
+    assert action and action["features"]
+    assert len(action["features"]) <= 300
 
 
 def test_nyc_uses_the_generic_derived_action_readiness_contract(nyc_payload: dict) -> None:

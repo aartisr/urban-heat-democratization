@@ -78,11 +78,54 @@ def _polygon_bounds(polygons: list[list[list[tuple[float, float]]]]) -> list[tup
     return bounds
 
 
+def _prepare_boundary_rings(
+    polygons: list[list[list[tuple[float, float]]]],
+) -> list[list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]]:
+    """Compile boundary rings for fast repeated point-in-polygon checks.
+
+    Thermal grids can contain thousands of sample points while municipal
+    boundaries can contain tens of thousands of vertices. Rebuilding the
+    Python edge loop for every sample makes a map request scale as
+    ``samples * boundary_vertices`` in the interpreter. The compiled arrays
+    preserve the same ray-casting rule while moving the edge arithmetic into
+    NumPy's native implementation.
+    """
+    prepared: list[list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]] = []
+    for polygon in polygons:
+        polygon_rings: list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]] = []
+        for ring in polygon:
+            if len(ring) < 3:
+                continue
+            points = np.asarray(ring, dtype=float)
+            x_i = points[:, 0]
+            y_i = points[:, 1]
+            x_j = np.roll(x_i, 1)
+            y_j = np.roll(y_i, 1)
+            polygon_rings.append((x_i, y_i, x_j, y_j))
+        prepared.append(polygon_rings)
+    return prepared
+
+
+def _prepared_ring_contains_point(
+    lon: float,
+    lat: float,
+    ring: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray],
+) -> bool:
+    x_i, y_i, x_j, y_j = ring
+    crosses = (y_i > lat) != (y_j > lat)
+    if not np.any(crosses):
+        return False
+    denominator = np.where(y_j != y_i, y_j - y_i, 1.0)
+    crossing_lons = (x_j - x_i) * (lat - y_i) / denominator + x_i
+    return bool(np.count_nonzero(crosses & (lon < crossing_lons)) % 2)
+
+
 def _point_in_boundary(
     lon: float,
     lat: float,
     polygons: list[list[list[tuple[float, float]]]],
     polygon_bounds: list[tuple[float, float, float, float] | None] | None = None,
+    prepared_polygons: list[list[tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]]] | None = None,
 ) -> bool:
     if not polygons:
         return True
@@ -93,6 +136,13 @@ def _point_in_boundary(
             box = polygon_bounds[index]
             if box is not None and not (box[0] <= lon <= box[2] and box[1] <= lat <= box[3]):
                 continue
+        if prepared_polygons is not None and index < len(prepared_polygons):
+            prepared_rings = prepared_polygons[index]
+            if not prepared_rings or not _prepared_ring_contains_point(lon, lat, prepared_rings[0]):
+                continue
+            if any(_prepared_ring_contains_point(lon, lat, hole) for hole in prepared_rings[1:]):
+                continue
+            return True
         if not _ring_contains_point(lon, lat, poly[0]):
             continue
         if any(_ring_contains_point(lon, lat, hole) for hole in poly[1:]):
@@ -314,6 +364,7 @@ def _load_thermal_surfaces(
 
     boundary_polygons = _boundary_polygons_from_geojson(boundary_payload)
     boundary_polygon_bounds = _polygon_bounds(boundary_polygons)
+    prepared_boundary_polygons = _prepare_boundary_rings(boundary_polygons)
     sources: list[dict[str, Any]] = []
     for source_id, raw_meta in metadata.items():
         if not isinstance(source_id, str) or not isinstance(raw_meta, dict):
@@ -390,7 +441,13 @@ def _load_thermal_surfaces(
                     left_lng = min_lng + (col * lng_step)
                     right_lng = min(max_lng, left_lng + (lng_step * stride))
                     center_lng = 0.5 * (left_lng + right_lng)
-                    if boundary_polygons and not _point_in_boundary(center_lng, center_lat, boundary_polygons, boundary_polygon_bounds):
+                    if boundary_polygons and not _point_in_boundary(
+                        center_lng,
+                        center_lat,
+                        boundary_polygons,
+                        boundary_polygon_bounds,
+                        prepared_boundary_polygons,
+                    ):
                         continue
                     sampled.append((row, col, value, left_lng, right_lng, bottom_lat, top_lat))
             return sampled
