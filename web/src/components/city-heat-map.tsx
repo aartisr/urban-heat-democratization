@@ -4246,9 +4246,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     setShowActionReadiness(true);
     setShowThermalSurface(false);
     setShowThermalCorridors(false);
-    // A saved scenario currently stores action categories and budgets, not
-    // site geometry. Do not turn it into a fictional point on the map.
-    setShowScenarioInterventions(false);
+    // The action lens answers "what could improve it?", so show the exact
+    // scenario grid as soon as the shared preview is ready. If no spatial
+    // preview exists, the layer remains empty and the adjacent status text
+    // explains why; it never invents a location.
+    setShowScenarioInterventions(true);
   };
 
   const openFocusedMap = (lens: Exclude<MapLens, "custom">) => {

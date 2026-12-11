@@ -73,6 +73,24 @@ def test_bundled_legacy_city_uses_catalog_without_unlocking_review_only_city():
     assert review.available is False
 
 
+def test_catalog_default_preview_matches_spatial_target_contract_for_bundled_cities():
+    import json
+
+    payload = json.loads((ROOT / "data" / "scenario_spatial_catalog.json").read_text(encoding="utf-8"))
+    for city_id, city_payload in payload["cities"].items():
+        if city_id in {"london", "tokyo"}:
+            assert "defaultScenario" not in city_payload
+            continue
+        scenario = city_payload["defaultScenario"]
+        spatial = [
+            action for action in scenario["recommendedActions"]
+            if action.get("evidenceMode") == "spectral_action_readiness"
+            and action.get("targetId")
+            and isinstance(action.get("targetBounds"), list)
+        ]
+        assert len(spatial) == len(scenario["recommendedActions"]), city_id
+
+
 def test_spatial_lineage_accepts_serialized_target_context():
     actions = [{"interventionId": "street-trees", "allocationBasis": "ranked", "spatialEvidence": {"minimumEvidence": "action_readiness", "signalWeights": {"action_readiness": 1.0}}}]
     enriched = attach_spatial_evidence(actions, {

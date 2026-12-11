@@ -818,9 +818,30 @@ export async function onboardCity(input: CityOnboardingInput): Promise<CityOnboa
   });
 }
 
+async function fetchStaticSpatialScenario(cityId: string, signal?: AbortSignal): Promise<ScenarioRecord | null> {
+  const response = await fetch("/scenario-spatial-catalog.json", { signal });
+  if (!response.ok) return null;
+  const payload = await response.json() as { cities?: Record<string, { defaultScenario?: unknown }> };
+  const candidate = payload.cities?.[normalizeCityKey(cityId)]?.defaultScenario;
+  if (!candidate || typeof candidate !== "object") return null;
+  const scenario = candidate as ScenarioRecord;
+  if (scenario.cityId !== normalizeCityKey(cityId) || !Array.isArray(scenario.recommendedActions)) return null;
+  return scenario;
+}
+
 export async function listScenarios(cityId?: string, signal?: AbortSignal): Promise<ScenarioRecord[]> {
   const query = cityId ? `?city_id=${encodeURIComponent(normalizeCityKey(cityId))}` : "";
-  return fetchJson<ScenarioRecord[]>(`/v1/scenarios${query}`, { signal });
+  try {
+    const records = await fetchJson<ScenarioRecord[]>(`/v1/scenarios${query}`, { signal });
+    if (records.length || !cityId) return records;
+    const fallback = await fetchStaticSpatialScenario(cityId, signal);
+    return fallback ? [fallback] : records;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    const fallback = cityId ? await fetchStaticSpatialScenario(cityId, signal).catch(() => null) : null;
+    if (fallback) return [fallback];
+    throw error;
+  }
 }
 
 export async function getScenarioAuditStatuses(signal?: AbortSignal): Promise<ScenarioAuditStatus[]> {
@@ -838,19 +859,26 @@ export async function previewWhatIfScenario(
   options?: Pick<WhatIfGenerationOptions, "label" | "presetKey" | "selectedTargetId">,
   signal?: AbortSignal,
 ): Promise<ScenarioRecord> {
-  return fetchPublicComputation<ScenarioRecord>(
-    "/v1/scenarios/preview",
-    {
-      city_id: normalizeCityKey(cityId),
-      budget_usd: budgetUsd,
-      planning_mode: planningMode,
-      label: options?.label?.trim(),
-      preset_key: options?.presetKey?.trim(),
-      selected_target_id: options?.selectedTargetId?.trim(),
-    },
-    SCENARIO_PREVIEW_TIMEOUT_MS,
-    signal,
-  );
+  try {
+    return await fetchPublicComputation<ScenarioRecord>(
+      "/v1/scenarios/preview",
+      {
+        city_id: normalizeCityKey(cityId),
+        budget_usd: budgetUsd,
+        planning_mode: planningMode,
+        label: options?.label?.trim(),
+        preset_key: options?.presetKey?.trim(),
+        selected_target_id: options?.selectedTargetId?.trim(),
+      },
+      SCENARIO_PREVIEW_TIMEOUT_MS,
+      signal,
+    );
+  } catch (error) {
+    if (signal?.aborted || budgetUsd !== 120000 || planningMode !== "benchmark_share" || options?.selectedTargetId) throw error;
+    const fallback = await fetchStaticSpatialScenario(cityId, signal).catch(() => null);
+    if (fallback) return { ...fallback, label: options?.label?.trim() || fallback.label };
+    throw error;
+  }
 }
 
 export async function listCostSources(): Promise<CostSource[]> {

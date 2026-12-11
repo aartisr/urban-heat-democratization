@@ -64,6 +64,27 @@ describe("api client", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  it("uses the generated spatial scenario contract when deployed computation is rejected", async () => {
+    const staticScenario = {
+      id: "static-atlas-chicago-120000-benchmark-share",
+      cityId: "chicago",
+      label: "Atlas spatial preview · $120,000",
+      planningMode: "benchmark_share",
+      budgetUsd: 120000,
+      recommendedActions: [{ interventionId: "trees", targetId: "chicago:target-1", targetBounds: [-88, 41, -87, 42], evidenceMode: "spectral_action_readiness", allocatedBudgetUsd: 1000 }],
+    };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify({ error: "payment required" }), { status: 402 }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ cities: { chicago: { defaultScenario: staticScenario } } }), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const scenario = await previewWhatIfScenario("chicago", 120_000, "benchmark_share");
+
+    expect(scenario.id).toBe(staticScenario.id);
+    expect(scenario.recommendedActions[0].targetBounds).toEqual([-88, 41, -87, 42]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it("normalizes missing runtime collections before components consume them", async () => {
     const fetchMock = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(JSON.stringify({ cityId: "boston", cityName: "Boston" }), { status: 200, headers: { "Content-Type": "application/json" } }))

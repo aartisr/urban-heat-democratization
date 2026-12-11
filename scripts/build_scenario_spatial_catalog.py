@@ -10,9 +10,13 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+import sys
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from core.city_strategies import benchmark_scenario
+
 MAX_TARGETS = 256
 
 
@@ -131,7 +135,7 @@ def effective_action(city_id: str, manifest: dict[str, Any]) -> tuple[dict[str, 
     return None, None, "actionReadiness"
 
 
-def build_city(city_id: str) -> dict[str, Any] | None:
+def build_city(city_id: str, *, bundled: bool) -> dict[str, Any] | None:
     manifest = read_json(ROOT / "data" / "cities" / city_id / "metadata" / "map_layers.json") or {"layers": {}}
     payload, source_path, role = effective_action(city_id, manifest)
     if payload is None or source_path is None:
@@ -165,7 +169,7 @@ def build_city(city_id: str) -> dict[str, Any] | None:
     rows = rows[:MAX_TARGETS]
     if not rows:
         return None
-    return {
+    catalog_payload = {
         "schemaVersion": 1,
         "ruleVersion": "spectral-action-v1",
         "sourceArtifactId": role,
@@ -179,6 +183,53 @@ def build_city(city_id: str) -> dict[str, Any] | None:
             "Targets identify evidence-backed investigation cells; they do not establish ownership, feasibility, approval, procurement, or an installed project.",
         ],
     }
+    interventions_payload = read_json(ROOT / "data" / "intervention_catalog.json") or {}
+    cost_sources_payload = read_json(ROOT / "data" / "cost_sources.json") or {}
+    interventions = [dict(item) for item in interventions_payload.get("interventions", []) if isinstance(item, dict)] if isinstance(interventions_payload.get("interventions"), list) else []
+    unit_cost_payload = read_json(ROOT / "data" / "intervention_unit_costs.json") or {}
+    unit_costs = {str(item.get("interventionId")): item for item in unit_cost_payload.get("unitCosts", []) if isinstance(item, dict) and item.get("interventionId")}
+    for item in interventions:
+        override = unit_costs.get(str(item.get("id")))
+        if isinstance(override, dict):
+            for key in ("unitCostUsd", "targetQuantity", "measurementUnit"):
+                if override.get(key) is not None:
+                    item[key] = override[key]
+            item["costStatus"] = "seed_public_estimate"
+    applicability_payload = read_json(ROOT / "data" / "intervention_applicability.json") or {}
+    default_applicability = applicability_payload.get("default", {}) if isinstance(applicability_payload.get("default"), dict) else {}
+    overrides = applicability_payload.get("interventions", {}) if isinstance(applicability_payload.get("interventions"), dict) else {}
+    for item in interventions:
+        override = overrides.get(str(item.get("id")), {})
+        item["spatialEvidence"] = {**default_applicability, **(override if isinstance(override, dict) else {})}
+    cost_sources = cost_sources_payload.get("sources", []) if isinstance(cost_sources_payload.get("sources"), list) else []
+    evidence_context = {
+        "available": True,
+        "cityId": city_id,
+        "mode": "spectral_action_readiness",
+        "status": "ready_static_catalog",
+        "ruleVersion": "spectral-action-v1",
+        "sourceArtifactId": role,
+        "sourceChecksum": source_checksum,
+        "targetCount": len(rows),
+        "eligibleTargetCount": len(rows),
+        "componentCount": len({row["component_id"] for row in rows}),
+        "targets": rows,
+        "limitations": catalog_payload["limitations"],
+    }
+    if bundled and interventions and cost_sources:
+        static_scenario = benchmark_scenario(
+            city_id,
+            city_id.replace("-", " ").title(),
+            120_000,
+            interventions,
+            cost_sources,
+            label="Atlas spatial preview · $120,000",
+            planning_mode="benchmark_share",
+            evidence_context=evidence_context,
+        )
+        static_scenario["id"] = f"static-atlas-{city_id}-120000-benchmark-share"
+        catalog_payload["defaultScenario"] = static_scenario
+    return catalog_payload
 
 
 def main() -> None:
@@ -187,7 +238,7 @@ def main() -> None:
     for city in city_catalog.get("cities", []):
         if not isinstance(city, dict) or not isinstance(city.get("id"), str):
             continue
-        built = build_city(city["id"])
+        built = build_city(city["id"], bundled=bool(city.get("bundled")))
         if built:
             catalog["cities"][city["id"]] = built
     output = ROOT / "data" / "scenario_spatial_catalog.json"

@@ -48,6 +48,10 @@ async function stageCityOverlayAssets() {
     join(webRoot, "public", "city-catalog.json"),
     `${JSON.stringify({ version: catalog.version ?? 1, cities: catalogCities }, null, 2)}\n`,
   );
+  // The API and atlas share this generated compact scenario contract. It is
+  // intentionally separate from the full GeoJSON so a deployed browser can
+  // render a truthful spatial preview when the compute endpoint is degraded.
+  await copyFile(join(dataRoot, "scenario_spatial_catalog.json"), join(webRoot, "public", "scenario-spatial-catalog.json"));
   for (const city of catalog.cities ?? []) {
     const manifestPath = join(dataRoot, "cities", city.id, "metadata", "map_layers.json");
     let manifest;
