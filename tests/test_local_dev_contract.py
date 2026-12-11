@@ -147,12 +147,6 @@ def test_vercel_keeps_large_city_overlays_out_of_the_lambda_bundle():
     assert "data/cities/**/thermal" not in include_files
     assert "data/cities/**/thermal/**" in exclude_files
     assert "data/cities/**/overlays/**" in exclude_files
-    assert "data/cities/**/overlays/**/heatmap_candidate.geojson" in exclude_files
-    assert "data/cities/**/overlays/**/cooling_candidate.geojson" in exclude_files
-    assert "data/cities/**/overlays/**/fiedler_partition_candidate.geojson" in exclude_files
-    assert "data/cities/**/overlays/**/cheeger_candidate.geojson" in exclude_files
-    assert "data/cities/**/overlays/**/graph_cells.geojson" in exclude_files
-    assert "data/cities/**/overlays/**/thermal_componentwise.geojson" in exclude_files
     assert 'data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*' not in include_files
     assert '"public", "city-data"' in (root / "web/scripts/prepare-pwa.mjs").read_text()
 

@@ -32,6 +32,9 @@ const excludeFiles = String(vercel.functions?.["api/main.py"]?.excludeFiles ?? "
 if (includeFiles.length > 256) {
   throw new Error(`vercel.json api/main.py includeFiles is ${includeFiles.length} characters; Vercel allows at most 256.`);
 }
+if (excludeFiles.length > 256) {
+  throw new Error(`vercel.json api/main.py excludeFiles is ${excludeFiles.length} characters; Vercel allows at most 256.`);
+}
 for (const requiredToken of ["data/*.json", "boundary", "metadata", "docs/**/*.md"]) {
   if (!includeFiles.includes(requiredToken)) {
     throw new Error(`vercel.json api/main.py includeFiles is missing required coverage token: ${requiredToken}`);
@@ -40,12 +43,6 @@ for (const requiredToken of ["data/*.json", "boundary", "metadata", "docs/**/*.m
 for (const requiredToken of [
   "data/cities/**/thermal/**",
   "data/cities/**/overlays/**",
-  "data/cities/**/overlays/**/heatmap_candidate.geojson",
-  "data/cities/**/overlays/**/cooling_candidate.geojson",
-  "data/cities/**/overlays/**/fiedler_partition_candidate.geojson",
-  "data/cities/**/overlays/**/cheeger_candidate.geojson",
-  "data/cities/**/overlays/**/graph_cells.geojson",
-  "data/cities/**/overlays/**/thermal_componentwise.geojson",
 ]) {
   if (!excludeFiles.includes(requiredToken)) {
     throw new Error(`vercel.json api/main.py excludeFiles is missing required large-data exclusion: ${requiredToken}`);
