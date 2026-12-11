@@ -97,6 +97,7 @@ function staticCityAssetUrl(cityId: string, relativePath: string): string {
 }
 
 type Coordinate = [number, number];
+const MAX_STATIC_BOUNDARY_POINTS = 6000;
 
 function coordinatePoints(value: unknown, output: Coordinate[] = []): Coordinate[] {
   if (!Array.isArray(value)) return output;
@@ -139,6 +140,42 @@ function boundaryGeometryPoints(boundary: GeoJsonFeatureCollection | null): { bo
     },
     ring,
   };
+}
+
+function sampleBoundaryRing(value: unknown, stride: number): unknown {
+  if (!Array.isArray(value) || value.length === 0) return value;
+  if (value.every((item) => Array.isArray(item) && item.length >= 2 && typeof item[0] === "number" && typeof item[1] === "number")) {
+    if (stride <= 1 || value.length <= 2) return value;
+    const sampled = value.filter((_, index) => index % stride === 0);
+    const last = value[value.length - 1];
+    if (sampled[sampled.length - 1] !== last) sampled.push(last);
+    if (sampled[0] !== sampled[sampled.length - 1]) sampled.push(sampled[0]);
+    return sampled;
+  }
+  return value.map((child) => sampleBoundaryRing(child, stride));
+}
+
+function boundedBoundaryForDisplay(boundary: GeoJsonFeatureCollection | null): GeoJsonFeatureCollection | null {
+  if (!boundary) return null;
+  const allPoints = boundaryGeometryPoints(boundary).bounds ? coordinatePoints(
+    boundary.features.map((feature) => (feature.geometry as { coordinates?: unknown } | null | undefined)?.coordinates),
+  ) : [];
+  const stride = Math.max(1, Math.ceil(allPoints.length / MAX_STATIC_BOUNDARY_POINTS));
+  if (stride <= 1) return boundary;
+  return {
+    ...boundary,
+    features: boundary.features.map((feature) => {
+      const geometry = feature.geometry as { type?: unknown; coordinates?: unknown } | null | undefined;
+      if (!geometry || !("coordinates" in geometry)) return feature;
+      return {
+        ...feature,
+        geometry: {
+          ...geometry,
+          coordinates: sampleBoundaryRing(geometry.coordinates, stride),
+        },
+      };
+    }),
+  } as GeoJsonFeatureCollection;
 }
 
 async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal): Promise<CityMapData> {
@@ -193,6 +230,7 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
   const boundaryGeometry = boundaryGeometryPoints(boundary);
   const coordinatePoints = boundaryGeometry.ring;
   const bounds = boundaryGeometry.bounds;
+  const displayBoundary = boundedBoundaryForDisplay(boundary);
   const empty: GeoJsonFeatureCollection = { type: "FeatureCollection", features: [] };
   return normalizeCityMap({
     cityId: manifest.cityId ?? cityId,
@@ -205,8 +243,8 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
     highlights: [],
     artifactPaths: [],
     bounds,
-    studyAreaGeojson: boundary,
-    boundaryGeojson: boundary,
+    studyAreaGeojson: displayBoundary,
+    boundaryGeojson: displayBoundary,
     heatGeojson: heat ?? empty,
     accessGeojson: cooling ?? empty,
     actionReadinessGeojson: action,
