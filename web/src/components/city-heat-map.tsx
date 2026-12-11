@@ -3658,6 +3658,19 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       }
     };
 
+    const onScenarioGridMove = (event: MapMouseEvent & { features?: MapGeoJSONFeature[] }) => {
+      const feature = event.features?.[0];
+      if (!feature || !popup) return;
+      const readiness = safeToFixed(Number(feature.properties?.street_intervention_signal ?? feature.properties?.priority ?? 0), 1);
+      const label = String(feature.properties?.scenarioLabel ?? "Scenario intervention");
+      const targetId = String(feature.properties?.scenarioTargetId ?? feature.properties?.cell_id ?? feature.id ?? "unavailable");
+      popup
+        .setLngLat(event.lngLat)
+        .setHTML(`<div style="font-family:var(--body-font); max-width:250px; padding:2px;"><strong style="color:#0f766e; font-size:13px;">${label}</strong><div style="font-size:12px; color:#102033; margin-top:4px;">Exact scenario grid cell</div><div style="font-size:11px; color:#405866; margin-top:4px; line-height:1.4;"><strong>Target:</strong> ${targetId}<br/><strong>Action Readiness:</strong> ${readiness}/100<br/>This is an evidence-backed investigation area, not an approved project site.</div></div>`)
+        .addTo(map);
+      map.getCanvas().style.cursor = "pointer";
+    };
+
     const syncSourceFilter = (sourceLayer: "heat" | "cooling", entries: OverlayEntry[]) => {
       const layerId = sourceLayer === "heat" ? "heat-fill" : "cooling-fill";
       const lineId = sourceLayer === "heat" ? "heat-line" : "cooling-line";
@@ -3692,6 +3705,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       map.on("mouseleave", "action-readiness-fill", onLeave);
       map.on("click", "action-readiness-fill", onActionReadinessClick);
     }
+    if (safeHasLayer(map, "scenario-interventions-grid-fill")) {
+      map.on("mousemove", "scenario-interventions-grid-fill", onScenarioGridMove);
+      map.on("mouseleave", "scenario-interventions-grid-fill", onLeave);
+      map.on("click", "scenario-interventions-grid-fill", onScenarioGridMove);
+    }
     const thermalHandlers = data.thermalSources.map((thermalSource) => ({
       source: thermalSource,
       move: makeThermalMove(thermalSource.sourceName, thermalSource.provider),
@@ -3723,6 +3741,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         map.off("mouseleave", "action-readiness-fill", onLeave);
         map.off("click", "action-readiness-fill", onActionReadinessClick);
       }
+      if (safeHasLayer(map, "scenario-interventions-grid-fill")) {
+        map.off("mousemove", "scenario-interventions-grid-fill", onScenarioGridMove);
+        map.off("mouseleave", "scenario-interventions-grid-fill", onLeave);
+        map.off("click", "scenario-interventions-grid-fill", onScenarioGridMove);
+      }
       for (const handler of thermalHandlers) {
         if (safeHasLayer(map, `thermal-fill-${handler.source.id}`)) {
           map.off("mousemove", `thermal-fill-${handler.source.id}`, handler.move);
@@ -3734,7 +3757,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         }
       }
     };
-  }, [coolingEntries, data.thermalSources, heatEntries, mapReady, selectedKey, showCooling, showHeat, visibleEntries, visibleKeys]);
+  }, [coolingEntries, data.thermalSources, heatEntries, mapReady, selectedKey, selectedScenario, showCooling, showHeat, visibleEntries, visibleKeys]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -4129,8 +4152,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
               <span className="map-live-placement-dot" aria-hidden="true" />
               <span>
                 {scenarioInterventions.length
-                  ? "Ranked planning actions are shown in the analysis panel; the map contains no verified intervention sites."
-                  : "Select a ranked heat or cooling-access polygon to generate a ranked planning list. The map contains no verified intervention sites."}
+                  ? "Exact matched scenario grid cells are highlighted on the atlas; they are investigation areas, not approved intervention sites."
+                  : "Select a budget scenario with released action-readiness evidence to highlight its exact matched grid cells."}
               </span>
             </div>
           ) : null}
