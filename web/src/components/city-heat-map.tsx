@@ -849,7 +849,12 @@ function appendScenarioIcon(target: HTMLElement, kind: string, fallbackText = ""
   );
   const svg = documentFragment.documentElement;
   if (svg?.tagName.toLowerCase() !== "svg" || documentFragment.querySelector("parsererror")) return;
-  target.replaceChildren(document.importNode(svg, true));
+  const importedSvg = document.importNode(svg, true) as unknown as SVGElement;
+  // Set color on the SVG itself as well as the wrapper. This is deliberate:
+  // imported SVGs can otherwise lose currentColor inheritance in some DOM
+  // and map-overlay implementations.
+  importedSvg.style.color = "inherit";
+  target.replaceChildren(importedSvg);
 }
 
 type ScenarioActionIconProps = {
@@ -3479,8 +3484,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         visual.style.setProperty("height", `${Math.round(24 * scale)}px`, "important");
         const svg = visual.querySelector("svg");
         if (svg instanceof SVGElement) {
-          svg.style.setProperty("width", `${Math.round(17 * scale)}px`, "important");
-          svg.style.setProperty("height", `${Math.round(17 * scale)}px`, "important");
+          svg.style.setProperty("width", `${Math.round(19 * scale)}px`, "important");
+          svg.style.setProperty("height", `${Math.round(19 * scale)}px`, "important");
         }
       }
     };
@@ -3511,6 +3516,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       // belongs to the line icon, not to an opaque generic bubble.
       icon.style.color = markerData.color;
       appendScenarioIcon(icon, markerData.icon, markerData.label);
+      const renderedIcon = icon.querySelector("svg");
+      if (renderedIcon instanceof SVGElement) {
+        renderedIcon.style.color = markerData.color;
+        renderedIcon.style.setProperty("stroke", markerData.color, "important");
+      }
       visual.appendChild(icon);
 
       const connector = document.createElement("span");

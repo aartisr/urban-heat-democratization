@@ -291,7 +291,8 @@ def test_scenario_markers_use_semantic_intervention_icons_not_generic_bubbles():
         assert f'iconKind === "{icon_kind}"' in component
         assert f"is-{icon_kind}" in styles
     assert 'icon.style.color = markerData.color' in component
-    assert "background: rgba(255, 255, 255, 0.94);" in styles
+    assert "background: transparent;" in styles
+    assert "renderedIcon.style.setProperty(\"stroke\", markerData.color, \"important\")" in component
 
 
 def test_city_switch_resets_city_scoped_map_layers_and_source_selection():
@@ -372,7 +373,7 @@ def test_atlas_does_not_auto_select_a_legacy_saved_scenario_or_scale_the_map_anc
     assert "visual.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(2)})`" in component
     assert "Math.max(0.72, Math.min(1.18" in component
     assert 'visual.style.setProperty("width", `${Math.round(24 * scale)}px`, "important")' in component
-    assert 'svg.style.setProperty("width", `${Math.round(17 * scale)}px`, "important")' in component
+    assert 'svg.style.setProperty("width", `${Math.round(19 * scale)}px`, "important")' in component
     assert 'map.on("zoomend", scaleMarkers)' in component
 
 

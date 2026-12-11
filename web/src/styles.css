@@ -4936,10 +4936,10 @@ body.map-fullpage-lock .sidebar-restore {
   place-items: center;
   width: 24px;
   height: 24px;
-  border: 2px solid color-mix(in srgb, var(--scenario-color) 76%, white);
+  border: 0;
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 2px 7px rgba(15, 23, 42, 0.18);
+  background: transparent;
+  box-shadow: none;
   will-change: transform;
   transform: translate(-50%, -50%) scale(var(--scenario-scale));
   transform-origin: center;
@@ -5050,14 +5050,17 @@ body.map-fullpage-lock .sidebar-restore {
   z-index: 2;
   line-height: 1;
   color: var(--scenario-color);
-  filter: none;
+  filter:
+    drop-shadow(0 0 1px rgba(255,255,255,0.98))
+    drop-shadow(0 1px 1px rgba(15, 23, 42, 0.3));
   animation: none;
 }
 
 .scenario-marker-icon svg {
-  width: 17px;
-  height: 17px;
+  width: 20px;
+  height: 20px;
   display: block;
+  overflow: visible;
 }
 
 .scenario-marker-icon.is-tree svg,
