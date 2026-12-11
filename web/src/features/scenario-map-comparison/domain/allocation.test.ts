@@ -29,6 +29,13 @@ describe("buildAllocationLedger", () => {
     expect(ledger.provisionalUsd).toBe(6_000);
     expect(ledger.committedUsd).toBe(0);
   });
+
+  it("marks a unit-cost action below one unit as deferred, never as zero funded", () => {
+    const ledger = buildAllocationLedger({ ...baseScenario, recommendedActions: [
+      { interventionId: "shade", name: "Shade structures", costStatus: "verified_unit_cost", allocatedBudgetUsd: 500, unitCostUsd: 1_000, measurementUnit: "structure" },
+    ] });
+    expect(ledger.lines[0]).toMatchObject({ state: "below_unit_threshold", quantity: null, committedUsd: 0, residualUsd: 500 });
+  });
 });
 
 describe("createAllocationLedgerExport", () => {

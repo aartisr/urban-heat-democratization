@@ -1,6 +1,6 @@
 import type { ScenarioAction, ScenarioRecord } from "../../../lib/types";
 
-export type AllocationEvidenceState = "costed_quantity" | "ranked_envelope" | "benchmark_envelope" | "unallocated";
+export type AllocationEvidenceState = "costed_quantity" | "below_unit_threshold" | "ranked_envelope" | "benchmark_envelope" | "unallocated";
 
 export type AllocationLedgerLine = {
   id: string;
@@ -51,6 +51,22 @@ function lineForAction(action: ScenarioAction): AllocationLedgerLine {
     const availableQuantity = action.targetQuantity == null ? Number.POSITIVE_INFINITY : Math.max(0, Math.floor(action.targetQuantity));
     const quantity = Math.min(Math.floor(allocatedUsd / action.unitCostUsd), availableQuantity);
     const committedUsd = quantity * action.unitCostUsd;
+    if (quantity === 0) {
+      return {
+        id: action.interventionId,
+        label: action.name,
+        state: "below_unit_threshold",
+        allocatedUsd,
+        committedUsd: 0,
+        residualUsd: allocatedUsd,
+        quantity: null,
+        measurementUnit: action.measurementUnit ?? null,
+        evidenceLabel: "Deferred — below one unit",
+        explanation: "This action is eligible, but the allocated envelope cannot fund one complete unit. It is not shown as a funded quantity or mapped intervention.",
+        calculation: `${allocatedUsd.toLocaleString()} ÷ ${action.unitCostUsd.toLocaleString()} unit cost = less than one whole ${action.measurementUnit ?? "unit"}. The full amount remains unallocated until this action can be funded or reprioritized.`,
+        influence: action.decisionInfluence?.summary ?? "The action remains ranked by evidence, but its current budget share is insufficient for a complete unit.",
+      };
+    }
     return {
       id: action.interventionId,
       label: action.name,

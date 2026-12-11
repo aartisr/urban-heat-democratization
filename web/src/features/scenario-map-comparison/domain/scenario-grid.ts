@@ -6,7 +6,7 @@ export type ScenarioGridUnmatchedAction = {
   interventionId: string;
   name: string;
   targetId: string | null;
-  reason: "missing_spatial_lineage" | "no_matching_feature" | "invalid_target_bounds";
+  reason: "missing_spatial_lineage" | "no_matching_feature" | "invalid_target_bounds" | "no_allocated_budget" | "below_unit_threshold";
 };
 
 export type ScenarioGridDiagnostics = {
@@ -35,6 +35,7 @@ export function scenarioSpatialActionCount(scenario: ScenarioRecord): number {
     action.evidenceMode === "spectral_action_readiness"
     && action.targetId != null
     && validBounds(action.targetBounds)
+    && isFundableSpatialAction(action)
   )).length;
 }
 
@@ -115,6 +116,14 @@ function validBounds(value: unknown): value is [number, number, number, number] 
     && value[0] < value[2] && value[1] < value[3];
 }
 
+function isFundableSpatialAction(action: ScenarioRecord["recommendedActions"][number]) {
+  if (action.allocatedBudgetUsd == null) return true;
+  if (action.allocatedBudgetUsd <= 0) return false;
+  const unitCost = action.unitCostUsd ?? 0;
+  const hasUnitCost = (action.costStatus === "verified_unit_cost" || action.costStatus === "seed_public_estimate") && unitCost > 0;
+  return !hasUnitCost || action.allocatedBudgetUsd >= unitCost;
+}
+
 function overlaps(feature: Bounds, target: [number, number, number, number]) {
   return feature.minLng <= target[2] && feature.maxLng >= target[0]
     && feature.minLat <= target[3] && feature.maxLat >= target[1];
@@ -148,6 +157,21 @@ export function buildScenarioInterventionGrid(
   actions.forEach((action, actionIndex) => {
     const targetId = action.targetId == null ? null : String(action.targetId);
     const targetBounds = action.targetBounds;
+    if (!isFundableSpatialAction(action)) {
+      const unitCost = action.unitCostUsd ?? 0;
+      const hasUnitCost = unitCost > 0;
+      unmatchedActions.push({
+        interventionId: action.interventionId,
+        name: action.name,
+        targetId,
+        reason: action.allocatedBudgetUsd == null || action.allocatedBudgetUsd <= 0
+          ? "no_allocated_budget"
+          : hasUnitCost && action.allocatedBudgetUsd < unitCost
+            ? "below_unit_threshold"
+            : "no_allocated_budget",
+      });
+      return;
+    }
     if (action.evidenceMode !== "spectral_action_readiness" || targetId == null || !validBounds(targetBounds)) {
       unmatchedActions.push({ interventionId: action.interventionId, name: action.name, targetId, reason: targetId == null || !targetBounds ? "missing_spatial_lineage" : "invalid_target_bounds" });
       return;
