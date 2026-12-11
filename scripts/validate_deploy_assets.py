@@ -61,6 +61,17 @@ def main() -> int:
                 require_asset(artifact["relativePath"], errors, label=f"{city_id} artifact {artifact.get('id', 'unknown')}")
 
     vercel = json.loads((ROOT / "vercel.json").read_text())
+    # Vercel must execute the exact same production build contract used by
+    # local release verification. A different command/output root is a drift
+    # vector even when the application source is identical.
+    if vercel.get("framework") != "vite":
+        errors.append("vercel.json: framework must remain vite for the shared web build")
+    if vercel.get("installCommand") != "npm ci --prefix web":
+        errors.append("vercel.json: installCommand must match the repository web dependency contract")
+    if vercel.get("buildCommand") != "npm run build --prefix web":
+        errors.append("vercel.json: buildCommand must match the local production build")
+    if vercel.get("outputDirectory") != "web/dist":
+        errors.append("vercel.json: outputDirectory must be web/dist")
     include_config = vercel["functions"]["api/main.py"]["includeFiles"]
     exclude_config = vercel["functions"]["api/main.py"]["excludeFiles"]
     include_files = "\n".join(include_config) if isinstance(include_config, list) else str(include_config)

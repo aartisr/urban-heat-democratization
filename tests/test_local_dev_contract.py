@@ -194,6 +194,18 @@ def test_production_build_validates_static_city_output_after_vite_build():
     assert "Static city asset output is incomplete" in validator
 
 
+def test_local_and_vercel_map_resolution_share_one_static_first_contract():
+    root = Path(__file__).parents[1]
+    api = (root / "web/src/lib/api.ts").read_text()
+    map_start = api.index("export async function getCityMap")
+    map_end = api.index("export async function getCityComparisonMap", map_start)
+    map_source = api[map_start:map_end]
+    assert "fetchStaticCityMapFallback(normalized, signal)" in map_source
+    assert map_source.index("fetchStaticCityMapFallback(normalized, signal)") < map_source.index("/v1/cities/${encodeURIComponent(normalized)}/map")
+    assert "import.meta.env.DEV" not in map_source
+    assert "same static-first map contract" in map_source or "same map resolution order" in map_source
+
+
 def test_city_directory_has_generated_catalog_fallback_and_truthful_api_states():
     root = Path(__file__).parents[1]
     api = (root / "web/src/lib/api.ts").read_text()
