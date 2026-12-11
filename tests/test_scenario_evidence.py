@@ -149,6 +149,31 @@ def test_target_selection_covers_components_before_repeating_targets():
     assert {item["componentId"] for item in enriched} == {"component-a", "component-b"}
 
 
+def test_spatial_targeting_prefers_governed_cheeger_cells_when_available():
+    actions = [{
+        "interventionId": "street-trees",
+        "priorityRank": 1,
+        "rankingScore": 100.0,
+        "costStatus": "ranking_only",
+        "allocatedBudgetUsd": 100,
+        "allocationBasis": "ranked",
+        "spatialEvidence": {"minimumEvidence": "action_readiness", "signalWeights": {"action_readiness": 1.0}},
+    }]
+    enriched = attach_spatial_evidence(actions, {
+        "available": True,
+        "cityId": "boston",
+        "ruleVersion": "spectral-action-v1",
+        "targets": [
+            {"targetId": "readiness-only", "componentId": "component-a", "actionReadinessScore": 100, "cheegerPriority": 0},
+            {"targetId": "cheeger-cut", "componentId": "component-a", "actionReadinessScore": 65, "cheegerPriority": 80},
+        ],
+        "limitations": [],
+    })
+
+    assert enriched[0]["targetId"] == "cheeger-cut"
+    assert any(signal["label"] == "Cheeger priority" for signal in enriched[0]["decisionInfluence"]["signals"])
+
+
 def test_invalid_applicability_contract_fails_closed_for_spatial_targeting():
     actions = [{
         "interventionId": "unconfigured-action",

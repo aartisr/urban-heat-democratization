@@ -592,7 +592,14 @@ def attach_spatial_evidence(
     used_component_ids: set[str] = set()
     selected_target_id = evidence_context.get("selectedTargetId")
     component_targets: dict[str, dict[str, object]] = {}
-    for candidate in targets:
+    for candidate in sorted(
+        targets,
+        key=lambda target: (
+            -float(target.get("cheegerPriority", target.get("cheeger_priority", 0)) or 0),
+            -float(target.get("actionReadinessScore", target.get("action_readiness_score", 0)) or 0),
+            str(target.get("targetId", target.get("target_id"))),
+        ),
+    ):
         component_id = str(candidate.get("componentId", candidate.get("component_id", "unscoped")))
         component_targets.setdefault(component_id, candidate)
 
@@ -636,7 +643,7 @@ def attach_spatial_evidence(
             })
             continue
         ranked_targets = sorted(
-            targets[: min(32, len(targets))],
+            targets,
             key=lambda target: (-target_signal(target, action)[0], str(target.get("targetId", target.get("target_id")))),
         )
         selected_candidate = next(
@@ -656,7 +663,20 @@ def attach_spatial_evidence(
             ),
             None,
         ) if index < len(component_targets) else None
-        target = selected_candidate or coverage_candidate or next((candidate for candidate in ranked_targets if str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids), ranked_targets[0])
+        # A spatial scenario is presented as a response to the governed
+        # bottleneck/cooling evidence, not as an arbitrary citywide centroid.
+        # When Cheeger-supported targets exist, keep placement on that primary
+        # evidence surface. The explicit selected target remains authoritative;
+        # the fallback is used only when a city has no Cheeger-supported target.
+        cheeger_targets = [
+            candidate for candidate in ranked_targets
+            if float(candidate.get("cheegerPriority", candidate.get("cheeger_priority", 0)) or 0) > 0
+        ]
+        placement_pool = cheeger_targets or ranked_targets
+        target = selected_candidate or coverage_candidate or next(
+            (candidate for candidate in placement_pool if str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids),
+            placement_pool[0],
+        )
         target_id = str(target.get("targetId", target.get("target_id")))
         target_score = float(target.get("actionReadinessScore", target.get("action_readiness_score", 0)) or 0)
         spatial_score, evidence_fields = target_signal(target, action)
@@ -674,6 +694,8 @@ def attach_spatial_evidence(
         if target.get("cheegerPriority", target.get("cheeger_priority")) is not None:
             decision_signals.append({"label": "Cheeger priority", "value": round(float(target.get("cheegerPriority", target.get("cheeger_priority", 0)) or 0), 2), "weight": float(raw_weights.get("cheeger_priority", 0.15) or 0.15)})
         decision_summary = "High Action Readiness and modeled cooling-access need made this area a strong investigation target."
+        if float(target.get("cheegerPriority", target.get("cheeger_priority", 0)) or 0) > 0:
+            decision_summary = "This placement is anchored to a governed Cheeger bottleneck cell, then ranked with Action Readiness and cooling-access need."
         if target_score < 50:
             decision_summary = "This area was retained as a comparative target, but its Action Readiness signal is not high."
         action.update({

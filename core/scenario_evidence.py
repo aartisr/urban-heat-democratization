@@ -130,7 +130,7 @@ def _load_payload(root: Path, relative_path: str) -> tuple[Path | None, dict[str
     return candidate, payload, None
 
 
-def _derived_action_features(cooling_payload: dict[str, object]) -> list[dict[str, object]]:
+def _derived_action_features(cooling_payload: dict[str, object], *, cheeger_weight: float = 0.0) -> list[dict[str, object]]:
     features = [feature for feature in cooling_payload.get("features", []) if isinstance(feature, dict)]
     temperatures = [
         _number(feature.get("properties", {}) if isinstance(feature.get("properties"), dict) else {}, "temperatureC", "temp_c", "lst")
@@ -141,6 +141,14 @@ def _derived_action_features(cooling_payload: dict[str, object]) -> list[dict[st
         return []
     minimum, maximum = min(temperatures), max(temperatures)
     span = maximum - minimum
+    cheeger_values = [
+        _number(feature.get("properties", {}) if isinstance(feature.get("properties"), dict) else {}, "cheegerPriority", "cheeger_priority", "priority")
+        for feature in features
+    ]
+    cheeger_values = [value for value in cheeger_values if value is not None]
+    cheeger_minimum = min(cheeger_values, default=0.0)
+    cheeger_span = max(1e-9, max(cheeger_values, default=0.0) - cheeger_minimum)
+    bounded_cheeger_weight = max(0.0, min(0.75, float(cheeger_weight)))
     derived: list[dict[str, object]] = []
     for feature in features:
         properties = feature.get("properties")
@@ -151,14 +159,21 @@ def _derived_action_features(cooling_payload: dict[str, object]) -> list[dict[st
         if temperature is None or access is None:
             continue
         heat_need = 50.0 if span == 0 else ((temperature - minimum) / span) * 100.0
-        signal = max(0.0, min(100.0, 0.6 * heat_need + 0.4 * (100.0 - access)))
+        base_signal = 0.6 * heat_need + 0.4 * (100.0 - access)
+        cheeger_priority = _number(properties, "cheegerPriority", "cheeger_priority", "priority")
+        normalized_cheeger = 0.0 if cheeger_priority is None else ((cheeger_priority - cheeger_minimum) / cheeger_span) * 100.0
+        signal = ((1.0 - bounded_cheeger_weight) * base_signal) + (bounded_cheeger_weight * normalized_cheeger)
         derived.append({
             **feature,
             "properties": {
                 **properties,
                 "street_intervention_signal": round(signal, 2),
                 "actionReadinessScore": round(signal, 2),
-                "derivationMethod": "0.6 normalized temperature need + 0.4 cooling-access constraint",
+                "derivationMethod": (
+                    "0.6 normalized temperature need + 0.4 cooling-access constraint"
+                    if bounded_cheeger_weight == 0
+                    else "0.3 normalized temperature need + 0.2 cooling-access constraint + 0.5 normalized Cheeger priority"
+                ),
                 "truthStatus": "observed_derived_candidate",
             },
         })
@@ -224,8 +239,57 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
     path, payload, load_error = _load_payload(root, relative_path)
     if load_error or path is None or payload is None:
         return _empty_context(key, status="artifact_unavailable", diagnostics=[load_error or "Action Readiness artifact is unavailable."], release_stage=release_stage, evidence_scope=evidence_scope)
+
+    cheeger_features: list[dict[str, object]] = []
+    cheeger_checksum: str | None = None
+    cheeger_relative_path = manifest.layers.get("cheeger")
+    if isinstance(cheeger_relative_path, str) and cheeger_relative_path:
+        cheeger_path, cheeger_payload, cheeger_error = _load_payload(root, cheeger_relative_path)
+        if cheeger_payload is not None and cheeger_path is not None and cheeger_error is None:
+            cheeger_features = [feature for feature in cheeger_payload.get("features", []) if isinstance(feature, dict)]
+            cheeger_checksum = _checksum(cheeger_path)
+        elif cheeger_error:
+            diagnostics.append(f"Cheeger evidence was not joined to scenario targets: {cheeger_error}")
+
     if role == "coolingAccess":
-        features = _derived_action_features(payload)
+        # Use the dense cooling surface for readiness, but join canonical
+        # Cheeger fields wherever IDs match. If the two artifacts use
+        # different reduced grids, retain real Cheeger boundary cells as
+        # additional candidates rather than silently ignoring the cut.
+        cheeger_by_cell = {
+            _feature_id(feature, feature.get("properties", {}) if isinstance(feature.get("properties"), dict) else {}, index): feature
+            for index, feature in enumerate(cheeger_features)
+        }
+        enriched_features: list[dict[str, object]] = []
+        for index, feature in enumerate(payload.get("features", [])):
+            if not isinstance(feature, dict):
+                continue
+            properties = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
+            feature_id = _feature_id(feature, properties, index)
+            cheeger_feature = cheeger_by_cell.get(feature_id)
+            if not cheeger_feature:
+                enriched_features.append(feature)
+                continue
+            cheeger_properties = cheeger_feature.get("properties") if isinstance(cheeger_feature.get("properties"), dict) else {}
+            joined_properties = dict(properties)
+            for field in ("cheegerPriority", "cheeger_priority", "priority", "priority_class", "cheeger_boundary", "isCheegerBoundary", "cheeger_side", "cheeger_fiedler", "fiedler_leverage"):
+                if field in cheeger_properties:
+                    joined_properties[field] = cheeger_properties[field]
+            enriched_features.append({**feature, "properties": joined_properties})
+        features = _derived_action_features({"features": enriched_features})
+        known_ids = {
+            _feature_id(feature, feature.get("properties", {}) if isinstance(feature.get("properties"), dict) else {}, index)
+            for index, feature in enumerate(enriched_features)
+        }
+        independent_cheeger = [
+            feature for index, feature in enumerate(cheeger_features)
+            if _feature_id(feature, feature.get("properties", {}) if isinstance(feature.get("properties"), dict) else {}, index) not in known_ids
+            and isinstance(feature.get("properties"), dict)
+            and (_number(feature["properties"], "cheegerPriority", "cheeger_priority", "priority") or 0) > 0
+        ]
+        if independent_cheeger:
+            features.extend(_derived_action_features({"features": independent_cheeger}, cheeger_weight=0.5))
+            diagnostics.append("Scenario target catalog includes Cheeger cells from a separate reduced grid.")
         score_field = "street_intervention_signal"
     else:
         features = [feature for feature in payload.get("features", []) if isinstance(feature, dict)]
@@ -258,10 +322,30 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
             geometry_bounds=_geometry_bounds(feature.get("geometry")),
         ))
     targets.sort(key=lambda target: (-target.action_readiness_score, target.component_id, target.target_id))
-    bounded_targets = tuple(targets[:MAX_SCENARIO_TARGETS])
+    if cheeger_features:
+        # Reserve part of the bounded catalog for the strongest Cheeger
+        # boundary cells. This keeps request-time performance bounded without
+        # allowing a dense, differently reduced cooling grid to hide the cut.
+        action_quota = max(1, int(MAX_SCENARIO_TARGETS * 0.75))
+        cheeger_shortlist = sorted(
+            (target for target in targets if (target.cheeger_priority or 0) > 0),
+            key=lambda target: (-(target.cheeger_priority or 0), -target.action_readiness_score, target.target_id),
+        )[: MAX_SCENARIO_TARGETS - action_quota]
+        selected: dict[str, ScenarioTarget] = {target.target_id: target for target in targets[:action_quota]}
+        selected.update({target.target_id: target for target in cheeger_shortlist})
+        bounded_targets = tuple(sorted(selected.values(), key=lambda target: (-target.action_readiness_score, target.component_id, target.target_id))[:MAX_SCENARIO_TARGETS])
+    else:
+        bounded_targets = tuple(targets[:MAX_SCENARIO_TARGETS])
     components = {target.component_id for target in targets}
     if not bounded_targets:
         return _empty_context(key, status="no_valid_targets", diagnostics=["Action Readiness artifact contains no finite scores in [0, 100]."], release_stage=release_stage, evidence_scope=evidence_scope)
+    release_limitations = [
+        "Action Readiness is a derived comparative investigation priority, not a measured temperature or health outcome.",
+        "Spatial targets require local feasibility, engineering, procurement, and community review.",
+    ]
+    if cheeger_features:
+        release_limitations.append("Cheeger bottleneck fields are joined by canonical cell ID; where grids differ, the bounded catalog reserves targets from the strongest Cheeger cells.")
+    release_limitations.append(f"The scenario uses the top {len(bounded_targets)} deterministic targets from {len(targets)} valid cells for bounded request-time performance.")
     return ScenarioEvidenceContext(
         schema_version=SCENARIO_EVIDENCE_SCHEMA_VERSION,
         city_id=key,
@@ -279,11 +363,7 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
         eligible_target_count=len(bounded_targets),
         component_count=len(components),
         targets=bounded_targets,
-        limitations=(
-            "Action Readiness is a derived comparative investigation priority, not a measured temperature or health outcome.",
-            "Spatial targets require local feasibility, engineering, procurement, and community review.",
-            f"The scenario uses the top {len(bounded_targets)} deterministic targets from {len(targets)} valid cells for bounded request-time performance.",
-        ),
+        limitations=tuple(release_limitations),
         diagnostics=tuple(diagnostics),
     )
 
