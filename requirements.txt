@@ -6,7 +6,7 @@
 # FastAPI 0.163.2 includes the fix for quadratic request-parameter processing
 # (GHSA-f56c-v883-vx8r) and resolves a patched Starlette line.
 fastapi==0.163.2
-uvicorn==0.54.0
+uvicorn==0.56.0
 numpy==1.26.4
 networkx==3.2.1
 # Pydantic 2.14.4 includes the fixes for the 2.13.x JSON-validation advisories.
