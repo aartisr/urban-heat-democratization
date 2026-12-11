@@ -138,12 +138,21 @@ def test_city_uploads_restrict_extensions_to_non_executable_data_formats():
 
 def test_vercel_keeps_large_city_overlays_out_of_the_lambda_bundle():
     root = Path(__file__).parents[1]
-    vercel = (root / "vercel.json").read_text()
-    assert "data/cities/**/{boundary,context,guides,metadata,sources}/**" in vercel
-    assert "data/cities/**/overlays/**/action_readiness*.geojson" in vercel
-    assert "data/cities/**/overlays/**/cooling_access.geojson" in vercel
-    assert "data/cities/**/thermal" not in vercel
-    assert 'data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*' not in vercel
+    config = json.loads((root / "vercel.json").read_text())
+    include_files = config["functions"]["api/main.py"]["includeFiles"]
+    exclude_files = config["functions"]["api/main.py"]["excludeFiles"]
+    assert "data/cities/**/{boundary,context,guides,metadata,sources}/**" in include_files
+    assert "data/cities/**/overlays/**/action_readiness*.geojson" in include_files
+    assert "data/cities/**/overlays/**/cooling_access.geojson" in include_files
+    assert "data/cities/**/thermal" not in include_files
+    assert "data/cities/**/thermal/**" in exclude_files
+    assert "data/cities/**/overlays/**/heatmap_candidate.geojson" in exclude_files
+    assert "data/cities/**/overlays/**/cooling_candidate.geojson" in exclude_files
+    assert "data/cities/**/overlays/**/fiedler_partition_candidate.geojson" in exclude_files
+    assert "data/cities/**/overlays/**/cheeger_candidate.geojson" in exclude_files
+    assert "data/cities/**/overlays/**/graph_cells.geojson" in exclude_files
+    assert "data/cities/**/overlays/**/thermal_componentwise.geojson" in exclude_files
+    assert 'data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*' not in include_files
     assert '"public", "city-data"' in (root / "web/scripts/prepare-pwa.mjs").read_text()
 
 

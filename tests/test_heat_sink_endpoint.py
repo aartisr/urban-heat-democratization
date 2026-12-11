@@ -24,6 +24,7 @@ def test_vercel_rewrites_api_requests_to_python_function():
 def test_vercel_includes_only_registered_runtime_city_assets():
     config = json.loads((Path(__file__).parents[1] / "vercel.json").read_text())
     include_files = config["functions"]["api/main.py"]["includeFiles"]
+    exclude_files = config["functions"]["api/main.py"]["excludeFiles"]
     assert len(include_files) <= 256
     assert "data/cities/**/{boundary,context,guides,metadata,sources}/**" in include_files
     assert "data/cities/**/overlays/**/action_readiness*.geojson" in include_files
@@ -32,6 +33,13 @@ def test_vercel_includes_only_registered_runtime_city_assets():
     assert "data/cities/**/{boundary,context,guides,metadata,overlays,thermal}/**/*" not in include_files
     assert "/raw/" not in include_files
     assert "valid_mask" not in include_files
+    assert "data/cities/**/thermal/**" in exclude_files
+    assert "data/cities/**/overlays/**/heatmap_candidate.geojson" in exclude_files
+    assert "data/cities/**/overlays/**/cooling_candidate.geojson" in exclude_files
+    assert "data/cities/**/overlays/**/fiedler_partition_candidate.geojson" in exclude_files
+    assert "data/cities/**/overlays/**/cheeger_candidate.geojson" in exclude_files
+    assert "data/cities/**/overlays/**/graph_cells.geojson" in exclude_files
+    assert "data/cities/**/overlays/**/thermal_componentwise.geojson" in exclude_files
 
 
 def test_vercel_runtime_data_payload_stays_below_300mb_budget():

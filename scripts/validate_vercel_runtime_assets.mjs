@@ -28,12 +28,26 @@ const experience = readJson(join(dataRoot, "city_experience_catalog.json"));
 const artifactCatalog = readJson(join(dataRoot, "artifact_catalog.json"));
 const vercel = readJson(join(root, "vercel.json"));
 const includeFiles = String(vercel.functions?.["api/main.py"]?.includeFiles ?? "");
+const excludeFiles = String(vercel.functions?.["api/main.py"]?.excludeFiles ?? "");
 if (includeFiles.length > 256) {
   throw new Error(`vercel.json api/main.py includeFiles is ${includeFiles.length} characters; Vercel allows at most 256.`);
 }
 for (const requiredToken of ["data/*.json", "boundary", "metadata", "action_readiness", "cooling_access", "docs/**/*.md"]) {
   if (!includeFiles.includes(requiredToken)) {
     throw new Error(`vercel.json api/main.py includeFiles is missing required coverage token: ${requiredToken}`);
+  }
+}
+for (const requiredToken of [
+  "data/cities/**/thermal/**",
+  "data/cities/**/overlays/**/heatmap_candidate.geojson",
+  "data/cities/**/overlays/**/cooling_candidate.geojson",
+  "data/cities/**/overlays/**/fiedler_partition_candidate.geojson",
+  "data/cities/**/overlays/**/cheeger_candidate.geojson",
+  "data/cities/**/overlays/**/graph_cells.geojson",
+  "data/cities/**/overlays/**/thermal_componentwise.geojson",
+]) {
+  if (!excludeFiles.includes(requiredToken)) {
+    throw new Error(`vercel.json api/main.py excludeFiles is missing required large-data exclusion: ${requiredToken}`);
   }
 }
 const artifactById = new Map(
