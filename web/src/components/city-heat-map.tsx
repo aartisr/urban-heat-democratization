@@ -1678,14 +1678,25 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     [coolingEntries, data.bounds, heatEntries, selectedEntry, scenarioBudget, scenarioPlanningMode, selectedScenario],
   );
   const displayedScenario = spatialScenario ?? selectedScenario;
+  // A saved scenario can predate spatial lineage and still contain a small
+  // legacy action list. It is valid for historical review, but it must never
+  // become the atlas geometry source while the shared spatial preview is
+  // loading; otherwise the atlas can show 3 actions while the scenario page
+  // shows the current 11-action spatial catalog. Only a scenario with real
+  // target IDs/bounds may be used as a fallback.
+  const atlasScenario = spatialScenario ?? (
+    selectedScenario && scenarioSpatialActionCount(selectedScenario) > 0
+      ? selectedScenario
+      : null
+  );
   const scenarioGrid = useMemo(
-    () => buildScenarioInterventionGrid(spatialScenario ?? selectedScenario, renderActionReadinessGeojson),
-    [renderActionReadinessGeojson, selectedScenario, spatialScenario],
+    () => buildScenarioInterventionGrid(atlasScenario, renderActionReadinessGeojson),
+    [atlasScenario, renderActionReadinessGeojson],
   );
   const scenarioInterventionGridGeojson = scenarioGrid.geojson;
   const scenarioActionMarkersGeojson = useMemo(
-    () => buildScenarioActionMarkers(scenarioInterventionGridGeojson, spatialScenario ?? selectedScenario),
-    [scenarioInterventionGridGeojson, selectedScenario, spatialScenario],
+    () => buildScenarioActionMarkers(scenarioInterventionGridGeojson, atlasScenario),
+    [atlasScenario, scenarioInterventionGridGeojson],
   );
   // Markers identify the center of matched evidence cells for orientation;
   // they are not parcel-level project sites or implementation commitments.

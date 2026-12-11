@@ -252,6 +252,14 @@ def test_action_view_is_exclusive_and_has_distinct_amber_encoding():
     assert 'line-color": "rgba(124, 45, 18, 0.98)"' in component
 
 
+def test_atlas_does_not_render_legacy_nonspatial_saved_scenarios():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert "const atlasScenario = spatialScenario ??" in component
+    assert "scenarioSpatialActionCount(selectedScenario) > 0" in component
+    assert "buildScenarioInterventionGrid(atlasScenario" in component
+    assert "buildScenarioActionMarkers(scenarioInterventionGridGeojson, atlasScenario)" in component
+
+
 def test_city_switch_resets_city_scoped_map_layers_and_source_selection():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     city_reset = component.split("// Layer visibility is city-scoped.", 1)[1].split("}, [data.cityId]);", 1)[0]
