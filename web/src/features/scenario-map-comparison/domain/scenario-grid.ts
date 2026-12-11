@@ -40,6 +40,10 @@ export function scenarioSpatialActionCount(scenario: ScenarioRecord): number {
 
 export type ScenarioActionMarkerProperties = {
   scenarioColor: string;
+  scenarioId: string;
+  scenarioName: string;
+  scenarioBudgetUsd: number;
+  scenarioPlanningMode: string;
   scenarioLabel: string;
   scenarioOrder: number;
   scenarioTargetId: string;
@@ -51,6 +55,15 @@ export type ScenarioActionMarkerProperties = {
 
 const SCENARIO_COLORS = ["#0f766e", "#2563eb", "#9333ea", "#c2410c", "#15803d", "#be123c"] as const;
 const MAX_FEATURES_PER_ACTION = 250;
+
+function scenarioContext(scenario: ScenarioRecord | null) {
+  return {
+    scenarioId: scenario?.id ?? "atlas-spatial-preview",
+    scenarioName: scenario?.label ?? "Atlas spatial preview",
+    scenarioBudgetUsd: scenario?.budgetUsd ?? 0,
+    scenarioPlanningMode: scenario?.planningMode ?? "unknown",
+  };
+}
 
 type Bounds = { minLng: number; minLat: number; maxLng: number; maxLat: number };
 
@@ -116,6 +129,7 @@ export function buildScenarioInterventionGrid(
     .map(([targetId]) => targetId)
     .sort();
   const actions = scenario?.recommendedActions ?? [];
+  const context = scenarioContext(scenario);
   const unmatchedActions: ScenarioGridUnmatchedAction[] = [];
   const selectedFeatures: GeoJsonFeature[] = [];
 
@@ -144,6 +158,7 @@ export function buildScenarioInterventionGrid(
         ...feature,
         properties: {
           ...properties,
+          ...context,
           scenarioColor: SCENARIO_COLORS[actionIndex % SCENARIO_COLORS.length],
           scenarioLabel: action.name,
           scenarioOrder: actionIndex + 1,
@@ -173,6 +188,7 @@ export function buildScenarioInterventionGrid(
  * project site. Polygon cells remain the authoritative spatial layer.
  */
 export function buildScenarioActionMarkers(source: GeoJsonFeatureCollection, scenario: ScenarioRecord | null = null): GeoJsonFeatureCollection {
+  const context = scenarioContext(scenario);
   const groups = new Map<string, { minLng: number; minLat: number; maxLng: number; maxLat: number; properties: ScenarioActionMarkerProperties }>();
   source.features.forEach((feature) => {
     const properties = feature.properties ?? {};
@@ -193,6 +209,7 @@ export function buildScenarioActionMarkers(source: GeoJsonFeatureCollection, sce
     groups.set(key, {
       ...bounds,
       properties: {
+        ...context,
         scenarioColor: String(properties.scenarioColor ?? "#0f766e"),
         scenarioLabel: String(properties.scenarioLabel ?? "Scenario action"),
         scenarioOrder: order,
@@ -216,6 +233,7 @@ export function buildScenarioActionMarkers(source: GeoJsonFeatureCollection, sce
       maxLng: action.targetBounds[2],
       maxLat: action.targetBounds[3],
       properties: {
+        ...context,
         scenarioColor: SCENARIO_COLORS[actionIndex % SCENARIO_COLORS.length],
         scenarioLabel: action.name,
         scenarioOrder: actionIndex + 1,

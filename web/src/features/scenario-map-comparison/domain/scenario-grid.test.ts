@@ -83,13 +83,15 @@ describe("buildScenarioInterventionGrid", () => {
 
   it("places one numbered marker at the matched action envelope center", () => {
     const result = buildScenarioInterventionGrid(scenario({ interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "cell-1", targetBounds: [-71.1, 42.3, -71, 42.4] }), feature("cell-1", [[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.4], [-71.1, 42.3]]));
-    const markers = buildScenarioActionMarkers(result.geojson);
+    const markers = buildScenarioActionMarkers(result.geojson, scenario({ interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "cell-1", targetBounds: [-71.1, 42.3, -71, 42.4] }));
     expect(markers.features).toHaveLength(1);
     const coordinates = markers.features[0]?.geometry?.coordinates as number[];
     expect(coordinates[0]).toBeCloseTo(-71.05, 10);
     expect(coordinates[1]).toBeCloseTo(42.35, 10);
     expect(markers.features[0]?.properties?.scenarioMarkerLabel).toBe("1");
     expect(markers.features[0]?.properties?.scenarioCellCount).toBe(1);
+    expect(markers.features[0]?.properties?.scenarioName).toBe("Test scenario");
+    expect(markers.features[0]?.properties?.scenarioPlanningMode).toBe("best_under_budget");
   });
 
   it("keeps a spatially eligible action visible as a bounds-only marker when cells are not in the bounded atlas payload", () => {

@@ -1677,6 +1677,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     },
     [coolingEntries, data.bounds, heatEntries, selectedEntry, scenarioBudget, scenarioPlanningMode, selectedScenario],
   );
+  const displayedScenario = spatialScenario ?? selectedScenario;
   const scenarioGrid = useMemo(
     () => buildScenarioInterventionGrid(spatialScenario ?? selectedScenario, renderActionReadinessGeojson),
     [renderActionReadinessGeojson, selectedScenario, spatialScenario],
@@ -2113,35 +2114,35 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                     <div className="map-focus-card map-focus-card-spectral">
                       <div className="scenario-showcase">
                         <div className="scenario-showcase-copy">
-                          <div className="eyebrow">Saved scenario</div>
-                          <h4>{selectedScenario.label}</h4>
-                          <p>{selectedScenario.summary}</p>
+                          <div className="eyebrow">Displayed scenario · map and comparison source</div>
+                          <h4>{displayedScenario?.label ?? selectedScenario.label}</h4>
+                          <p>{displayedScenario?.summary ?? selectedScenario.summary}</p>
                         </div>
                         <div className="scenario-showcase-meta">
-                          <div className={`truth-badge ${selectedScenario.equityScore !== null && selectedScenario.equityScore >= 70 ? "observed" : selectedScenario.confidence !== null && selectedScenario.confidence >= 0.65 ? "derived" : "estimated"}`}>
-                            {selectedScenario.planningMode.replaceAll("_", " ")}
+                          <div className={`truth-badge ${displayedScenario?.equityScore !== null && displayedScenario.equityScore >= 70 ? "observed" : displayedScenario?.confidence !== null && (displayedScenario?.confidence ?? 0) >= 0.65 ? "derived" : "estimated"}`}>
+                            {(displayedScenario?.planningMode ?? selectedScenario.planningMode).replaceAll("_", " ")}
                           </div>
                           <div className="scenario-mini-stats">
-                            <span>{selectedScenario.recommendedActions.length} actions</span>
-                            <span>{selectedScenario.confidence === null ? "Confidence not estimated" : `${Math.round(selectedScenario.confidence * 100)}% confidence`}</span>
+                            <span>{displayedScenario?.recommendedActions.length ?? selectedScenario.recommendedActions.length} actions</span>
+                            <span>{displayedScenario?.confidence === null || displayedScenario?.confidence == null ? "Confidence not estimated" : `${Math.round(displayedScenario.confidence * 100)}% confidence`}</span>
                           </div>
                         </div>
                       </div>
                       <div className="scenario-metric-grid">
                         <div className="map-badge">
-                          <strong>${selectedScenario.budgetUsd.toLocaleString()}</strong>
+                          <strong>${(displayedScenario?.budgetUsd ?? selectedScenario.budgetUsd).toLocaleString()}</strong>
                           <p>Scenario budget</p>
                         </div>
                         <div className="map-badge">
-                          <strong>{selectedScenario.estimatedCostUsd === null ? "—" : `$${selectedScenario.estimatedCostUsd.toLocaleString()}`}</strong>
+                          <strong>{displayedScenario?.estimatedCostUsd == null ? "—" : `$${displayedScenario.estimatedCostUsd.toLocaleString()}`}</strong>
                           <p>Estimated cost</p>
                         </div>
                         <div className="map-badge">
-                          <strong>{selectedScenario.heatReductionC === null ? "—" : `${safeToFixed(selectedScenario.heatReductionC, 1)}°C`}</strong>
+                          <strong>{displayedScenario?.heatReductionC == null ? "—" : `${safeToFixed(displayedScenario.heatReductionC, 1)}°C`}</strong>
                           <p>Planning estimate · unverified</p>
                         </div>
                         <div className="map-badge">
-                          <strong>{selectedScenario.equityScore === null ? "—" : safeToFixed(selectedScenario.equityScore, 1)}</strong>
+                          <strong>{displayedScenario?.equityScore == null ? "—" : safeToFixed(displayedScenario.equityScore, 1)}</strong>
                           <p>Equity score</p>
                         </div>
                       </div>
@@ -3735,11 +3736,14 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       if (!feature || !popup) return;
       const readiness = safeToFixed(Number(feature.properties?.street_intervention_signal ?? feature.properties?.priority ?? 0), 1);
       const label = String(feature.properties?.scenarioLabel ?? "Scenario intervention");
+      const scenarioName = String(feature.properties?.scenarioName ?? "Atlas spatial preview");
+      const scenarioBudget = Number(feature.properties?.scenarioBudgetUsd);
+      const scenarioMode = String(feature.properties?.scenarioPlanningMode ?? "unknown").replaceAll("_", " ");
       const targetId = String(feature.properties?.scenarioTargetId ?? feature.properties?.cell_id ?? feature.id ?? "unavailable");
       const matchMethod = String(feature.properties?.scenarioMatchMethod ?? "target_id");
       popup
         .setLngLat(event.lngLat)
-        .setHTML(`<div style="font-family:var(--body-font); max-width:250px; padding:2px;"><strong style="color:#0f766e; font-size:13px;">${label}</strong><div style="font-size:12px; color:#102033; margin-top:4px;">Exact scenario grid cell</div><div style="font-size:11px; color:#405866; margin-top:4px; line-height:1.4;"><strong>Target:</strong> ${targetId}<br/><strong>Action Readiness:</strong> ${readiness}/100<br/><strong>Matched by:</strong> ${matchMethod === "target_id" ? "target ID" : "validated target bounds"}<br/>This is an evidence-backed investigation area, not an approved project site.</div></div>`)
+        .setHTML(`<div style="font-family:var(--body-font); max-width:270px; padding:2px;"><strong style="color:#0f766e; font-size:13px;">${label}</strong><div style="font-size:12px; color:#102033; margin-top:4px;">Scenario: ${scenarioName}<br/>Budget: ${Number.isFinite(scenarioBudget) && scenarioBudget > 0 ? `$${scenarioBudget.toLocaleString()}` : "preview"} · ${scenarioMode}</div><div style="font-size:11px; color:#405866; margin-top:4px; line-height:1.4;"><strong>Target:</strong> ${targetId}<br/><strong>Action Readiness:</strong> ${readiness}/100<br/><strong>Matched by:</strong> ${matchMethod === "target_id" ? "target ID" : "validated target bounds"}<br/>This is an evidence-backed investigation area, not an approved project site.</div></div>`)
         .addTo(map);
       map.getCanvas().style.cursor = "pointer";
     };
@@ -3748,6 +3752,9 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       const feature = event.features?.[0];
       if (!feature || !popup) return;
       const label = String(feature.properties?.scenarioLabel ?? "Scenario action");
+      const scenarioName = String(feature.properties?.scenarioName ?? "Atlas spatial preview");
+      const scenarioBudget = Number(feature.properties?.scenarioBudgetUsd);
+      const scenarioMode = String(feature.properties?.scenarioPlanningMode ?? "unknown").replaceAll("_", " ");
       const order = String(feature.properties?.scenarioMarkerLabel ?? "—");
       const cells = String(feature.properties?.scenarioCellCount ?? "—");
       const targetId = String(feature.properties?.scenarioTargetId ?? "unavailable");
@@ -3755,7 +3762,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       const geometryStatus = String(feature.properties?.scenarioGeometryStatus ?? "exact_cells");
       popup
         .setLngLat(event.lngLat)
-        .setHTML(`<div style="font-family:var(--body-font); max-width:270px; padding:2px;"><strong style="color:#0f766e; font-size:14px;">${order}. ${label}</strong><div style="font-size:12px; color:#102033; margin-top:5px;">${geometryStatus === "exact_cells" ? "Exact evidence-cell action anchor" : "Validated bounds-only action anchor"}</div><div style="font-size:11px; color:#405866; margin-top:5px; line-height:1.4;"><strong>Matched evidence cells:</strong> ${cells}<br/><strong>Target:</strong> ${targetId}<br/><strong>Spatial basis:</strong> ${matchMethod === "target_id" ? "target ID" : matchMethod === "target_bounds_overlap" ? "validated target bounds" : "declared target bounds"}<br/>This marker identifies an investigation area, not an approved project site.</div></div>`)
+        .setHTML(`<div style="font-family:var(--body-font); max-width:290px; padding:2px;"><strong style="color:#0f766e; font-size:14px;">${order}. ${label}</strong><div style="font-size:12px; color:#102033; margin-top:5px;">Scenario: ${scenarioName}<br/>Budget: ${Number.isFinite(scenarioBudget) && scenarioBudget > 0 ? `$${scenarioBudget.toLocaleString()}` : "preview"} · ${scenarioMode}<br/>${geometryStatus === "exact_cells" ? "Exact evidence-cell action anchor" : "Validated bounds-only action anchor"}</div><div style="font-size:11px; color:#405866; margin-top:5px; line-height:1.4;"><strong>Matched evidence cells:</strong> ${cells}<br/><strong>Target:</strong> ${targetId}<br/><strong>Spatial basis:</strong> ${matchMethod === "target_id" ? "target ID" : matchMethod === "target_bounds_overlap" ? "validated target bounds" : "declared target bounds"}<br/>This marker identifies an investigation area, not an approved project site.</div></div>`)
         .addTo(map);
       map.getCanvas().style.cursor = "pointer";
     };
