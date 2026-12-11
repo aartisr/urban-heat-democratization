@@ -1870,6 +1870,17 @@ body.is-resizing-sidebar {
 .allocation-ledger-row:first-child { border-top: 0; }
 .allocation-ledger-row-head { padding-block: 9px; background: #f1f5f9; color: #47616c; font-size: 11px; font-weight: 900; text-transform: uppercase; letter-spacing: .04em; }
 .allocation-ledger-row > div { display: grid; align-content: start; gap: 4px; color: #163746; font-size: 13px; }
+.allocation-ledger-action-cell { min-width: 0; }
+.allocation-ledger-action-title { display: flex; align-items: center; gap: 7px; min-width: 0; }
+.allocation-ledger-action-title > strong { overflow-wrap: anywhere; }
+.allocation-info { position: relative; display: inline-flex; flex: 0 0 auto; }
+.allocation-info-button { display: inline-grid; place-items: center; width: 21px; height: 21px; padding: 0; border: 1px solid #0f766e; border-radius: 50%; background: #ecfdf5; color: #0f5f5b; font: inherit; font-size: 13px; font-weight: 900; cursor: pointer; }
+.allocation-info-button:hover, .allocation-info-button:focus-visible, .allocation-info:focus-within .allocation-info-button { background: #0f766e; color: #fff; outline: 3px solid rgba(15, 118, 110, .2); outline-offset: 2px; }
+.allocation-info-tooltip { position: absolute; z-index: 5; bottom: calc(100% + 8px); left: 50%; width: max-content; max-width: 190px; padding: 6px 8px; border-radius: 7px; background: #173b4a; color: #fff; font-size: 11px; font-weight: 700; opacity: 0; pointer-events: none; transform: translate(-50%, 4px); transition: opacity .15s ease, transform .15s ease; }
+.allocation-info:hover .allocation-info-tooltip, .allocation-info:focus-within .allocation-info-tooltip { opacity: 1; transform: translate(-50%, 0); }
+.allocation-info-panel { margin-top: 8px; padding: 10px; border-left: 3px solid #0f766e; border-radius: 8px; background: #effcf8; color: #234e52; }
+.allocation-info-panel strong { color: #0f5f5b; font-size: 11px; text-transform: uppercase; letter-spacing: .03em; }
+.allocation-info-panel p { margin: 3px 0 8px; color: #315b61; font-size: 12px; line-height: 1.4; }
 .allocation-ledger-row small { color: #55717c; font-size: 11px; line-height: 1.35; }
 .allocation-ledger-state { width: fit-content; padding: 4px 7px; border-radius: 999px; font-size: 11px; font-weight: 850; }
 .allocation-ledger-state.is-costed_quantity { background: #d1fae5; color: #065f46; }

@@ -13,6 +13,8 @@ export type AllocationLedgerLine = {
   measurementUnit: string | null;
   evidenceLabel: string;
   explanation: string;
+  calculation: string;
+  influence: string;
 };
 
 export type AllocationLedger = {
@@ -60,6 +62,8 @@ function lineForAction(action: ScenarioAction): AllocationLedgerLine {
       measurementUnit: action.measurementUnit ?? null,
       evidenceLabel: "Verified unit cost",
       explanation: "A whole quantity is shown only because this action has a stated unit cost. Any amount below one unit remains unallocated.",
+      calculation: `${allocatedUsd.toLocaleString()} ÷ ${action.unitCostUsd.toLocaleString()} unit cost = ${quantity.toLocaleString()} whole ${action.measurementUnit ?? "unit"}${action.targetQuantity == null ? "" : `, capped at ${action.targetQuantity.toLocaleString()}`}. ${residualUsd(allocatedUsd, committedUsd)} remains unallocated.`,
+      influence: action.decisionInfluence?.summary ?? "This saved record does not include per-action influence lineage; the quantity is driven by the stated unit cost and budget envelope.",
     };
   }
 
@@ -77,7 +81,14 @@ function lineForAction(action: ScenarioAction): AllocationLedgerLine {
     explanation: benchmark
       ? "This is a benchmark planning envelope, not a source-supported installation quantity."
       : "This is a comparative planning envelope, not a source-supported installation quantity.",
+    calculation: `${allocatedUsd.toLocaleString()} is an envelope only; no unit cost is available, so no installation quantity is calculated.`,
+    influence: action.decisionInfluence?.summary ?? (action.evidenceMode === "evidence_unavailable" ? "Spatial evidence was unavailable or withheld; this row remains generic." : "This row is driven by comparative priority and the selected budget, not a city-specific spectral signal."),
   };
+}
+
+function residualUsd(allocatedUsd: number, committedUsd: number) {
+  const residual = Math.max(0, allocatedUsd - committedUsd);
+  return residual > 0 ? `$${residual.toLocaleString()}` : "Nothing";
 }
 
 /**

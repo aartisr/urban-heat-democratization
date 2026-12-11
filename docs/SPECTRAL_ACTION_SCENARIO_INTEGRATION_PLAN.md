@@ -24,6 +24,7 @@
 - **Completed:** audit exports now pass a versioned schema validator before download, and the onboarding pipeline exposes promotion diagnostics for boundary, thermal, independent-sensor, and scoped spectral gates.
 - **Completed:** the Exports page now reports audit-schema health for durable scenarios, and CI fixtures cover wrong versions, missing envelope fields, and incomplete decision lineage.
 - **Completed:** the scenario workspace now has a prominent decision-path explainer and an explicit fallback state for generic, withheld, or historical actions without per-action lineage.
+- **Completed:** the budget ledger now gives every intervention an accessible information control with hover/focus guidance and tap-to-open calculation and influence details, including honest quantity and remainder math.
 - **Completed:** focused regression tests and frontend type/build validation.
 - **Next:** include audit-schema health in the release readiness summary and add an explicit export contract version to package manifests.
 
