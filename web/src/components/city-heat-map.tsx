@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import type { FilterSpecification, GeoJSONSource, Map as MapLibreMap, MapGeoJSONFeature, MapMouseEvent, Popup as MapLibrePopup } from "maplibre-gl";
 
-import { disableCityLiveThermal, enableCityLiveThermal, refreshCityLiveThermal } from "../lib/api";
+import { disableCityLiveThermal, enableCityLiveThermal, previewWhatIfScenario, refreshCityLiveThermal } from "../lib/api";
 import { deriveCityMapDefaultExperience } from "../lib/city-map-defaults";
 import { loadMapLibre } from "../lib/load-maplibre";
 import type { CityMapData, CityMapOverlay, GeoJsonFeature, GeoJsonFeatureCollection, PlanningMode, ScenarioAction, ScenarioRecord } from "../lib/types";
@@ -1343,6 +1343,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   const [scenarioBudget, setScenarioBudget] = useState<number>(250000);
   const [scenarioPlanningMode, setScenarioPlanningMode] = useState<PlanningMode>("best_under_budget");
   const [selectedScenarioId, setSelectedScenarioId] = useState<string | null>(null);
+  const [spatialScenario, setSpatialScenario] = useState<ScenarioRecord | null>(null);
+  const [spatialScenarioStatus, setSpatialScenarioStatus] = useState<"idle" | "loading" | "ready" | "unavailable">("idle");
   const [showScenarioInterventions, setShowScenarioInterventions] = useState(false);
   const [showActionReadiness, setShowActionReadiness] = useState(initialExperience.showActionReadiness);
   const [liveThermalBusy, setLiveThermalBusy] = useState<"enable" | "disable" | "refresh" | null>(null);
@@ -1385,6 +1387,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     setShowScenarioInterventions(false);
     setSelectedKey(null);
     setSelectedScenarioId(null);
+    setSpatialScenario(null);
+    setSpatialScenarioStatus("idle");
     setSelectedThermalSourceId(data.thermalSources[0]?.id ?? "none");
   }, [data.cityId]);
 
@@ -1566,6 +1570,31 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     () => cityScenarios.find((scenario) => scenario.id === selectedScenarioId) ?? cityScenarios[0] ?? null,
     [cityScenarios, selectedScenarioId],
   );
+  // Historical saved scenarios may predate spatial evidence lineage. Build a
+  // read-only current preview for the selected budget so the atlas can show
+  // exact cells when the city artifact supports them, without mutating the
+  // saved record or silently inventing geometry.
+  useEffect(() => {
+    if (!selectedScenario) {
+      setSpatialScenario(null);
+      setSpatialScenarioStatus("idle");
+      return;
+    }
+    const controller = new AbortController();
+    setSpatialScenarioStatus("loading");
+    void previewWhatIfScenario(data.cityId, selectedScenario.budgetUsd, selectedScenario.planningMode, { label: selectedScenario.label }, controller.signal)
+      .then((preview) => {
+        if (controller.signal.aborted) return;
+        setSpatialScenario(preview);
+        setSpatialScenarioStatus("ready");
+      })
+      .catch(() => {
+        if (controller.signal.aborted) return;
+        setSpatialScenario(null);
+        setSpatialScenarioStatus("unavailable");
+      });
+    return () => controller.abort();
+  }, [data.cityId, selectedScenario?.budgetUsd, selectedScenario?.id, selectedScenario?.label, selectedScenario?.planningMode]);
   const selectedProperties = selectedEntry
     ? Object.entries(selectedEntry.overlay.properties ?? {})
         .filter(([, value]) => ["string", "number", "boolean"].includes(typeof value))
@@ -1639,7 +1668,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     [coolingEntries, data.bounds, heatEntries, selectedEntry, scenarioBudget, scenarioPlanningMode, selectedScenario],
   );
   const scenarioInterventionGridGeojson = useMemo<GeoJsonFeatureCollection>(() => {
-    const actions = selectedScenario?.recommendedActions ?? [];
+    const actions = (spatialScenario ?? selectedScenario)?.recommendedActions ?? [];
     const colors = ["#0f766e", "#2563eb", "#9333ea", "#c2410c", "#15803d", "#be123c"];
     const sourceFeatures = renderActionReadinessGeojson?.features ?? [];
     const features = actions.flatMap((action, actionIndex) => {
@@ -1678,7 +1707,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       });
     });
     return { type: "FeatureCollection", features };
-  }, [renderActionReadinessGeojson, selectedScenario]);
+  }, [renderActionReadinessGeojson, selectedScenario, spatialScenario]);
   // Ranked polygons identify a condition, not a project site. Until parcel or
   // street geometry and suitability evidence are verified, do not attach an
   // intervention label to a polygon centroid. The planning action list remains
@@ -2143,8 +2172,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                       <div className="scenario-grid-summary">
                         <div>
                           <span className="eyebrow">Atlas placement</span>
-                          <strong>{scenarioInterventionGridGeojson.features.length ? `${scenarioInterventionGridGeojson.features.length} exact grid cell${scenarioInterventionGridGeojson.features.length === 1 ? "" : "s"} matched` : "No exact grid cells matched"}</strong>
-                          <p>{scenarioInterventionGridGeojson.features.length ? "These cells are the evidence locations used by this scenario’s mapped actions." : "This scenario has no released action-readiness geometry that can be placed on the atlas."}</p>
+                          <strong>{spatialScenarioStatus === "loading" ? "Preparing exact scenario grid…" : scenarioInterventionGridGeojson.features.length ? `${scenarioInterventionGridGeojson.features.length} exact grid cell${scenarioInterventionGridGeojson.features.length === 1 ? "" : "s"} matched` : "No exact grid cells matched"}</strong>
+                          <p>{spatialScenarioStatus === "loading" ? "Using the selected budget with the current city evidence package." : scenarioInterventionGridGeojson.features.length ? "These cells are the evidence locations used by this scenario’s mapped actions." : spatialScenarioStatus === "unavailable" ? "The current scenario preview could not be prepared; no location is invented." : "This scenario has no released action-readiness geometry that can be placed on the atlas."}</p>
                         </div>
                         <button type="button" className="button-link" disabled={!scenarioInterventionGridGeojson.features.length} onClick={() => { setShowScenarioInterventions(true); setMapLens("custom"); }}>{showScenarioInterventions ? "Scenario grids visible" : "Show on atlas"}</button>
                       </div>
