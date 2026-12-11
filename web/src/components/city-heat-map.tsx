@@ -4,7 +4,7 @@ import type { FilterSpecification, GeoJSONSource, Map as MapLibreMap, MapGeoJSON
 
 import { disableCityLiveThermal, enableCityLiveThermal, previewWhatIfScenario, refreshCityLiveThermal } from "../lib/api";
 import { deriveCityMapDefaultExperience } from "../lib/city-map-defaults";
-import { buildScenarioInterventionGrid } from "../features/scenario-map-comparison/domain/scenario-grid";
+import { buildScenarioActionMarkers, buildScenarioInterventionGrid } from "../features/scenario-map-comparison/domain/scenario-grid";
 import { loadMapLibre } from "../lib/load-maplibre";
 import type { CityMapData, CityMapOverlay, GeoJsonFeature, GeoJsonFeatureCollection, PlanningMode, ScenarioAction, ScenarioRecord } from "../lib/types";
 import { useAppShellLayout } from "../router";
@@ -1673,10 +1673,12 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     [renderActionReadinessGeojson, selectedScenario, spatialScenario],
   );
   const scenarioInterventionGridGeojson = scenarioGrid.geojson;
-  // Ranked polygons identify a condition, not a project site. Until parcel or
-  // street geometry and suitability evidence are verified, do not attach an
-  // intervention label to a polygon centroid. The planning action list remains
-  // available below, but the map renders no false-precision site pins.
+  const scenarioActionMarkersGeojson = useMemo(
+    () => buildScenarioActionMarkers(scenarioInterventionGridGeojson),
+    [scenarioInterventionGridGeojson],
+  );
+  // Markers identify the center of matched evidence cells for orientation;
+  // they are not parcel-level project sites or implementation commitments.
   const scenarioMapMarkers = useMemo<ScenarioMapMarker[]>(() => [], []);
   const scenarioInfluence = useMemo(
     () => scenarioInfluencePreview(data.heatGeojson as GeoJsonFeatureCollection | null | undefined, scenarioMapMarkers, data.bounds),
@@ -3045,6 +3047,10 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
           features: [],
         } as any,
       });
+      map.addSource("scenario-intervention-markers", {
+        type: "geojson",
+        data: { type: "FeatureCollection", features: [] } as any,
+      });
 
       map.addLayer({
         id: "scenario-interventions-grid-fill",
@@ -3067,6 +3073,36 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
           "line-opacity": 0.96,
         },
       });
+      map.addLayer({
+        id: "scenario-intervention-marker-circle",
+        type: "circle",
+        source: "scenario-intervention-markers",
+        layout: { visibility: "none" },
+        paint: {
+          "circle-color": ["coalesce", ["get", "scenarioColor"], "#0f766e"],
+          "circle-radius": 15,
+          "circle-stroke-color": "#ffffff",
+          "circle-stroke-width": 2.5,
+          "circle-opacity": 0.98,
+        },
+      });
+      map.addLayer({
+        id: "scenario-intervention-marker-label",
+        type: "symbol",
+        source: "scenario-intervention-markers",
+        layout: {
+          visibility: "none",
+          "text-field": ["get", "scenarioMarkerLabel"],
+          "text-size": 13,
+          "text-font": ["Open Sans Bold"],
+          "text-allow-overlap": true,
+        },
+        paint: {
+          "text-color": "#ffffff",
+          "text-halo-color": "rgba(15, 23, 42, 0.45)",
+          "text-halo-width": 0.8,
+        },
+      });
 
       // Cooling grids can contain tens of thousands of fine cells and are
       // registered after Cheeger for source setup. Keep the semantic stack
@@ -3081,6 +3117,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         "action-readiness-line",
         "scenario-interventions-grid-fill",
         "scenario-interventions-grid-line",
+        "scenario-intervention-marker-circle",
+        "scenario-intervention-marker-label",
       ]) {
         if (safeHasLayer(map, layerId)) {
           map.moveLayer(layerId);
@@ -3262,8 +3300,10 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     updateLayerVisibility("fiedler-partition-fill", showFiedlerPartition);
     updateLayerVisibility("scenario-interventions-grid-fill", showScenarioInterventions);
     updateLayerVisibility("scenario-interventions-grid-line", showScenarioInterventions);
-    // The package has no verified intervention geometry. Never render an
-    // action at a polygon centroid as though it were a project site.
+    updateLayerVisibility("scenario-intervention-marker-circle", showScenarioInterventions);
+    updateLayerVisibility("scenario-intervention-marker-label", showScenarioInterventions);
+    // The package has no verified intervention geometry. The numbered marker
+    // is a matched-evidence anchor, never an approved project site.
     updateLayerVisibility("scenario-interventions-circle", false);
   }, [
     data.thermalSources,
@@ -3306,7 +3346,9 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     }
 
     source.setData(scenarioInterventionGridGeojson as any);
-  }, [mapReady, scenarioInterventionGridGeojson]);
+    const markerSource = map.getSource("scenario-intervention-markers") as GeoJSONSource | undefined;
+    markerSource?.setData(scenarioActionMarkersGeojson as any);
+  }, [mapReady, scenarioActionMarkersGeojson, scenarioInterventionGridGeojson]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -3694,6 +3736,21 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       map.getCanvas().style.cursor = "pointer";
     };
 
+    const onScenarioMarkerMove = (event: MapMouseEvent & { features?: MapGeoJSONFeature[] }) => {
+      const feature = event.features?.[0];
+      if (!feature || !popup) return;
+      const label = String(feature.properties?.scenarioLabel ?? "Scenario action");
+      const order = String(feature.properties?.scenarioMarkerLabel ?? "—");
+      const cells = String(feature.properties?.scenarioCellCount ?? "—");
+      const targetId = String(feature.properties?.scenarioTargetId ?? "unavailable");
+      const matchMethod = String(feature.properties?.scenarioMatchMethod ?? "target_id");
+      popup
+        .setLngLat(event.lngLat)
+        .setHTML(`<div style="font-family:var(--body-font); max-width:270px; padding:2px;"><strong style="color:#0f766e; font-size:14px;">${order}. ${label}</strong><div style="font-size:12px; color:#102033; margin-top:5px;">Scenario action anchor</div><div style="font-size:11px; color:#405866; margin-top:5px; line-height:1.4;"><strong>Matched evidence cells:</strong> ${cells}<br/><strong>Target:</strong> ${targetId}<br/><strong>Matched by:</strong> ${matchMethod === "target_id" ? "target ID" : "validated target bounds"}<br/>This marker identifies the center of the evidence-cell envelope, not an approved project site.</div></div>`)
+        .addTo(map);
+      map.getCanvas().style.cursor = "pointer";
+    };
+
     const syncSourceFilter = (sourceLayer: "heat" | "cooling", entries: OverlayEntry[]) => {
       const layerId = sourceLayer === "heat" ? "heat-fill" : "cooling-fill";
       const lineId = sourceLayer === "heat" ? "heat-line" : "cooling-line";
@@ -3733,6 +3790,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       map.on("mouseleave", "scenario-interventions-grid-fill", onLeave);
       map.on("click", "scenario-interventions-grid-fill", onScenarioGridMove);
     }
+    if (safeHasLayer(map, "scenario-intervention-marker-circle")) {
+      map.on("mousemove", "scenario-intervention-marker-circle", onScenarioMarkerMove);
+      map.on("mouseleave", "scenario-intervention-marker-circle", onLeave);
+      map.on("click", "scenario-intervention-marker-circle", onScenarioMarkerMove);
+    }
     const thermalHandlers = data.thermalSources.map((thermalSource) => ({
       source: thermalSource,
       move: makeThermalMove(thermalSource.sourceName, thermalSource.provider),
@@ -3768,6 +3830,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         map.off("mousemove", "scenario-interventions-grid-fill", onScenarioGridMove);
         map.off("mouseleave", "scenario-interventions-grid-fill", onLeave);
         map.off("click", "scenario-interventions-grid-fill", onScenarioGridMove);
+      }
+      if (safeHasLayer(map, "scenario-intervention-marker-circle")) {
+        map.off("mousemove", "scenario-intervention-marker-circle", onScenarioMarkerMove);
+        map.off("mouseleave", "scenario-intervention-marker-circle", onLeave);
+        map.off("click", "scenario-intervention-marker-circle", onScenarioMarkerMove);
       }
       for (const handler of thermalHandlers) {
         if (safeHasLayer(map, `thermal-fill-${handler.source.id}`)) {

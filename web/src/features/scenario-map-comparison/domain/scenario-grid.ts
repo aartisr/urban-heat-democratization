@@ -23,6 +23,16 @@ export type ScenarioGridBuildResult = {
   diagnostics: ScenarioGridDiagnostics;
 };
 
+export type ScenarioActionMarkerProperties = {
+  scenarioColor: string;
+  scenarioLabel: string;
+  scenarioOrder: number;
+  scenarioTargetId: string;
+  scenarioMatchMethod: ScenarioGridMatchMethod;
+  scenarioCellCount: number;
+  scenarioMarkerLabel: string;
+};
+
 const SCENARIO_COLORS = ["#0f766e", "#2563eb", "#9333ea", "#c2410c", "#15803d", "#be123c"] as const;
 const MAX_FEATURES_PER_ACTION = 250;
 
@@ -138,5 +148,55 @@ export function buildScenarioInterventionGrid(
       matchedActionCount: actions.length - unmatchedActions.length,
       unmatchedActions,
     },
+  };
+}
+
+/**
+ * Produces one deterministic action marker per matched action. The marker is
+ * the center of the matched evidence-cell envelope, not a guessed parcel or
+ * project site. Polygon cells remain the authoritative spatial layer.
+ */
+export function buildScenarioActionMarkers(source: GeoJsonFeatureCollection): GeoJsonFeatureCollection {
+  const groups = new Map<string, { minLng: number; minLat: number; maxLng: number; maxLat: number; properties: ScenarioActionMarkerProperties }>();
+  source.features.forEach((feature) => {
+    const properties = feature.properties ?? {};
+    const order = Number(properties.scenarioOrder);
+    const targetId = properties.scenarioTargetId == null ? null : String(properties.scenarioTargetId);
+    const bounds = featureBounds(feature);
+    if (!Number.isFinite(order) || order < 1 || targetId === null || bounds === null) return;
+    const key = `${order}:${targetId}`;
+    const existing = groups.get(key);
+    if (existing) {
+      existing.minLng = Math.min(existing.minLng, bounds.minLng);
+      existing.minLat = Math.min(existing.minLat, bounds.minLat);
+      existing.maxLng = Math.max(existing.maxLng, bounds.maxLng);
+      existing.maxLat = Math.max(existing.maxLat, bounds.maxLat);
+      existing.properties.scenarioCellCount += 1;
+      return;
+    }
+    groups.set(key, {
+      ...bounds,
+      properties: {
+        scenarioColor: String(properties.scenarioColor ?? "#0f766e"),
+        scenarioLabel: String(properties.scenarioLabel ?? "Scenario action"),
+        scenarioOrder: order,
+        scenarioTargetId: targetId,
+        scenarioMatchMethod: properties.scenarioMatchMethod === "target_bounds_overlap" ? "target_bounds_overlap" : "target_id",
+        scenarioCellCount: 1,
+        scenarioMarkerLabel: String(order),
+      },
+    });
+  });
+  return {
+    type: "FeatureCollection",
+    features: [...groups.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([key, group]) => ({
+      type: "Feature",
+      id: `scenario-action-${key.replace(/[^A-Za-z0-9_-]/g, "-")}`,
+      geometry: {
+        type: "Point",
+        coordinates: [0.5 * (group.minLng + group.maxLng), 0.5 * (group.minLat + group.maxLat)],
+      },
+      properties: group.properties,
+    })),
   };
 }

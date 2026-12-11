@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { GeoJsonFeatureCollection, ScenarioRecord } from "../../../lib/types";
-import { buildScenarioInterventionGrid } from "./scenario-grid";
+import { buildScenarioActionMarkers, buildScenarioInterventionGrid } from "./scenario-grid";
 
 const scenario = (action: Record<string, unknown>): ScenarioRecord => ({
   id: "scenario-test",
@@ -66,5 +66,16 @@ describe("buildScenarioInterventionGrid", () => {
     expect(result.geojson.features).toHaveLength(2);
     expect(result.diagnostics.invalidSourceFeatureCount).toBe(1);
     expect(result.diagnostics.duplicateTargetIds).toEqual(["cell-1"]);
+  });
+
+  it("places one numbered marker at the matched action envelope center", () => {
+    const result = buildScenarioInterventionGrid(scenario({ interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "cell-1", targetBounds: [-71.1, 42.3, -71, 42.4] }), feature("cell-1", [[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.4], [-71.1, 42.3]]));
+    const markers = buildScenarioActionMarkers(result.geojson);
+    expect(markers.features).toHaveLength(1);
+    const coordinates = markers.features[0]?.geometry?.coordinates as number[];
+    expect(coordinates[0]).toBeCloseTo(-71.05, 10);
+    expect(coordinates[1]).toBeCloseTo(42.35, 10);
+    expect(markers.features[0]?.properties?.scenarioMarkerLabel).toBe("1");
+    expect(markers.features[0]?.properties?.scenarioCellCount).toBe(1);
   });
 });
