@@ -11,4 +11,12 @@ if [[ ! -x "${VENV_UVICORN}" ]]; then
 fi
 
 cd "${ROOT_DIR}"
-PYTHONPATH=. "${VENV_UVICORN}" api.main:app --reload "$@"
+# Watch only runtime code and canonical data. Watching the whole repository
+# makes edits to tests, docs, build output, or generated files restart the
+# process while a map request is running, which surfaces as Starlette's
+# misleading "No response returned" error.
+PYTHONPATH=. "${VENV_UVICORN}" api.main:app --reload \
+  --reload-dir "${ROOT_DIR}/api" \
+  --reload-dir "${ROOT_DIR}/core" \
+  --reload-dir "${ROOT_DIR}/data" \
+  "$@"

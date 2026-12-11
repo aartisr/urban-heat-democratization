@@ -318,6 +318,14 @@ def test_scenario_context_is_hoverable_on_fill_outline_circle_and_label():
     assert "Displayed scenario:" in component
 
 
+def test_local_api_reload_watches_runtime_inputs_not_the_whole_repository():
+    script = (Path(__file__).parents[1] / "scripts/run_api.sh").read_text()
+    assert '--reload-dir "${ROOT_DIR}/api"' in script
+    assert '--reload-dir "${ROOT_DIR}/core"' in script
+    assert '--reload-dir "${ROOT_DIR}/data"' in script
+    assert 'api.main:app --reload "$@"' not in script
+
+
 def test_action_readiness_map_field_is_declared_in_api_response_contract():
     api = (Path(__file__).parents[1] / "api/main.py").read_text()
     assert "actionReadinessGeojson: dict[str, object] | None = None" in api
