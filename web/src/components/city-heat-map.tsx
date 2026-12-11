@@ -3445,7 +3445,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
 
     const scaleMarkers = () => {
       const zoom = map.getZoom();
-      const scale = Math.max(0.75, Math.min(1.4, 0.78 + (zoom - 9) * 0.08));
+      // MapLibre owns the outer marker transform; scale only the inner visual.
+      const scale = Math.max(0.62, Math.min(1.9, 0.72 + (zoom - 9) * 0.22));
       for (const el of scenarioMarkerElementsRef.current) {
         el.style.setProperty("--scenario-scale", scale.toFixed(2));
       }
@@ -3468,20 +3469,24 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       el.tabIndex = 0;
       el.setAttribute("aria-label", `${markerData.scenarioLabel} ${markerData.label}`);
 
+      const visual = document.createElement("span");
+      visual.className = "scenario-marker-visual";
+
       const icon = document.createElement("span");
       icon.className = `scenario-marker-icon is-${markerData.icon}`;
       icon.style.color = "#ffffff";
       appendScenarioIcon(icon, markerData.icon, markerData.label);
-      el.appendChild(icon);
+      visual.appendChild(icon);
 
       const connector = document.createElement("span");
       connector.className = "scenario-marker-connector";
-      el.appendChild(connector);
+      visual.appendChild(connector);
 
       const hotspot = document.createElement("span");
       hotspot.className = "scenario-marker-hotspot";
       hotspot.setAttribute("aria-hidden", "true");
-      el.appendChild(hotspot);
+      visual.appendChild(hotspot);
+      el.appendChild(visual);
 
       const showScenarioPopup = () => {
         if (!scenarioPopup) {

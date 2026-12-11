@@ -269,7 +269,18 @@ def test_atlas_scenario_markers_use_shared_semantic_icons_not_numbered_map_label
     assert 'updateLayerVisibility("scenario-intervention-marker-label", false)' in component
     assert "atlasScenario.recommendedActions.flatMap" in component
     assert "Declared target bounds; exact cell not released" in component
-    assert "width: calc(26px * var(--scenario-scale));" in styles
+    assert 'className = "scenario-marker-visual"' in component
+    assert "transform: translate(-50%, -50%) scale(var(--scenario-scale));" in styles
+
+
+def test_scenario_marker_zoom_scaling_is_visible_and_maplibre_safe():
+    root = Path(__file__).parents[1]
+    component = (root / "web/src/components/city-heat-map.tsx").read_text()
+    styles = (root / "web/src/styles.css").read_text()
+    assert "Math.max(0.62, Math.min(1.9" in component
+    assert "const visual = document.createElement(\"span\")" in component
+    assert "width: 42px;" in styles
+    assert "width: 26px;" in styles
 
 
 def test_city_switch_resets_city_scoped_map_layers_and_source_selection():
