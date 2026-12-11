@@ -3444,9 +3444,13 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     const scaleMarkers = () => {
       const zoom = map.getZoom();
       // MapLibre owns the outer marker transform; scale only the inner visual.
-      const scale = Math.max(0.62, Math.min(1.9, 0.72 + (zoom - 9) * 0.22));
+      const scale = Math.max(0.52, Math.min(2.25, 0.64 + (zoom - 9) * 0.3));
       for (const visual of scenarioMarkerElementsRef.current) {
         visual.style.setProperty("--scenario-scale", scale.toFixed(2));
+        // Set the complete transform inline as a deliberate last-mile guard
+        // against MapLibre/plugin CSS or animation rules overriding the CSS
+        // custom property. The map anchor remains untouched.
+        visual.style.transform = `translate(-50%, -50%) scale(${scale.toFixed(2)})`;
       }
     };
 
