@@ -189,6 +189,12 @@ async function fetchStaticCityMapFallback(cityId: string, signal?: AbortSignal):
   // city asset contract and lets a deployment recover even when a stale build
   // omitted only the manifest file. Never invent a city-specific URL here.
   const manifestResponse = await fetch(`/city-data/${encodeURIComponent(cityId)}/metadata/map_layers.json`, { signal });
+  if (manifestResponse.status === 402) {
+    // A payment/deployment gateway response is not a missing manifest. Stop
+    // probing candidate files so the shared resolver can move to its bounded
+    // API fallback without consuming a long sequence of identical failures.
+    throw new ApiError("Static city manifest was rejected by the asset gateway.", 402, null, null);
+  }
   let manifest: { cityId?: string; boundary?: string; layers?: Record<string, string> };
   try {
     const contentType = manifestResponse.headers.get("content-type") ?? "";
@@ -617,21 +623,27 @@ export async function getCityExperience(cityId: string, signal?: AbortSignal): P
 
 export async function getCityMap(cityId: string, signal?: AbortSignal): Promise<CityMapData> {
   const normalized = normalizeCityKey(cityId);
-  if (!import.meta.env.DEV) {
-    // Production layers are immutable browser assets. Treat them as the
-    // authoritative map source and keep the Lambda out of large GeoJSON
-    // delivery entirely. The API remains available for metadata and compute.
-    return fetchStaticCityMapFallback(normalized, signal);
+  // Local and deployed browsers must use the same map resolution order. The
+  // immutable city package is the canonical visual source in every runtime;
+  // the API is only a bounded compatibility fallback for a missing/partial
+  // static package. Keeping this order identical prevents local success from
+  // masking a deployment asset omission and makes failures reproducible.
+  let staticError: unknown;
+  try {
+    return await fetchStaticCityMapFallback(normalized, signal);
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    staticError = error;
   }
   try {
-    const map = normalizeCityMap(await fetchJson<CityMapData>(`/v1/cities/${encodeURIComponent(normalized)}/map`, { signal }, CITY_MAP_TIMEOUT_MS));
-    return map;
+    return normalizeCityMap(await fetchJson<CityMapData>(`/v1/cities/${encodeURIComponent(normalized)}/map`, { signal }, CITY_MAP_TIMEOUT_MS));
   } catch (error) {
-    // Some deployments reject the large full-atlas response with 402 before
-    // the application handler runs. Preserve a useful, honest atlas by
-    // falling back to the bounded comparison contract, which contains the
-    // city boundary and action-readiness geometry needed by the scenario map.
-    if (!(error instanceof ApiError) || error.status !== 402 || signal?.aborted) throw error;
+    // Some API runtimes reject the full atlas response with 402 before the
+    // application handler runs. Preserve a useful, honest atlas by using the
+    // bounded comparison contract, then retry the same static package path.
+    if (!(error instanceof ApiError) || error.status !== 402 || signal?.aborted) {
+      throw staticError ?? error;
+    }
     let comparison: CityComparisonMapData;
     try {
       comparison = await getCityComparisonMap(normalized, signal);

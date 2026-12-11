@@ -115,10 +115,15 @@ describe("api client", () => {
   });
 
   it("normalizes missing runtime collections before components consume them", async () => {
+    const manifest = { cityId: "boston", boundary: "data/cities/boston/boundary/municipal_boundary.geojson", layers: {} };
+    const boundary = { type: "FeatureCollection", features: [] };
+    const empty = { type: "FeatureCollection", features: [] };
     const fetchMock = vi.fn<typeof fetch>()
       .mockResolvedValueOnce(new Response(JSON.stringify({ cityId: "boston", cityName: "Boston" }), { status: 200, headers: { "Content-Type": "application/json" } }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ cityId: "boston", cityName: "Boston" }), { status: 200, headers: { "Content-Type": "application/json" } }))
-      .mockResolvedValueOnce(new Response(JSON.stringify({ cityId: "boston", cityName: "Boston" }), { status: 200, headers: { "Content-Type": "application/json" } }));
+      .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(boundary), { status: 200, headers: { "Content-Type": "application/geo+json" } }))
+      .mockImplementation(async () => new Response(JSON.stringify(empty), { status: 200, headers: { "Content-Type": "application/geo+json" } }));
     vi.stubGlobal("fetch", fetchMock);
 
     const experience = await getCityExperience("boston");
@@ -144,13 +149,14 @@ describe("api client", () => {
       actionReadinessGeojson: { type: "FeatureCollection", features: [] },
     };
     const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response("{}", { status: 402 }))
       .mockResolvedValueOnce(new Response(JSON.stringify({ error: "payment required" }), { status: 402 }))
       .mockResolvedValueOnce(new Response(JSON.stringify(comparison), { status: 200, headers: { "Content-Type": "application/json" } }));
     vi.stubGlobal("fetch", fetchMock);
 
     const map = await getCityMap("boston");
 
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(map.cityId).toBe("boston");
     expect(map.truthMode.headline).toBe("Bounded comparison fallback");
     expect(map.liveThermalAdapter.status).toBe("unavailable");
@@ -161,6 +167,7 @@ describe("api client", () => {
     const boundary = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: {} }] };
     const empty = { type: "FeatureCollection", features: [] };
     const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response("{}", { status: 402 }))
       .mockResolvedValueOnce(new Response("{}", { status: 402 }))
       .mockResolvedValueOnce(new Response("{}", { status: 402 }))
       .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200, headers: { "Content-Type": "application/json" } }))
@@ -192,6 +199,24 @@ describe("api client", () => {
     expect(map.boundaryGeojson).toEqual(boundary);
     expect(map.observedHeatGeojson).not.toBeNull();
     expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it("uses the same static-first map contract in local development", async () => {
+    const manifest = { cityId: "boston", boundary: "data/cities/boston/boundary/municipal_boundary.geojson", layers: {} };
+    const boundary = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.3]]] }, properties: {} }] };
+    const empty = { type: "FeatureCollection", features: [] };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(boundary), { status: 200, headers: { "Content-Type": "application/octet-stream" } }))
+      .mockImplementation(async () => new Response(JSON.stringify(empty), { status: 200, headers: { "Content-Type": "application/octet-stream" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("DEV", true);
+
+    const map = await getCityMap("boston");
+
+    expect(String(fetchMock.mock.calls[0]?.[0])).toContain("/city-data/boston/metadata/map_layers.json");
+    expect(map.boundaryGeojson).toEqual(boundary);
+    expect(fetchMock.mock.calls.some(([input]) => String(input).includes("/api/v1/cities/boston/map"))).toBe(false);
   });
 
   it("derives usable bounds from multipolygon city boundaries", async () => {
