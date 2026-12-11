@@ -183,6 +183,36 @@ describe("api client", () => {
     expect(map.boundaryGeojson).toEqual(boundary);
   });
 
+  it("keeps small closed multipolygon rings valid when bounding static display geometry", async () => {
+    const manifest = {
+      cityId: "chicago",
+      boundary: "data/cities/chicago/boundary/municipal_boundary.geojson",
+      layers: {},
+    };
+    const boundary = {
+      type: "FeatureCollection",
+      features: Array.from({ length: 2000 }, (_, index) => {
+        const lng = -88 + index / 100000;
+        const lat = 41 + index / 100000;
+        return {
+          type: "Feature",
+          geometry: { type: "MultiPolygon", coordinates: [[[[lng, lat], [lng + 0.00001, lat], [lng + 0.00001, lat + 0.00001], [lng, lat]]]] },
+          properties: {},
+        };
+      }),
+    };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(boundary), { status: 200, headers: { "Content-Type": "application/geo+json" } }))
+      .mockResolvedValue(new Response(JSON.stringify({ type: "FeatureCollection", features: [] }), { status: 200, headers: { "Content-Type": "application/geo+json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("DEV", false);
+
+    const map = await getCityMap("chicago");
+    const rings = map.boundaryGeojson?.features.map((feature) => (feature.geometry as { coordinates: unknown[][][][] }).coordinates[0][0]) ?? [];
+    expect(rings.every((ring) => ring.length >= 4)).toBe(true);
+  });
+
   it("retries idempotent GET requests on transient failures", async () => {
     const fetchMock = vi
       .fn<typeof fetch>()

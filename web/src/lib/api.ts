@@ -150,6 +150,12 @@ function sampleBoundaryRing(value: unknown, stride: number): unknown {
     const last = value[value.length - 1];
     if (sampled[sampled.length - 1] !== last) sampled.push(last);
     if (sampled[0] !== sampled[sampled.length - 1]) sampled.push(sampled[0]);
+    // GeoJSON polygon rings must retain at least three distinct vertices and
+    // a closing coordinate. A large MultiPolygon often contains tiny islands
+    // whose rings would otherwise collapse to [first, last] when the shared
+    // display stride is applied.
+    const minimumRingLength = value[0] === last ? 4 : 3;
+    if (sampled.length < minimumRingLength) return value;
     return sampled;
   }
   return value.map((child) => sampleBoundaryRing(child, stride));
