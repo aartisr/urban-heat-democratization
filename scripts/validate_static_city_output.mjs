@@ -7,6 +7,44 @@ const dataRoot = join(root, "data");
 const outputRoot = join(root, "web", "dist", "city-data");
 const catalog = JSON.parse(readFileSync(join(dataRoot, "city_catalog.json"), "utf8"));
 const missing = [];
+const invalid = [];
+
+function validCoordinate(value) {
+  return Array.isArray(value)
+    && value.length >= 2
+    && Number.isFinite(value[0])
+    && Number.isFinite(value[1])
+    && value[0] >= -180 && value[0] <= 180
+    && value[1] >= -90 && value[1] <= 90;
+}
+
+function validateRing(ring, label) {
+  if (!Array.isArray(ring) || ring.length < 4 || !ring.every(validCoordinate)) {
+    invalid.push(`${label}: polygon ring must contain at least four valid coordinates`);
+    return;
+  }
+  const first = ring[0];
+  const last = ring[ring.length - 1];
+  if (first[0] !== last[0] || first[1] !== last[1]) {
+    invalid.push(`${label}: polygon ring is not closed`);
+  }
+}
+
+function validateBoundaryGeometry(geometry, label) {
+  if (!geometry || typeof geometry !== "object") {
+    invalid.push(`${label}: missing geometry`);
+    return;
+  }
+  if (geometry.type === "Polygon") {
+    (geometry.coordinates ?? []).forEach((ring, index) => validateRing(ring, `${label} ring ${index}`));
+  } else if (geometry.type === "MultiPolygon") {
+    (geometry.coordinates ?? []).forEach((polygon, polygonIndex) => {
+      (polygon ?? []).forEach((ring, ringIndex) => validateRing(ring, `${label} polygon ${polygonIndex} ring ${ringIndex}`));
+    });
+  } else {
+    invalid.push(`${label}: expected Polygon or MultiPolygon, got ${String(geometry.type)}`);
+  }
+}
 
 function addRequired(cityId, relativePath, label) {
   if (typeof relativePath !== "string" || !relativePath.startsWith(`data/cities/${cityId}/`)) return;
@@ -21,6 +59,17 @@ for (const city of catalog.cities ?? []) {
   if (!existsSync(manifestPath)) continue;
   const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
   addRequired(cityId, manifest.boundary, `${cityId} boundary`);
+  if (typeof manifest.boundary === "string" && manifest.boundary.startsWith(`data/cities/${cityId}/`)) {
+    const boundaryPath = join(root, manifest.boundary);
+    if (existsSync(boundaryPath)) {
+      const boundary = JSON.parse(readFileSync(boundaryPath, "utf8"));
+      if (boundary?.type !== "FeatureCollection" || !Array.isArray(boundary.features)) {
+        invalid.push(`${cityId} boundary: expected a GeoJSON FeatureCollection`);
+      } else {
+        boundary.features.forEach((feature, index) => validateBoundaryGeometry(feature?.geometry, `${cityId} boundary feature ${index}`));
+      }
+    }
+  }
   for (const [role, layer] of Object.entries(manifest.layers ?? {})) {
     addRequired(cityId, typeof layer === "string" ? layer : layer?.path, `${cityId} ${role}`);
   }
@@ -28,6 +77,9 @@ for (const city of catalog.cities ?? []) {
 
 if (missing.length) {
   throw new Error(`Static city asset output is incomplete. Missing files:\n- ${missing.join("\n- ")}`);
+}
+if (invalid.length) {
+  throw new Error(`Static city geometry contract is invalid.\n- ${invalid.join("\n- ")}`);
 }
 
 console.log("Validated static city output for all registered map manifests.");
