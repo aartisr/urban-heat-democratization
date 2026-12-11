@@ -1768,38 +1768,43 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   }, [atlasScenario, scenarioActionMarkersGeojson]);
   // The polygon grid and its action anchors are one source of truth. If a
   // legacy scenario record cannot produce the richer placement objects, keep
-  // the semantic marker layer alive from the shared GeoJSON anchors rather
-  // than silently showing colored cells without an explanation icon.
+  // the semantic marker layer alive from the shared GeoJSON anchors. The
+  // anchor collection is authoritative even when an old record contains only
+  // a partial marker list; this keeps icon count and grid count identical.
   const sharedScenarioMapMarkers = useMemo<ScenarioMapMarker[]>(() => {
-    if (scenarioMapMarkers.length) return scenarioMapMarkers;
-    return scenarioActionMarkersGeojson.features.flatMap((feature) => {
+    const sharedMarkers = scenarioActionMarkersGeojson.features.flatMap((feature) => {
       const geometry = feature.geometry;
       if (!geometry || geometry.type !== "Point" || !Array.isArray(geometry.coordinates)) return [];
       const [lng, lat] = geometry.coordinates;
       if (typeof lng !== "number" || typeof lat !== "number") return [];
       const properties = feature.properties ?? {};
-      const label = String(properties.scenarioLabel ?? "Cooling intervention");
-      const color = String(properties.scenarioColor ?? "#0f766e");
       const order = Number(properties.scenarioOrder ?? 0);
+      const action = atlasScenario?.recommendedActions.find((_candidate, index) => index + 1 === order);
+      const label = String(action?.name ?? properties.scenarioLabel ?? "Cooling intervention");
+      const color = String(properties.scenarioColor ?? "#0f766e");
+      const theme = action ? scenarioActionTheme(action) : null;
       return [{
         lng,
         lat,
-        kind: label,
+        kind: theme?.kind ?? label,
         label,
-        detail: `${String(properties.scenarioLabel ?? "Scenario")} · matched evidence anchor`,
-        color,
-        budgetUsd: 0,
+        detail: action
+          ? `${atlasScenario?.label ?? "Scenario"} · ${action.category}. ${action.rationale}`
+          : `${String(properties.scenarioLabel ?? "Scenario")} · matched evidence anchor`,
+        color: theme?.color ?? color,
+        budgetUsd: Math.max(0, action?.allocatedBudgetUsd ?? 0),
         order,
         scenarioId: String(properties.scenarioId ?? atlasScenario?.id ?? "scenario"),
-        scenarioLabel: String(properties.scenarioLabel ?? "Scenario action"),
-        icon: scenarioActionIconKind(label, label),
+        scenarioLabel: String(atlasScenario?.label ?? properties.scenarioLabel ?? "Scenario action"),
+        icon: scenarioActionIconKind(theme?.kind ?? label, label),
         emphasis: false,
         evidenceArea: properties.scenarioGeometryStatus === "exact_cells"
           ? `${Number(properties.scenarioCellCount ?? 0)} matched evidence cells`
           : "Declared target bounds; exact cells not released",
       } satisfies ScenarioMapMarker];
     });
-  }, [atlasScenario?.id, scenarioActionMarkersGeojson, scenarioMapMarkers]);
+    return sharedMarkers.length ? sharedMarkers : scenarioMapMarkers;
+  }, [atlasScenario, scenarioActionMarkersGeojson, scenarioMapMarkers]);
   const scenarioInfluence = useMemo(
     () => scenarioInfluencePreview(data.heatGeojson as GeoJsonFeatureCollection | null | undefined, scenarioMapMarkers, data.bounds),
     [data.bounds, data.heatGeojson, scenarioMapMarkers],
