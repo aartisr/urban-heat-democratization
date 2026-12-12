@@ -627,3 +627,10 @@ def test_cooling_gap_score_explains_its_direction_and_source_inputs():
     assert "100 − the legacy modeled access score" in component
     assert "How it is calculated:" in component
 
+
+def test_atlas_exposes_a_brief_mathematical_model_summary():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert 'aria-label="Mathematical model summary"' in component
+    assert "City cells become nodes in a weighted graph" in component
+    assert "Action Readiness = 60% normalized heat need + 40% Cooling Gap" in component
+

@@ -2011,6 +2011,11 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                     <div><strong>Action Readiness area</strong><span>A combined screen: “Where should we investigate first?”</span></div>
                   </div>
                 </div>
+                <div className="map-model-summary" aria-label="Mathematical model summary">
+                  <div className="map-layer-section-title">Mathematical model</div>
+                  <p>City cells become nodes in a weighted graph. Spectral analysis finds weakly connected areas (Cheeger bottlenecks), while a modeled route-to-cooling proxy produces the Cooling Gap score.</p>
+                  <p><strong>Action Readiness = 60% normalized heat need + 40% Cooling Gap.</strong> These are screening signals for investigation—not temperature forecasts, causal impact estimates, or guaranteed intervention sites.</p>
+                </div>
               </div>
 
               <div className="map-layer-section">
