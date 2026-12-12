@@ -49,4 +49,47 @@ test.describe("all-screen responsive contract", () => {
       expect.soft(linkBox?.height ?? 0, `journey target ${index + 1}`).toBeGreaterThanOrEqual(44);
     }
   });
+
+  test("keeps the focused atlas visible and its mobile HUD separated", async ({ page }) => {
+    test.skip((page.viewportSize()?.width ?? 0) > 720, "Mobile atlas contract");
+
+    await page.goto("/cities/boston?view=explore#city-atlas", { waitUntil: "domcontentloaded" });
+    const atlas = page.locator("#city-atlas");
+    await expect(atlas).toBeVisible();
+    await expect(page.locator(".maplibre-stage")).toBeVisible({ timeout: 30_000 });
+
+    const actionLens = page.getByRole("button", { name: "What could improve it?" }).first();
+    await expect(actionLens).toBeVisible();
+    await expect(actionLens).toBeEnabled();
+    await actionLens.click();
+
+    const focusedMap = page.locator(".map-card-fullpage");
+    await expect(focusedMap).toBeVisible();
+    const viewport = page.viewportSize()!;
+    const mapBox = await focusedMap.locator(".map-stage-fullpage").boundingBox();
+    expect(mapBox).not.toBeNull();
+    expect(mapBox!.width).toBeGreaterThanOrEqual(viewport.width - 2);
+    expect(mapBox!.height).toBeGreaterThan(220);
+
+    const headerControls = focusedMap.locator(".map-fullpage-header-actions > *");
+    for (let index = 0; index < await headerControls.count(); index += 1) {
+      const controlBox = await headerControls.nth(index).boundingBox();
+      expect.soft(controlBox?.height ?? 0, `focused map control ${index + 1}`).toBeGreaterThanOrEqual(44);
+      expect.soft((controlBox?.x ?? -1) + (controlBox?.width ?? 0), `focused map control ${index + 1} right edge`).toBeLessThanOrEqual(viewport.width + 1);
+    }
+
+    const actionBrief = focusedMap.locator(".map-action-brief");
+    const readingGuide = focusedMap.locator(".map-unit-guide");
+    if (await actionBrief.isVisible() && await readingGuide.isVisible()) {
+      const briefBox = await actionBrief.boundingBox();
+      const guideBox = await readingGuide.boundingBox();
+      expect(briefBox).not.toBeNull();
+      expect(guideBox).not.toBeNull();
+      const overlaps = briefBox!.x < guideBox!.x + guideBox!.width
+        && briefBox!.x + briefBox!.width > guideBox!.x
+        && briefBox!.y < guideBox!.y + guideBox!.height
+        && briefBox!.y + briefBox!.height > guideBox!.y;
+      expect(overlaps, "mobile map explanation and reading guide overlap").toBe(false);
+    }
+  });
 });
