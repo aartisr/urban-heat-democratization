@@ -11,7 +11,7 @@
   },
   "functions": {
     "api/main.py": {
-      "includeFiles": "{data/*.json,data/cities/**/{boundary,context,guides,metadata,sources}/**,docs/**/*.md}",
+      "includeFiles": "{data/*.json,data/scenario_spatial_catalog.json,data/cities/**/{boundary,context,guides,metadata,sources}/**,docs/**/*.md}",
       "excludeFiles": "{.venv/**,venv/**,web/**,site/**,tests/**,data/runtime/**,docs/screenshots/**,data/cities/**/thermal/**,data/cities/**/overlays/**}",
       "maxDuration": 60
     }

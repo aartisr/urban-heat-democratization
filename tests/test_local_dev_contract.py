@@ -87,6 +87,24 @@ def test_static_deployment_has_a_size_and_scientific_file_guard():
     assert "totalBytes > maxBytes" in script
 
 
+def test_scenario_spatial_catalog_is_explicitly_in_the_vercel_runtime_contract():
+    root = Path(__file__).parents[1]
+    vercel = json.loads((root / "vercel.json").read_text())
+    include_files = vercel["functions"]["api/main.py"]["includeFiles"]
+    assert "data/scenario_spatial_catalog.json" in include_files
+    validator = (root / "scripts/validate_vercel_runtime_assets.mjs").read_text()
+    assert '"data/scenario_spatial_catalog.json"' in validator
+
+
+def test_vercel_build_runs_the_runtime_asset_guard_before_vite():
+    root = Path(__file__).parents[1]
+    package = json.loads((root / "web/package.json").read_text())
+    assert "validate_vercel_runtime_assets.mjs" in package["scripts"]["pwa:prepare"]
+    root_package = json.loads((root / "package.json").read_text())
+    assert "predeploy:check" in root_package["scripts"]
+    assert "validate:vercel" in root_package["scripts"]["predeploy:check"]
+
+
 def test_app_shell_exposes_hierarchical_current_location_not_only_a_highlight():
     root = Path(__file__).parents[1]
     router = (root / "web/src/router.tsx").read_text()

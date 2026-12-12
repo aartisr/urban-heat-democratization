@@ -27,6 +27,7 @@
     "lint:server": "./node_modules/.bin/tsc -p tsconfig.server.json --noEmit",
     "check:runtime-imports": "python3 scripts/check_runtime_imports.py",
     "validate:vercel": "node scripts/validate_vercel_runtime_assets.mjs",
+    "predeploy:check": "python3 scripts/validate_deploy_assets.py && npm run validate:vercel && npm run build --prefix web",
     "test:server": "node --import tsx --test tests/server-contract.test.mjs"
   },
   "dependencies": {

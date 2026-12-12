@@ -36,6 +36,7 @@ def require_asset(raw_path: object, errors: list[str], *, label: str) -> None:
 def main() -> int:
     errors: list[str] = []
     catalog = json.loads((ROOT / "data/city_catalog.json").read_text())
+    require_asset("data/scenario_spatial_catalog.json", errors, label="scenario spatial catalog")
     cities = [city for city in catalog.get("cities", []) if isinstance(city, dict)]
     bundled_cities = [city for city in cities if city.get("bundled")]
 
@@ -80,7 +81,7 @@ def main() -> int:
         errors.append(f"vercel.json: api/main.py includeFiles is {len(include_files)} characters; Vercel allows at most 256")
     if len(exclude_files) > 256:
         errors.append(f"vercel.json: api/main.py excludeFiles is {len(exclude_files)} characters; Vercel allows at most 256")
-    for required in ("data/*.json", "boundary", "metadata", "docs/**/*.md"):
+    for required in ("data/*.json", "data/scenario_spatial_catalog.json", "boundary", "metadata", "docs/**/*.md"):
         if required not in include_files:
             errors.append(f"vercel.json: missing deployment include coverage token {required}")
     for required in ("data/cities/**/thermal/**", "data/cities/**/overlays/**"):
