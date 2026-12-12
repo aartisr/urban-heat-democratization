@@ -124,22 +124,6 @@ async function stageCityOverlayAssets() {
       }
       return undefined;
     };
-    for (const artifact of catalogArtifacts) {
-      if (artifact?.kind !== "geojson" || typeof artifact.relativePath !== "string") continue;
-      const prefix = `data/cities/${city.id}/`;
-      if (!artifact.relativePath.startsWith(prefix)) continue;
-      const source = join(webRoot, "..", artifact.relativePath);
-      const target = join(webRoot, "public", "city-data", city.id, artifact.relativePath.slice(prefix.length));
-      try {
-        await access(source);
-        await mkdir(join(target, ".."), { recursive: true });
-        await copyFile(source, target);
-      } catch {
-        // The API remains authoritative about availability; do not create a
-        // misleading static asset when a catalog entry is incomplete.
-      }
-    }
-
     // The graph-cooling surface is optional. A registered Cheeger/cooling
     // pair is also sufficient for the shared derived action-readiness
     // contract, so use Cheeger as the generic temperature source fallback.
@@ -150,6 +134,35 @@ async function stageCityOverlayAssets() {
       ?? catalogPathMatching(["/cooling_access.geojson", "/cooling_candidate.geojson"]);
     const explicitActionPath = manifest.layers?.actionReadiness
       ?? catalogPathMatching(["/action_readiness_candidate.geojson", "/action_readiness.geojson"]);
+    const cheegerPath = catalogPathMatching(["/cheeger_bottleneck.geojson", "/cheeger_candidate.geojson", "/graph_cells.geojson"]);
+    const observedHeatPath = catalogPathMatching(["/heatmap_candidate.geojson", "/observed_heat.geojson"]);
+    const fiedlerPath = catalogPathMatching(["/fiedler_partition_candidate.geojson", "/fiedler_partition.geojson"]);
+
+    // The artifact catalog is a provenance index, not a deployment manifest.
+    // Copy only the small set of paths selected by the canonical layer
+    // resolver. Copying every historical candidate duplicated hundreds of MB
+    // of GeoJSON into every Vercel deployment while the atlas could never
+    // render those unreferenced files.
+    const selectedCatalogPaths = new Set([
+      graphPath,
+      coolingPath,
+      explicitActionPath,
+      cheegerPath,
+      observedHeatPath,
+      fiedlerPath,
+    ].filter((value) => typeof value === "string" && value.startsWith(`data/cities/${city.id}/`)));
+    for (const relativePath of selectedCatalogPaths) {
+      const source = join(webRoot, "..", relativePath);
+      const target = join(webRoot, "public", "city-data", city.id, relativePath.slice(`data/cities/${city.id}/`.length));
+      try {
+        await access(source);
+        await mkdir(join(target, ".."), { recursive: true });
+        await copyFile(source, target);
+      } catch {
+        // The API remains authoritative about availability; do not create a
+        // misleading static asset when a catalog entry is incomplete.
+      }
+    }
     let explicitActionValid = false;
     if (typeof explicitActionPath === "string") {
       try {
@@ -226,9 +239,6 @@ async function stageCityOverlayAssets() {
     const setLayerIfMissing = (key, value) => {
       if (!normalizedLayers[key] && typeof value === "string") normalizedLayers[key] = value;
     };
-    const cheegerPath = catalogPathMatching(["/cheeger_bottleneck.geojson", "/cheeger_candidate.geojson", "/graph_cells.geojson"]);
-    const observedHeatPath = catalogPathMatching(["/heatmap_candidate.geojson", "/observed_heat.geojson"]);
-    const fiedlerPath = catalogPathMatching(["/fiedler_partition_candidate.geojson", "/fiedler_partition.geojson"]);
     setLayerIfMissing("cheeger", cheegerPath);
     setLayerIfMissing("coolingAccess", coolingPath);
     setLayerIfMissing("observedHeat", observedHeatPath);

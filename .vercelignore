@@ -6,3 +6,16 @@ venv
 node_modules
 dist
 .git
+
+# Scientific acquisition/intermediate inputs are not runtime assets. The
+# build only needs the bounded thermal/display GeoJSON and registered map
+# overlays; excluding these files prevents a local Vercel upload from sending
+# gigabytes of raw scenes and numerical arrays.
+data/cities/**/thermal/**/*.hdf
+data/cities/**/thermal/**/*.tif
+data/cities/**/thermal/**/*.tif.sha256
+data/cities/**/thermal/**/*.npy
+data/cities/**/thermal/**/provider_responses/**
+data/cities/**/thermal/**/raw/**
+data/cities/**/thermal/**/candidates/**
+data/cities/**/thermal/**/processed/**

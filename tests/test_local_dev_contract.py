@@ -65,6 +65,28 @@ def test_http_middleware_edge_caches_only_public_deterministic_reads():
     assert 'request.method not in {"GET", "HEAD"}' in middleware
 
 
+def test_vercel_upload_excludes_scientific_intermediates():
+    ignore = (Path(__file__).parents[1] / ".vercelignore").read_text()
+    assert "data/cities/**/thermal/**/*.hdf" in ignore
+    assert "data/cities/**/thermal/**/*.npy" in ignore
+    assert "data/cities/**/thermal/**/raw/**" in ignore
+    assert "data/cities/**/thermal/**/processed/**" in ignore
+
+
+def test_pwa_stages_selected_layers_instead_of_every_catalog_artifact():
+    script = (Path(__file__).parents[1] / "web/scripts/prepare-pwa.mjs").read_text()
+    assert "selectedCatalogPaths" in script
+    assert "for (const artifact of catalogArtifacts)" not in script
+    assert "Copy only the small set of paths selected" in script
+
+
+def test_static_deployment_has_a_size_and_scientific_file_guard():
+    script = (Path(__file__).parents[1] / "scripts/check_static_deployment_size.mjs").read_text()
+    assert "UHD_MAX_STATIC_DEPLOYMENT_BYTES" in script
+    assert '".hdf"' in script
+    assert "totalBytes > maxBytes" in script
+
+
 def test_app_shell_exposes_hierarchical_current_location_not_only_a_highlight():
     root = Path(__file__).parents[1]
     router = (root / "web/src/router.tsx").read_text()
