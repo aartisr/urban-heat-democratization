@@ -59,11 +59,12 @@ export function CityDetailPage() {
     refetchInterval: (query) => {
       const payload = query.state.data;
       if (!payload?.autoRefreshEnabled) {
-        return 30000;
+        return false;
       }
       const interval = payload.refreshIntervalSec ?? 900;
       return Math.max(30000, interval * 1000);
     },
+    refetchOnWindowFocus: false,
   });
   const cityMapQuery = useQuery({
     queryKey: ["city-map", cityId],
@@ -78,6 +79,7 @@ export function CityDetailPage() {
       const interval = payload.liveThermalAdapter.refreshIntervalSec ?? 900;
       return Math.max(30000, interval * 1000);
     },
+    refetchOnWindowFocus: false,
   });
   const cityReadinessQuery = useQuery({ queryKey: ["city-readiness", cityId], queryFn: ({ signal }) => getCityReadiness(cityId, signal), staleTime: 2 * 60_000 });
   const cityTrustAuditQuery = useQuery({

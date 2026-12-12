@@ -8,6 +8,7 @@ import re
 import sqlite3
 import threading
 import time
+from copy import deepcopy
 from contextlib import asynccontextmanager
 from functools import lru_cache
 import urllib.error
@@ -23,7 +24,6 @@ from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from starlette.concurrency import run_in_threadpool
-from starlette.middleware.gzip import GZipMiddleware
 from pydantic import BaseModel, Field
 
 from api.access_control import AccessControl, MutationAccessMiddleware
@@ -134,10 +134,6 @@ app.add_middleware(
     allow_methods=["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Accept", "Content-Type", "Origin", "X-API-Key", "X-Request-ID", "X-Workspace-ID"],
 )
-
-# GeoJSON-heavy city responses can exceed 10 MB before compression. Apply the
-# optimization once at the HTTP boundary so every city and route benefits.
-app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)
 
 # Add robustness middleware layers
 app.add_middleware(HealthMonitoringMiddleware)
@@ -3888,7 +3884,7 @@ async def city_map(city_id: str):
         return Response(
             content=json.dumps(merged, separators=(",", ":"), ensure_ascii=False),
             media_type="application/json",
-            headers={"Cache-Control": "public, max-age=60, stale-while-revalidate=300"},
+            headers={"Cache-Control": "public, max-age=30, s-maxage=300, stale-while-revalidate=3600"},
         )
     except Exception as e:
         logger.error(f"Error fetching map for city {city_id}: {str(e)}", exc_info=True)
@@ -3946,7 +3942,7 @@ async def city_comparison_map(city_id: str):
         return Response(
             content=content,
             media_type="application/json",
-            headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=3600"},
+            headers={"Cache-Control": "public, max-age=30, s-maxage=300, stale-while-revalidate=3600"},
         )
     except Exception as exc:
         logger.error("Error fetching comparison map for city %s: %s", city_id, exc, exc_info=True)
@@ -4463,7 +4459,8 @@ async def export_scenario_audit(scenario_id: str):
     )
 
 
-def _preview_scenario_record(
+@lru_cache(maxsize=256)
+def _preview_scenario_record_cached(
     city_id: str,
     budget_usd: int,
     planning_mode: str,
@@ -4489,6 +4486,35 @@ def _preview_scenario_record(
     ).hexdigest()[:12]
     record["id"] = f"preview-{fingerprint}"
     return record
+
+
+def _preview_scenario_record(
+    city_id: str,
+    budget_usd: int,
+    planning_mode: str,
+    label: str | None = None,
+    preset_key: str | None = None,
+    selected_target_id: str | None = None,
+) -> dict[str, object]:
+    """Return an isolated cached preview without repeating allocation work.
+
+    Scenario previews are deterministic for a fixed city/artifact version,
+    budget, mode, and target. Vercel may reuse a function instance, so cache
+    the expensive benchmark/evidence calculation there, while deepcopying the
+    result prevents response serialization or future callers from mutating the
+    shared cache entry.
+    """
+    normalized_mode = normalize_planning_mode(planning_mode)
+    normalized_label = label.strip() if label and label.strip() else None
+    normalized_preset = preset_key.strip() if preset_key and preset_key.strip() else None
+    return deepcopy(_preview_scenario_record_cached(
+        city_id,
+        budget_usd,
+        normalized_mode,
+        normalized_label,
+        normalized_preset,
+        selected_target_id,
+    ))
 
 
 @app.get("/api/v1/scenarios/preview-export")
@@ -4519,7 +4545,11 @@ async def preview_scenario(
     selected_target_id: Annotated[str | None, Query(max_length=160)] = None,
 ):
     """Compute a read-only what-if without relying on serverless storage."""
-    return ScenarioRecordResponse.model_validate(_preview_scenario_record(city_id, budget_usd, planning_mode, label, preset_key, selected_target_id))
+    record = ScenarioRecordResponse.model_validate(_preview_scenario_record(city_id, budget_usd, planning_mode, label, preset_key, selected_target_id))
+    return JSONResponse(
+        content=record.model_dump(mode="json"),
+        headers={"Cache-Control": "public, max-age=30, s-maxage=300, stale-while-revalidate=3600"},
+    )
 
 
 @app.get("/api/v1/cost-sources", response_model=list[CostSourceResponse])

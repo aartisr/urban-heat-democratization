@@ -36,31 +36,6 @@ const WORKBENCH_PAGE_URLS = [
   "/contact",
 ];
 
-const WORKBENCH_API_URLS = [
-  "/api/v1/auth/session",
-  "/api/v1/workspaces",
-  "/api/v1/cities",
-  "/api/v1/city-experiences",
-  "/api/v1/cities/boston",
-  "/api/v1/cities/boston/experience",
-  "/api/v1/cities/boston/map",
-  "/api/v1/cities/boston/spectral",
-  "/api/v1/cities/boston/readiness",
-  "/api/v1/cities/boston/trust-audit",
-  "/api/v1/cities/boston/live-thermal",
-  "/api/v1/scenarios?city_id=boston",
-  "/api/v1/cost-sources",
-  "/api/v1/interventions",
-  "/api/v1/robustness/lab",
-  "/api/v1/mitigation-lab/baselines/boston-study",
-  "/api/v1/mitigation-lab/graph-baseline",
-  "/api/v1/heat-sink-analysis?cityId=boston",
-  "/api/v1/bundled-packages",
-  "/api/v1/artifacts",
-  "/api/v1/address-advice/cities/boston",
-  "/api/v1/runs?city_id=boston",
-];
-
 export function canUsePwa(): boolean {
   return typeof navigator !== "undefined" && "serviceWorker" in navigator;
 }
@@ -206,7 +181,11 @@ export async function warmOfflineMonographAndWorkbench(): Promise<void> {
   await Promise.allSettled([
     warmUrlBatch(MONOGRAPH_URLS, "uhd-research-monograph"),
     warmUrlBatch(WORKBENCH_PAGE_URLS, "uhd-workbench-pages"),
-    warmUrlBatch(WORKBENCH_API_URLS, "uhd-workbench-api"),
+    // Never warm API URLs here. PWA installation is a client-side asset
+    // operation; calling serverless endpoints during install multiplies CPU
+    // usage for every eligible visitor and can trigger expensive map,
+    // spectral, trust-audit, and scenario computations before the user asks
+    // for them. API responses are fetched lazily by the owning view instead.
     import("../routes/home"),
     import("../routes/cities"),
     import("../routes/city-detail"),

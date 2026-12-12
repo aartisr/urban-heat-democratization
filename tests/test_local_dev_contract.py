@@ -36,6 +36,35 @@ def test_local_python_map_route_keeps_full_layers_and_serverless_route_is_bounde
     assert "payload = await run_in_threadpool(loader, city_id)" in api
 
 
+def test_pwa_warmup_never_calls_serverless_api_endpoints():
+    pwa = (Path(__file__).parents[1] / "web/src/lib/pwa.ts").read_text()
+    assert "WORKBENCH_API_URLS" not in pwa
+    assert "warmUrlBatch(WORKBENCH_API_URLS" not in pwa
+    assert "Never warm API URLs here" in pwa
+
+
+def test_city_detail_does_not_poll_unavailable_live_thermal():
+    detail = (Path(__file__).parents[1] / "web/src/routes/city-detail.tsx").read_text()
+    assert "if (!payload?.autoRefreshEnabled) {\n        return false;" in detail
+    assert "refetchOnWindowFocus: false" in detail
+
+
+def test_python_api_installs_only_one_low_cpu_gzip_layer():
+    root = Path(__file__).parents[1]
+    api = (root / "api/main.py").read_text()
+    middleware = (root / "api/http_middleware.py").read_text()
+    assert "GZipMiddleware" not in api
+    assert "compresslevel=1" in middleware
+
+
+def test_http_middleware_edge_caches_only_public_deterministic_reads():
+    middleware = (Path(__file__).parents[1] / "api/http_middleware.py").read_text()
+    assert "s-maxage=300" in middleware
+    assert '"/live-thermal"' in middleware
+    assert '"/data-registration"' in middleware
+    assert 'request.method not in {"GET", "HEAD"}' in middleware
+
+
 def test_app_shell_exposes_hierarchical_current_location_not_only_a_highlight():
     root = Path(__file__).parents[1]
     router = (root / "web/src/router.tsx").read_text()
