@@ -127,6 +127,27 @@ function safeToFixed(value: unknown, digits: number = 1): string {
   return Number.isNaN(num) ? "—" : num.toFixed(digits);
 }
 
+function actionReadinessBand(value: number) {
+  if (value >= 80) return { label: "Investigate first", tone: "high" };
+  if (value >= 50) return { label: "Investigate next", tone: "medium" };
+  return { label: "Lower signal", tone: "low" };
+}
+
+function actionReadinessMethod(properties: Record<string, unknown> | undefined) {
+  const method = properties?.action_readiness_method ?? properties?.derivationMethod;
+  if (typeof method === "string" && method.trim()) return method;
+  return "60% normalized heat need + 40% cooling-access constraint";
+}
+
+function escapePopupText(value: unknown) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
 /**
  * Read the shared cooling-access contract while accepting legacy city exports.
  * A literal zero is valid, so this deliberately checks for finite values rather
@@ -2131,9 +2152,9 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
 
           {activeControlTab === "actions" ? (
             <div className="map-layer-section">
-              <div className="map-layer-section-title">Action-readiness surface</div>
+              <div className="map-layer-section-title">Where should we investigate first?</div>
               <p className="map-layer-summary">
-                Warm cells are real study areas with stronger bundled intervention signals. They tell you where to investigate feasibility—not where a project is approved, designed, or funded.
+                This layer is a screening signal: it combines greater relative heat need with weaker modeled cooling access. It identifies areas worth a feasibility conversation—not a project site.
               </p>
               <div className="map-layer-control-row">
                 <label className="map-switch"><input type="checkbox" checked={showActionReadiness} onChange={() => { setMapLens("custom"); setShowActionReadiness((value) => !value); }} /><span>Show action-readiness areas</span></label>
@@ -2143,8 +2164,24 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                 <input type="checkbox" checked={showScenarioInterventions} onChange={() => { setActiveControlTab("actions"); setShowScenarioInterventions((value) => !value); }} />
                 <span>Show scenario intervention grids</span>
               </label>
-              <p className="map-layer-summary">The ranked polygons show where a heat or cooling-access condition was detected. They do not identify a tree-planting site, parcel, street, owner, or feasible project location.</p>
-              <p className="map-layer-summary">When a selected budget scenario has matching target IDs, this layer highlights the exact action-readiness grid cells that informed it. It is an investigation layer—not a project approval or installation footprint.</p>
+              <div className="action-readiness-equation" aria-label="Action readiness calculation">
+                <div className="action-readiness-equation-title">The map’s screening rule</div>
+                <div className="action-readiness-equation-flow">
+                  <div className="action-readiness-factor heat"><strong>60%</strong><span>relative heat need</span></div>
+                  <span className="action-readiness-operator" aria-hidden="true">+</span>
+                  <div className="action-readiness-factor cooling"><strong>40%</strong><span>cooling-access constraint</span></div>
+                  <span className="action-readiness-operator" aria-hidden="true">→</span>
+                  <div className="action-readiness-factor result"><strong>0–100</strong><span>investigation signal</span></div>
+                </div>
+                <p>Heat need and cooling constraint are normalized within the released city study surface. Higher does not mean “guaranteed impact”; it means the evidence supports checking feasibility sooner.</p>
+              </div>
+              <div className="action-readiness-scale" aria-label="Action readiness scale">
+                <div><span className="action-readiness-dot low" /><strong>0–49</strong><small>Lower signal</small></div>
+                <div><span className="action-readiness-dot medium" /><strong>50–79</strong><small>Investigate next</small></div>
+                <div><span className="action-readiness-dot high" /><strong>80–100</strong><small>Investigate first</small></div>
+              </div>
+              <p className="map-layer-summary">The polygons are study cells, not parcels. They do not identify a tree-planting site, street, owner, design, funding commitment, or predicted temperature reduction.</p>
+              <p className="map-layer-summary">Scenario grids are a filtered view of these same evidence cells. If a scenario cannot be matched to a released cell, the atlas leaves it unmapped rather than inventing a location.</p>
               <div className="map-focus-card map-focus-card-spectral">
                 <div className="map-insight-head">
                   <div className="truth-badge derived">Zone-level</div>
@@ -3911,10 +3948,13 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     const onActionReadinessMove = (event: MapMouseEvent & { features?: MapGeoJSONFeature[] }) => {
       const feature = event.features?.[0];
       if (!feature || !popup) return;
-      const readiness = safeToFixed(Number(feature.properties?.street_intervention_signal ?? feature.properties?.priority ?? 0), 1);
+      const readinessValue = Number(feature.properties?.street_intervention_signal ?? feature.properties?.priority ?? 0);
+      const readiness = safeToFixed(readinessValue, 1);
+      const band = actionReadinessBand(readinessValue);
+      const method = escapePopupText(actionReadinessMethod(feature.properties as Record<string, unknown> | undefined));
       popup
         .setLngLat(event.lngLat)
-        .setHTML(`<strong>Action-readiness area</strong><br/>Investigation signal ${readiness}<br/>Click to inspect the linked evidence cell`)
+        .setHTML(`<div style="font-family:var(--body-font); max-width:290px; padding:2px;"><strong style="color:#0f766e; font-size:14px;">${band.label}</strong><div style="font-size:12px; color:#102033; margin-top:5px;"><strong>Investigation signal:</strong> ${readiness}/100</div><div style="font-size:11px; color:#405866; margin-top:5px; line-height:1.4;"><strong>Calculated from:</strong> ${method}<br/>Higher means “check feasibility sooner,” not “approved project.”<br/><br/>Click to inspect the linked evidence cell.</div></div>`)
         .addTo(map);
       map.getCanvas().style.cursor = "pointer";
     };

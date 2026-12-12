@@ -364,6 +364,18 @@ def test_action_view_is_exclusive_and_has_distinct_amber_encoding():
     assert 'line-color": "rgba(124, 45, 18, 0.98)"' in component
 
 
+def test_action_readiness_explains_the_signal_and_its_boundaries_in_the_map_ui():
+    root = Path(__file__).parents[1]
+    component = (root / "web/src/components/city-heat-map.tsx").read_text()
+    styles = (root / "web/src/styles.css").read_text()
+    assert "Where should we investigate first?" in component
+    assert "60% normalized heat need + 40% cooling-access constraint" in component
+    assert "Higher means “check feasibility sooner,” not “approved project.”" in component
+    assert "action-readiness-equation" in styles
+    assert "action-readiness-scale" in styles
+    assert "function actionReadinessBand" in component
+
+
 def test_atlas_does_not_render_legacy_nonspatial_saved_scenarios():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     assert "const atlasScenario = spatialScenario ??" in component
