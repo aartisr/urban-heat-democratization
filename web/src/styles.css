@@ -12067,6 +12067,180 @@ summary:focus-visible,
   max-width: 100%;
 }
 
+/* Final cross-route responsive contract. These rules are intentionally
+   primitive and component-agnostic: every nested grid/flex item must be
+   shrinkable, every long token must wrap, and interactive controls must stay
+   inside the viewport before a route-specific layout gets a chance to style
+   them. This protects new routes from reintroducing desktop-only overflow. */
+:where(*, *::before, *::after) {
+  box-sizing: border-box;
+}
+
+:where(.app-shell, .app-main, .page-stack, .panel-card, .hero-card, .section-heading, .premium-section-card, .nested-card, .map-layout, .atlas-shell, .scenario-page) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:where(.app-main, .page-stack, .panel-card, .hero-card, .section-heading, .premium-section-card, .nested-card) {
+  overflow-wrap: anywhere;
+}
+
+:where(table, .table-shell, .code-block, .data-table, .allocation-ledger-lines, .map-property-list) {
+  max-width: 100%;
+}
+
+:where(table, .data-table) {
+  display: block;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+:where(.panel-grid, .grid, [class*="grid"]) > * {
+  min-width: 0;
+}
+
+@media (max-width: 900px) {
+  .app-shell {
+    display: block;
+    min-height: 100dvh;
+  }
+
+  /* The mobile navigation lives inside the sidebar. Collapse the desktop
+     sidebar chrome, but keep its navigation shell in the document. */
+  .app-sidebar {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    width: 100%;
+    height: auto;
+    padding: 10px clamp(10px, 3vw, 24px);
+  }
+
+  .sidebar-resizer,
+  .app-sidebar .sidebar-toggle,
+  .app-sidebar > .app-nav {
+    display: none;
+  }
+
+  .app-main {
+    width: 100%;
+    padding-inline: clamp(12px, 3vw, 24px);
+  }
+
+  .app-mobile-nav {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    width: 100%;
+    padding: 8px 0;
+  }
+
+  .app-mobile-nav nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .app-mobile-nav a {
+    min-width: 0;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+
+  .scenario-page-hero,
+  .scenario-insight-grid,
+  .scenario-analytics-grid,
+  .scenario-proof-layout,
+  .scenario-comparison-value,
+  .map-layout,
+  .atlas-shell-intro,
+  .map-analysis-dock {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scenario-comparison-controls,
+  .scenario-sankey-stage-head,
+  .science-banner-head,
+  .app-main-toolbar,
+  .workflow-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .scenario-comparison-controls > *,
+  .scenario-sankey-stage-head > *,
+  .science-banner-head > *,
+  .app-main-toolbar > *,
+  .workflow-header > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 560px) {
+  html,
+  body,
+  #root {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .app-main {
+    padding-inline: 10px;
+  }
+
+  .app-mobile-nav nav,
+  .scenario-story-deck,
+  .scenario-sunburst-legend,
+  .allocation-ledger-summary,
+  .panel-grid.two-col,
+  .panel-grid.three-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scenario-story-nav,
+  .scenario-story-nav a,
+  .scenario-comparison-controls,
+  .scenario-comparison-controls [role="group"],
+  .scenario-comparison-mobile-tabs,
+  .scenario-comparison-view-control,
+  .app-main-toolbar-actions,
+  .workflow-header-actions,
+  .quick-links {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .scenario-story-nav,
+  .scenario-comparison-controls,
+  .app-main-toolbar-actions,
+  .workflow-header-actions,
+  .quick-links {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scenario-story-nav a,
+  .quick-links > *,
+  .app-main-toolbar-actions > *,
+  .workflow-header-actions > * {
+    justify-content: center;
+    text-align: center;
+  }
+
+  .scenario-comparison-map canvas,
+  .scenario-comparison-map svg {
+    min-height: 220px;
+  }
+
+  :where(h1, h2, h3, h4) {
+    overflow-wrap: anywhere;
+  }
+}
+
 @media (max-width: 720px) {
   .panel-grid.two-col > *,
   .panel-grid.two-col > .table-shell,
