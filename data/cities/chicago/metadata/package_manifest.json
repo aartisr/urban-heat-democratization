@@ -2,6 +2,8 @@
   "id": "chicago-research",
   "cityId": "chicago",
   "version": "1.0.0",
+  "scenarioAuditContractVersion": "scenario-audit/1",
+  "scenarioSpatialContractVersion": "scenario-spatial/1",
   "status": "promoted_with_limitations",
   "artifactIds": [
     "chicago-study-guide",

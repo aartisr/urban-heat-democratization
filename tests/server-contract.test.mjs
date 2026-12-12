@@ -125,7 +125,7 @@ describe("Node HTTP city contract", () => {
           assert.deepEqual(map.body.thermalSources, []);
           continue;
         }
-        if (city.id === "los-angeles") {
+        if (["los-angeles", "london", "tokyo"].includes(city.id)) {
           assert.ok(map.body.boundaryGeojson?.features?.length > 0);
           assert.ok(map.body.heatGeojson?.features?.length > 0);
           assert.ok(map.body.observedHeatGeojson?.features?.length > 0);

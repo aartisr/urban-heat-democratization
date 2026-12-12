@@ -102,6 +102,22 @@ function lineForAction(action: ScenarioAction): AllocationLedgerLine {
   };
 }
 
+/**
+ * A map marker represents a funded whole unit, not merely a ranked action or
+ * a partial budget envelope. This keeps the ledger and every map surface
+ * honest about what the selected scenario actually funds.
+ */
+export function isFundedScenarioAction(action: ScenarioAction): boolean {
+  // Legacy previews may omit allocation fields entirely. Preserve their
+  // governed spatial behavior; only an explicit budget envelope can prove
+  // that an action is below its whole-unit threshold.
+  if (action.allocatedBudgetUsd == null) return true;
+  if (action.allocatedBudgetUsd <= 0) return false;
+  if (action.unitCostUsd == null || action.unitCostUsd <= 0) return true;
+  const line = lineForAction(action);
+  return line.state === "costed_quantity" && (line.quantity ?? 0) > 0;
+}
+
 function residualUsd(allocatedUsd: number, committedUsd: number) {
   const residual = Math.max(0, allocatedUsd - committedUsd);
   return residual > 0 ? `$${residual.toLocaleString()}` : "Nothing";

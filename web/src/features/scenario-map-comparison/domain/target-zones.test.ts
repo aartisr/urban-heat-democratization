@@ -21,4 +21,12 @@ describe("buildScenarioTargetZones", () => {
     expect(zones[0]).toMatchObject({ geometryStatus: "exact_cells" });
     expect(zones[0]?.points?.[0]).toEqual({ x: -71.1, y: 42.3 });
   });
+
+  it("joins namespaced scenario lineage to the same exact feature geometry", () => {
+    const zones = buildScenarioTargetZones([
+      { interventionId: "trees", name: "Street trees", category: "green", evidenceMode: "spectral_action_readiness", targetId: "boston:checksum123:cell-7", targetBounds: [-71.1, 42.3, -71, 42.4] } as never,
+    ], { type: "FeatureCollection", features: [{ type: "Feature", id: "action-readiness-0", geometry: { type: "Polygon", coordinates: [[[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.4], [-71.1, 42.3]]] }, properties: { cell_id: "cell-7" } }] });
+
+    expect(zones[0]?.geometryStatus).toBe("exact_cells");
+  });
 });

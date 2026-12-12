@@ -46,6 +46,15 @@ describe("buildScenarioInterventionGrid", () => {
     expect(result.diagnostics.unmatchedActions).toHaveLength(0);
   });
 
+  it("matches reproducibility-namespaced scenario IDs to their source cells", () => {
+    const result = buildScenarioInterventionGrid(
+      scenario({ interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "boston:checksum123:cell-1", targetBounds: [-71.1, 42.3, -71, 42.4] }),
+      feature("cell-1", [[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.4], [-71.1, 42.3]]),
+    );
+    expect(result.geojson.features).toHaveLength(1);
+    expect(result.geojson.features[0]?.properties?.scenarioMatchMethod).toBe("target_id");
+  });
+
   it("falls back to same-city target-bound overlap when IDs were regenerated", () => {
     const result = buildScenarioInterventionGrid(scenario({ interventionId: "trees", name: "Street trees", evidenceMode: "spectral_action_readiness", targetId: "source-cell-1", targetBounds: [-71.1, 42.3, -71, 42.4] }), feature("action-readiness-0", [[-71.1, 42.3], [-71, 42.3], [-71, 42.4], [-71.1, 42.4], [-71.1, 42.3]]));
     expect(result.geojson.features).toHaveLength(1);

@@ -16,6 +16,8 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from core.city_strategies import benchmark_scenario
+from core.spatial_evidence_join import geometry_bounds, join_cheeger_properties
+from core.scenario_spatial_contract import SCENARIO_SPATIAL_CONTRACT_VERSION, validate_scenario_spatial_catalog
 
 MAX_TARGETS = 256
 
@@ -114,6 +116,10 @@ def effective_action(city_id: str, manifest: dict[str, Any]) -> tuple[dict[str, 
     if action_path:
         payload = read_json(action_path)
         if payload and isinstance(payload.get("features"), list):
+            cheeger_path = choose(city_id, manifest, "cheeger", ("cheeger",))
+            cheeger_payload = read_json(cheeger_path) if cheeger_path else None
+            if cheeger_payload and isinstance(cheeger_payload.get("features"), list):
+                payload["features"] = join_cheeger_properties(payload["features"], cheeger_payload["features"])
             return payload, action_path, "actionReadiness"
 
     graph_path = choose(city_id, manifest, "graphCoolingAccess", ("graph",)) or choose(city_id, manifest, "observedHeat", ("heatmap",))
@@ -131,6 +137,14 @@ def effective_action(city_id: str, manifest: dict[str, Any]) -> tuple[dict[str, 
         graph = read_json(graph_path) if graph_path else graph
     derived = derive_action_readiness(graph, cooling)
     if derived and cooling_path:
+        # The fine cooling grid is the geometry source, while the Cheeger
+        # artifact is the bottleneck authority. Join the spectral priority by
+        # canonical source cell ID so the static catalog makes the same
+        # Cheeger-aware placement decision as the API resolver.
+        cheeger_path = choose(city_id, manifest, "cheeger", ("cheeger",))
+        cheeger_payload = read_json(cheeger_path) if cheeger_path else None
+        if cheeger_payload and isinstance(cheeger_payload.get("features"), list):
+            derived["features"] = join_cheeger_properties(derived["features"], cheeger_payload["features"])
         return derived, cooling_path, "coolingAccess"
     return None, None, "actionReadiness"
 
@@ -166,11 +180,23 @@ def build_city(city_id: str, *, bundled: bool) -> dict[str, Any] | None:
             "geometry_bounds": list(bounds),
         })
     rows.sort(key=lambda row: (-row["action_readiness_score"], row["component_id"], row["target_id"]))
-    rows = rows[:MAX_TARGETS]
+    # Preserve both the strongest readiness cells and the strongest governed
+    # Cheeger bottleneck cells. A readiness-only top-N truncation can discard
+    # the cut entirely, making the scenario look spatially plausible while
+    # no longer being influenced by spectral bottleneck evidence.
+    cheeger_rows = sorted(
+        (row for row in rows if float(row.get("cheeger_priority") or 0) > 0),
+        key=lambda row: (-float(row.get("cheeger_priority") or 0), -row["action_readiness_score"], row["target_id"]),
+    )
+    action_quota = max(1, int(MAX_TARGETS * 0.75)) if cheeger_rows else MAX_TARGETS
+    selected_rows = {row["target_id"]: row for row in rows[:action_quota]}
+    selected_rows.update({row["target_id"]: row for row in cheeger_rows[: MAX_TARGETS - action_quota]})
+    rows = sorted(selected_rows.values(), key=lambda row: (-row["action_readiness_score"], row["component_id"], row["target_id"]))[:MAX_TARGETS]
     if not rows:
         return None
     catalog_payload = {
         "schemaVersion": 1,
+        "contractVersion": SCENARIO_SPATIAL_CONTRACT_VERSION,
         "ruleVersion": "spectral-action-v1",
         "sourceArtifactId": role,
         "sourceChecksum": source_checksum,
@@ -233,7 +259,7 @@ def build_city(city_id: str, *, bundled: bool) -> dict[str, Any] | None:
 
 
 def main() -> None:
-    catalog = {"schemaVersion": 1, "cities": {}}
+    catalog = {"schemaVersion": 1, "contractVersion": SCENARIO_SPATIAL_CONTRACT_VERSION, "cities": {}}
     city_catalog = read_json(ROOT / "data" / "city_catalog.json") or {}
     for city in city_catalog.get("cities", []):
         if not isinstance(city, dict) or not isinstance(city.get("id"), str):
@@ -241,6 +267,9 @@ def main() -> None:
         built = build_city(city["id"], bundled=bool(city.get("bundled")))
         if built:
             catalog["cities"][city["id"]] = built
+    errors = validate_scenario_spatial_catalog(catalog)
+    if errors:
+        raise RuntimeError("Scenario spatial contract failed:\n- " + "\n- ".join(errors))
     output = ROOT / "data" / "scenario_spatial_catalog.json"
     output.write_text(json.dumps(catalog, indent=2) + "\n", encoding="utf-8")
     print(f"built {output} for {len(catalog['cities'])} cities")

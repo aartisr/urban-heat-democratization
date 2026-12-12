@@ -13,6 +13,43 @@ const scenarioCatalog = existsSync(scenarioCatalogPath)
 const missing = [];
 const invalid = [];
 
+function validateScenarioCatalog() {
+  if (scenarioCatalog?.schemaVersion !== 1 || scenarioCatalog?.contractVersion !== "scenario-spatial/1") {
+    invalid.push("scenario spatial catalog: missing or unsupported contract version");
+    return;
+  }
+  const stagedPath = join(root, "web", "public", "scenario-spatial-catalog.json");
+  if (!existsSync(stagedPath)) {
+    missing.push("scenario spatial catalog: web/public/scenario-spatial-catalog.json");
+    return;
+  }
+  try {
+    const staged = JSON.parse(readFileSync(stagedPath, "utf8"));
+    if (JSON.stringify(staged) !== JSON.stringify(scenarioCatalog)) {
+      invalid.push("scenario spatial catalog: staged browser catalog differs from canonical catalog");
+    }
+  } catch {
+    invalid.push("scenario spatial catalog: staged browser catalog is invalid JSON");
+  }
+  for (const [cityId, city] of Object.entries(scenarioCatalog.cities ?? {})) {
+    const targets = city?.targets;
+    if (!Array.isArray(targets) || targets.length === 0 || targets.length > 256) {
+      invalid.push(`${cityId} scenario catalog: target count must be between 1 and 256`);
+      continue;
+    }
+    const ids = new Set();
+    for (const target of targets) {
+      if (!target || typeof target.target_id !== "string" || !target.target_id.startsWith(`${cityId}:`)) invalid.push(`${cityId} scenario catalog: target is not city-scoped`);
+      if (ids.has(target?.target_id)) invalid.push(`${cityId} scenario catalog: duplicate target ID`);
+      ids.add(target?.target_id);
+      if (!Array.isArray(target?.geometry_bounds) || target.geometry_bounds.length !== 4) invalid.push(`${cityId} scenario catalog: target is missing bounds`);
+    }
+    if (!targets.some((target) => Number(target?.cheeger_priority ?? 0) > 0)) invalid.push(`${cityId} scenario catalog: no Cheeger-governed target survived packaging`);
+  }
+}
+
+validateScenarioCatalog();
+
 function validCoordinate(value) {
   return Array.isArray(value)
     && value.length >= 2

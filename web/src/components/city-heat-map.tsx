@@ -5,6 +5,7 @@ import type { FilterSpecification, GeoJSONSource, Map as MapLibreMap, MapGeoJSON
 import { disableCityLiveThermal, enableCityLiveThermal, previewWhatIfScenario, refreshCityLiveThermal } from "../lib/api";
 import { deriveCityMapDefaultExperience } from "../lib/city-map-defaults";
 import { ATLAS_DEFAULT_SCENARIO_SELECTION, buildScenarioActionMarkers, buildScenarioInterventionGrid, scenarioSpatialActionCount } from "../features/scenario-map-comparison/domain/scenario-grid";
+import { isFundedScenarioAction } from "../features/scenario-map-comparison/domain/allocation";
 import { loadMapLibre } from "../lib/load-maplibre";
 import type { CityMapData, CityMapOverlay, GeoJsonFeature, GeoJsonFeatureCollection, PlanningMode, ScenarioAction, ScenarioRecord } from "../lib/types";
 import { useAppShellLayout } from "../router";
@@ -1201,7 +1202,7 @@ function scenarioInterventionsForScenarioRecord(
   coolingEntries: OverlayEntry[],
   cityBounds: CityMapData["bounds"],
 ): ScenarioInterventionFeature[] {
-  const actions = [...scenario.recommendedActions].sort((left, right) => {
+  const actions = [...scenario.recommendedActions].filter(isFundedScenarioAction).sort((left, right) => {
     const leftPriority = left.priorityRank ?? Number.MAX_SAFE_INTEGER;
     const rightPriority = right.priorityRank ?? Number.MAX_SAFE_INTEGER;
     return leftPriority - rightPriority;
@@ -1252,7 +1253,7 @@ function scenarioMarkersForScenarioRecord(
   cityBounds: CityMapData["bounds"],
   selected = false,
 ): ScenarioMapMarker[] {
-  const actions = sortedScenarioActions(scenario);
+  const actions = sortedScenarioActions(scenario).filter(isFundedScenarioAction);
   if (!actions.length) {
     return [];
   }

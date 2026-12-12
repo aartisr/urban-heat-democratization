@@ -48,7 +48,7 @@ export function deriveCityCapabilityPresentation(input: Input): CityCapabilityPr
     profile?.bundled || capabilities?.spectral || capabilities?.thermal || (!onboarding && experience?.bundled && spectral),
   );
   const scopedReview = hasReleasedEvidence && onboarding?.evidenceScope === "coverage_constrained_review";
-  const hasCandidate = !hasReleasedEvidence && Boolean(onboarding?.candidateEvidence.length);
+  const hasCandidate = !hasReleasedEvidence && Boolean(Array.isArray(onboarding?.candidateEvidence) && onboarding.candidateEvidence.length);
   const thermalOnly = Boolean(hasReleasedEvidence && onboarding && !onboarding.ready && capabilities?.thermal && !capabilities?.spectral);
   const canPlanScenarios = Boolean((onboarding?.ready || profile?.bundled) && capabilities?.actionReadiness && hasReleasedEvidence);
   const state: CityPresentationState = scopedReview
@@ -102,7 +102,7 @@ export function deriveCityCapabilityPresentation(input: Input): CityCapabilityPr
       atlasReadyBody: "Choose a released layer, inspect one area, then decide whether a scenario is worth exploring.",
       emptyAtlasMessage: "Released map layers are temporarily unavailable. Retry the atlas without losing this page.",
       metrics: [
-        { value: String(experience?.availablePackageIds.length ?? 0), label: "released study packages" },
+        { value: String(Array.isArray(experience?.availablePackageIds) ? experience.availablePackageIds.length : 0), label: "released study packages" },
         { value: String(spectral?.cheegerFeatureCount ?? 0), label: "priority heat areas" },
         { value: String(spectral?.coolingZoneCount ?? 0), label: "cooling-access gaps" },
         { value: String((scenarios?.length ?? 0) + (runs?.length ?? 0)), label: "saved planning records" },

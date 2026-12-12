@@ -1,4 +1,6 @@
 import type { GeoJsonFeature, GeoJsonFeatureCollection, ScenarioRecord } from "../../../lib/types";
+import { isFundedScenarioAction } from "./allocation";
+import { targetIdsMatch } from "./target-lineage";
 
 export type ScenarioGridMatchMethod = "target_id" | "target_bounds_overlap" | "target_bounds_declared";
 
@@ -122,16 +124,16 @@ function validBounds(value: unknown): value is [number, number, number, number] 
  * map surface so zero-budget and below-unit rows cannot reappear as icons.
  */
 export function isFundableSpatialAction(action: ScenarioRecord["recommendedActions"][number]) {
-  if (action.allocatedBudgetUsd == null) return true;
-  if (action.allocatedBudgetUsd <= 0) return false;
-  const unitCost = action.unitCostUsd ?? 0;
-  const hasUnitCost = (action.costStatus === "verified_unit_cost" || action.costStatus === "seed_public_estimate") && unitCost > 0;
-  return !hasUnitCost || action.allocatedBudgetUsd >= unitCost;
+  return isFundedScenarioAction(action);
 }
 
 function overlaps(feature: Bounds, target: [number, number, number, number]) {
-  return feature.minLng <= target[2] && feature.maxLng >= target[0]
-    && feature.minLat <= target[3] && feature.maxLat >= target[1];
+  const width = Math.min(feature.maxLng, target[2]) - Math.max(feature.minLng, target[0]);
+  const height = Math.min(feature.maxLat, target[3]) - Math.max(feature.minLat, target[1]);
+  // Edge-touching cells are not covered by the target. Treating them as
+  // matches was the source of the atlas drift when a namespaced target ID did
+  // not match the underlying source cell ID.
+  return width > 0 && height > 0;
 }
 
 /**
@@ -182,7 +184,7 @@ export function buildScenarioInterventionGrid(
       return;
     }
 
-    const exactMatches = validSourceFeatures.filter((feature) => featureTargetId(feature) === targetId);
+    const exactMatches = validSourceFeatures.filter((feature) => targetIdsMatch(featureTargetId(feature), targetId));
     const fallbackMatches = exactMatches.length ? [] : validSourceFeatures.filter((feature) => {
       const bounds = featureBounds(feature);
       return Boolean(feature.geometry && bounds && overlaps(bounds, targetBounds));

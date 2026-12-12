@@ -1512,24 +1512,48 @@ def _registered_evidence_map_cached(
         for source in thermal_sources
     ]) or boundary_bounds
     candidate_root = repo_root / "data" / "cities" / city_key / "overlays"
-    candidate_dir = None
     release_manifest = _load_json(repo_root / "data" / "cities" / city_key / "metadata" / "map_layers.json")
-    # Staging folders are not runtime registration. Candidate overlays become
-    # visible only through an explicit review-only manifest; a thermal-only
-    # release must never expose the next unfinished analysis slice by filename.
-    if isinstance(release_manifest, dict) and release_manifest.get("reviewOnly") is True:
-        for metadata_path in sorted(candidate_root.glob("*/overlay_candidate_metadata.json")):
-            metadata = _load_json(metadata_path)
-            if isinstance(metadata, dict) and metadata.get("status") == "componentwise_candidate_not_promoted" and metadata.get("outputsPromoted") is False:
-                candidate_dir = metadata_path.parent
-                break
-    if candidate_dir is None:
-        candidate_dir = candidate_root / "__no_candidate__"
-    candidate_cheeger_path = candidate_dir / "cheeger_candidate.geojson"
-    candidate_cooling_path = candidate_dir / "cooling_candidate.geojson"
-    candidate_action_path = candidate_dir / "action_readiness_candidate.geojson"
-    candidate_fiedler_path = candidate_dir / "fiedler_partition_candidate.geojson"
-    candidate_heat_path = candidate_dir / "heatmap_candidate.geojson"
+    # The manifest is the only runtime registration authority. A review-only
+    # promotion deliberately keeps the overlay metadata marked
+    # ``candidate_not_promoted``; that metadata describes interpretation
+    # scope, not whether the manifest released the files for display. Older
+    # code inferred the folder from that staging flag and consequently hid
+    # valid London/Tokyo layers after their scoped review manifests were
+    # promoted. Resolve every file from the manifest first, then retain the
+    # legacy folder fallback for older packages that have no layer paths.
+    manifest_layers = release_manifest.get("layers") if isinstance(release_manifest, dict) else None
+    registered_paths = {
+        "cheeger": repo_root / str(manifest_layers["cheeger"]),
+        "cooling": repo_root / str(manifest_layers["coolingAccess"]),
+        "action": repo_root / str(manifest_layers["actionReadiness"]),
+        "fiedler": repo_root / str(manifest_layers["fiedlerPartition"]),
+        "heat": repo_root / str(manifest_layers["observedHeat"]),
+    } if isinstance(manifest_layers, dict) and all(isinstance(manifest_layers.get(key), str) for key in ("cheeger", "coolingAccess", "actionReadiness", "fiedlerPartition", "observedHeat")) else None
+
+    if registered_paths and all(path.exists() for path in registered_paths.values()):
+        candidate_cheeger_path = registered_paths["cheeger"]
+        candidate_cooling_path = registered_paths["cooling"]
+        candidate_action_path = registered_paths["action"]
+        candidate_fiedler_path = registered_paths["fiedler"]
+        candidate_heat_path = registered_paths["heat"]
+    else:
+        candidate_dir = None
+        # Staging folders are not runtime registration. This compatibility
+        # path only applies when an older manifest omitted explicit layer
+        # paths; never let a random overlay directory become visible.
+        if isinstance(release_manifest, dict) and release_manifest.get("reviewOnly") is True:
+            for metadata_path in sorted(candidate_root.glob("*/overlay_candidate_metadata.json")):
+                metadata = _load_json(metadata_path)
+                if isinstance(metadata, dict) and metadata.get("status") == "componentwise_candidate_not_promoted" and metadata.get("outputsPromoted") is False:
+                    candidate_dir = metadata_path.parent
+                    break
+        if candidate_dir is None:
+            candidate_dir = candidate_root / "__no_candidate__"
+        candidate_cheeger_path = candidate_dir / "cheeger_candidate.geojson"
+        candidate_cooling_path = candidate_dir / "cooling_candidate.geojson"
+        candidate_action_path = candidate_dir / "action_readiness_candidate.geojson"
+        candidate_fiedler_path = candidate_dir / "fiedler_partition_candidate.geojson"
+        candidate_heat_path = candidate_dir / "heatmap_candidate.geojson"
     candidate_layers_available = all(path.exists() for path in (candidate_heat_path, candidate_cheeger_path, candidate_cooling_path, candidate_action_path, candidate_fiedler_path))
     candidate_cheeger = _normalize_spectral_properties(_load_json(candidate_cheeger_path), score_key="priority", score_class_key="priority_class", canonical_score_key="priority", canonical_class_key="priority_class") if candidate_layers_available else None
     candidate_cooling = _normalize_spectral_properties(_load_json(candidate_cooling_path), score_key="coolingAccessScore", score_class_key="cooling_access_class", canonical_score_key="cooling_access", canonical_class_key="access_class", invert_score=False) if candidate_layers_available else None

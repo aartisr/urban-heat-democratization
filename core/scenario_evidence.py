@@ -18,6 +18,8 @@ from pathlib import Path
 from .city_artifact_contract import load_manifest, validate_manifest_artifacts
 from .city_release_contract import validate_city_release_state
 from .cities import get_city_profile, normalize_city_key
+from .spatial_evidence_join import join_cheeger_properties
+from .scenario_spatial_contract import validate_scenario_spatial_catalog
 
 
 SCENARIO_EVIDENCE_SCHEMA_VERSION = 1
@@ -143,6 +145,8 @@ def _catalog_context(root: Path, city_id: str) -> ScenarioEvidenceContext | None
     try:
         payload = json.loads(catalog_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
+        return None
+    if validate_scenario_spatial_catalog(payload):
         return None
     city_payload = payload.get("cities", {}).get(city_id) if isinstance(payload, dict) else None
     if not isinstance(city_payload, dict):
@@ -300,13 +304,20 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
     diagnostics = [str(item) for item in release.get("errors", [])] + [str(item) for item in manifest_errors] + [str(item) for item in report.get("errors", [])]
     if manifest is None:
         return _empty_context(key, status="manifest_unavailable", diagnostics=diagnostics, release_stage=release_stage, evidence_scope=evidence_scope)
-    if release_stage != "bundled":
+    scoped_review_release = (
+        release_stage == "validated_review"
+        and release.get("valid") is True
+        and report.get("valid") is True
+        and manifest.review_only is True
+        and release.get("capabilities", {}).get("actionReadiness") is True
+    )
+    if release_stage != "bundled" and not scoped_review_release:
         # Some already-bundled cities still carry the legacy thermal-only
         # release manifest after their large overlay paths were removed from
         # the serverless bundle.  The compact catalog is the explicit,
         # checksum-bound spatial contract for that migration path.  Use it
-        # only for bundled profiles; review-only cities (London/Tokyo) still
-        # fail closed until their evidence is promoted.
+        # only for bundled profiles. A scoped review release is handled above
+        # when its manifest explicitly releases action-readiness geometry.
         if profile.bundled and release.get("mode") == "thermal_only_legacy":
             catalog = _catalog_context(root, key)
             if catalog is not None:
@@ -353,26 +364,10 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
         # Cheeger fields wherever IDs match. If the two artifacts use
         # different reduced grids, retain real Cheeger boundary cells as
         # additional candidates rather than silently ignoring the cut.
-        cheeger_by_cell = {
-            _feature_id(feature, feature.get("properties", {}) if isinstance(feature.get("properties"), dict) else {}, index): feature
-            for index, feature in enumerate(cheeger_features)
-        }
-        enriched_features: list[dict[str, object]] = []
-        for index, feature in enumerate(payload.get("features", [])):
-            if not isinstance(feature, dict):
-                continue
-            properties = feature.get("properties") if isinstance(feature.get("properties"), dict) else {}
-            feature_id = _feature_id(feature, properties, index)
-            cheeger_feature = cheeger_by_cell.get(feature_id)
-            if not cheeger_feature:
-                enriched_features.append(feature)
-                continue
-            cheeger_properties = cheeger_feature.get("properties") if isinstance(cheeger_feature.get("properties"), dict) else {}
-            joined_properties = dict(properties)
-            for field in ("cheegerPriority", "cheeger_priority", "priority", "priority_class", "cheeger_boundary", "isCheegerBoundary", "cheeger_side", "cheeger_fiedler", "fiedler_leverage"):
-                if field in cheeger_properties:
-                    joined_properties[field] = cheeger_properties[field]
-            enriched_features.append({**feature, "properties": joined_properties})
+        enriched_features = join_cheeger_properties(
+            [feature for feature in payload.get("features", []) if isinstance(feature, dict)],
+            cheeger_features,
+        )
         features = _derived_action_features({"features": enriched_features})
         known_ids = {
             _feature_id(feature, feature.get("properties", {}) if isinstance(feature.get("properties"), dict) else {}, index)
@@ -389,7 +384,10 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
             diagnostics.append("Scenario target catalog includes Cheeger cells from a separate reduced grid.")
         score_field = "street_intervention_signal"
     else:
-        features = [feature for feature in payload.get("features", []) if isinstance(feature, dict)]
+        features = join_cheeger_properties(
+            [feature for feature in payload.get("features", []) if isinstance(feature, dict)],
+            cheeger_features,
+        ) if cheeger_features else [feature for feature in payload.get("features", []) if isinstance(feature, dict)]
         score_field = "street_intervention_signal"
     checksum = _checksum(path)
     targets: list[ScenarioTarget] = []
@@ -448,7 +446,7 @@ def resolve_scenario_evidence(repo_root: str, city_id: str) -> ScenarioEvidenceC
         city_id=key,
         release_stage=release_stage,
         evidence_scope=evidence_scope,
-        truth_status="promoted_evidence",
+        truth_status="coverage_constrained_review" if release_stage == "validated_review" else "promoted_evidence",
         mode="spectral_action_readiness",
         available=True,
         status="ready",

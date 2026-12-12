@@ -50,6 +50,12 @@ function RouteErrorFallback({ error, reset }: ErrorComponentProps) {
           Your data has not been changed. Retry the view; if the API was just restarted or updated,
           a fresh request will replace the incompatible response.
         </p>
+        {import.meta.env.DEV ? (
+          <details className="route-error-diagnostics">
+            <summary>Developer diagnostics</summary>
+            <pre>{error instanceof Error ? `${error.name}: ${error.message}\n${error.stack ?? ""}` : String(error)}</pre>
+          </details>
+        ) : null}
         <div className="quick-links">
           <button type="button" className="button-link" onClick={reset}>Try again</button>
           <a className="button-link secondary" href="/cities">Return to cities</a>
@@ -547,7 +553,7 @@ function RootLayout() {
               {pathname === "/scenarios" ? (
                 <>
                   <Link to="/mitigation-lab" preload="intent" className="button-link secondary">Mitigation Lab</Link>
-                  <Link to="/cities/$cityId" params={{ cityId: "boston" }} preload="intent" className="button-link secondary">Boston Atlas</Link>
+                  <Link to="/cities" preload="intent" className="button-link secondary">City Atlas</Link>
                 </>
               ) : null}
               {pathname === "/mitigation-lab" ? (

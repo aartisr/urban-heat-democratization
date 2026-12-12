@@ -50,7 +50,7 @@ from core.city_experience import (
     resolve_city_experience,
 )
 from core.city_artifact_contract import load_manifest
-from core.city_maps import city_map_http_payload, city_map_payload
+from core.city_maps import _city_map_artifact_version, city_map_http_payload, city_map_payload
 from core.city_package_contract import validate_bundled_package
 from core.city_onboarding_contract import validate_city_onboarding_runtime
 from core.city_strategies import (
@@ -64,7 +64,7 @@ from core.city_strategies import (
     normalize_planning_mode,
 )
 from core.scenario_evidence import resolve_scenario_evidence
-from core.scenario_audit_contract import validate_scenario_audit_export
+from core.scenario_audit_contract import SCENARIO_AUDIT_CONTRACT_VERSION, validate_scenario_audit_export
 from core.cities import city_onboarding_summary, city_release_stage, get_city_profile, is_bundled_city, list_city_profiles, normalize_city_key, resolve_boundary_path, validate_boundary_bounds
 from core.percolation import percolation_scan
 from core.graph import build_weighted_grid
@@ -311,6 +311,7 @@ class ScenarioAuditStatusResponse(BaseModel):
     cityId: str
     label: str
     schemaVersion: int | None = None
+    contractVersion: str | None = None
     valid: bool
     errors: list[str] = []
     downloadUrl: str
@@ -2147,6 +2148,12 @@ def _planning_readiness(city_id: str) -> dict[str, object]:
             "detail": "Runs can be queued and inspected with notes, logs, and artifacts." if run_ready else "Run inspection is not available.",
         },
         {
+            "id": "scenario-audit-contract",
+            "label": "Scenario audit contract",
+            "status": "ready",
+            "detail": f"Scenario previews and exports use the versioned {SCENARIO_AUDIT_CONTRACT_VERSION} lineage contract; invalid durable records are withheld from download.",
+        },
+        {
             "id": "optimizer",
             "label": "Budget optimizer",
             "status": "ready" if verified_unit_cost_count > 0 else "partial",
@@ -2173,6 +2180,7 @@ def _planning_readiness(city_id: str) -> dict[str, object]:
         "readinessLabel": "Thermal evidence available" if release_stage == "thermal_only" else experience.readiness_label if bundled or release_stage == "validated_review" else "Upload-first city",
         "narrative": narrative,
         "checks": checks,
+        "scenarioAuditContractVersion": SCENARIO_AUDIT_CONTRACT_VERSION,
     }
 
 
@@ -3888,7 +3896,7 @@ async def city_map(city_id: str):
 
 
 @lru_cache(maxsize=64)
-def _serialized_city_comparison_map(city_id: str) -> str:
+def _serialized_city_comparison_map(city_id: str, artifact_version: tuple[tuple[str, int, int], ...]) -> str:
     """Return only the geometry required by the scenario comparison.
 
     The full atlas contract includes thermal rasters, provenance collections,
@@ -3896,6 +3904,11 @@ def _serialized_city_comparison_map(city_id: str) -> str:
     that uses only priority polygons caused large-city switches to monopolize
     both the API event loop and browser main thread.
     """
+    # The version is intentionally part of the cache key. A city can move
+    # from an empty/staged map contract to a promoted comparison package
+    # without changing its ID; serving the old serialized payload would make
+    # the before/after maps appear randomly broken until process restart.
+    del artifact_version
     payload = city_map_payload(city_id)
     boundary = payload.get("boundary", [])
     boundary_stride = max(1, math.ceil(len(boundary) / 1800)) if isinstance(boundary, list) else 1
@@ -3928,7 +3941,8 @@ def _serialized_city_comparison_map(city_id: str) -> str:
 async def city_comparison_map(city_id: str):
     try:
         normalized = normalize_city_key(city_id)
-        content = await run_in_threadpool(_serialized_city_comparison_map, normalized)
+        artifact_version = _city_map_artifact_version(normalized)
+        content = await run_in_threadpool(_serialized_city_comparison_map, normalized, artifact_version)
         return Response(
             content=content,
             media_type="application/json",
@@ -4389,6 +4403,7 @@ def _scenario_audit_export(record: dict[str, object]) -> dict[str, object]:
     ]
     return {
         "schemaVersion": 1,
+        "contractVersion": SCENARIO_AUDIT_CONTRACT_VERSION,
         "exportType": "scenario-audit",
         "exportedAt": utc_now(),
         "scenarioId": record.get("id"),
@@ -4427,6 +4442,7 @@ async def scenario_audit_status():
             cityId=str(record.get("cityId", "")),
             label=str(record.get("label", scenario_id)),
             schemaVersion=validation.get("schemaVersion") if isinstance(validation.get("schemaVersion"), int) else None,
+            contractVersion=SCENARIO_AUDIT_CONTRACT_VERSION if validation.get("valid") is True else None,
             valid=validation.get("valid") is True,
             errors=[str(item) for item in validation.get("errors", [])],
             downloadUrl=f"/api/v1/scenarios/{scenario_id}/export",

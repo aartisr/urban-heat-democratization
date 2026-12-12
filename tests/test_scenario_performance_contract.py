@@ -37,7 +37,7 @@ def test_scenario_reads_do_not_construct_the_full_city_map(monkeypatch):
 
 def test_comparison_map_contract_is_bounded_for_large_cities():
     api_main._serialized_city_comparison_map.cache_clear()
-    serialized = api_main._serialized_city_comparison_map("new-york-city")
+    serialized = api_main._serialized_city_comparison_map("new-york-city", api_main._city_map_artifact_version("new-york-city"))
     payload = json.loads(serialized)
 
     assert len(serialized.encode("utf-8")) < 1_500_000
@@ -46,3 +46,28 @@ def test_comparison_map_contract_is_bounded_for_large_cities():
     assert payload["accessZones"] == []
     assert "thermalSources" not in payload
     assert "heatGeojson" not in payload
+
+
+def test_comparison_map_cache_key_tracks_artifact_version(monkeypatch):
+    api_main._serialized_city_comparison_map.cache_clear()
+    calls = []
+
+    def fake_city_map(city_id):
+        calls.append(city_id)
+        return {
+            "cityId": city_id,
+            "cityName": "Test city",
+            "boundary": [],
+            "heatZones": [{"id": f"heat-{len(calls)}"}],
+            "accessZones": [],
+            "actionReadinessGeojson": None,
+            "bounds": None,
+        }
+
+    monkeypatch.setattr(api_main, "city_map_payload", fake_city_map)
+    first = api_main._serialized_city_comparison_map("test-city", (("manifest", 1, 1),))
+    second = api_main._serialized_city_comparison_map("test-city", (("manifest", 2, 1),))
+
+    assert json.loads(first)["heatZones"][0]["id"] == "heat-1"
+    assert json.loads(second)["heatZones"][0]["id"] == "heat-2"
+    assert calls == ["test-city", "test-city"]

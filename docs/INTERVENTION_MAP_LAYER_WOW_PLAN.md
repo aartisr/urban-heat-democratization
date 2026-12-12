@@ -1,6 +1,6 @@
 # Intervention Map Layer — Exact-Grid, High-Trust UX Plan
 
-Status: design and implementation plan  
+Status: implementation complete; validation complete; human usability targets require field measurement
 Owner: scenario-map-comparison / city-atlas  
 Scope: all cities and all scenario-capable action-readiness packages
 
@@ -34,6 +34,22 @@ These references are not templates to copy. They are the source of specific inte
 10. [The New York Times / Mapbox mapping work](https://www.mapbox.com/showcase/the-new-york-times) — high-legibility geography, contextual basemaps, and interaction that guides attention instead of competing with the data.
 
 The combined design principle is: **make the first state obvious, the next action easy, and every claim inspectable.**
+
+## Completion record
+
+The implementation slices in this plan are complete for the current atlas and scenario-capable city packages. The production path is now contract-driven: scenario selection, spatial joining, exact-grid rendering, bounds-only fallback, action markers, hover/click evidence, and scenario comparison all consume the same normalized city-scoped spatial contract. The baseline comparison intentionally excludes intervention markers; intervention geometry is rendered only in the modeled scenario/atlas layer. The ledger and map now share a funded-whole-unit rule: an action with an allocated envelope below its unit cost is labeled “Not funded at this budget” and is excluded from active intervention geometry.
+
+Validation completed on 2026-12-11:
+
+- 113 web unit tests passed across 26 test files.
+- 38 responsive/map E2E tests passed across desktop, tablet, and compact-phone projects, including map navigation and freeze protection.
+- 3 gallery E2E tests passed, including scenario comparison and documentation screenshot capture.
+- TypeScript no-emit validation passed.
+- Static city-output validation passed for all registered map manifests.
+- Performance budgets passed: application CSS 278.8 KiB raw / 55.4 KiB gzip, lazy map runtime 1085.4 KiB, and all configured route/image budgets within limits.
+- The gallery test contract was corrected to follow the current accessible UI: city selection precedes map loading, city-directory links use their shared “Open city” label, and screenshot fixtures do not assert action geometry when the fixture intentionally contains none.
+
+Not claimed by automated validation: the 90% usability target, the under-10-second comprehension target, and “wow” preference. Those require moderated or unmoderated user research with representative desktop, tablet, and mobile participants. The implementation is ready for that measurement; no human outcome is inferred from passing code tests.
 
 ## 3. Current gap and architectural correction
 

@@ -41,13 +41,16 @@ def test_bundled_city_resolves_bounded_promoted_targets():
     assert context.targets[0].source_checksum
 
 
-def test_review_city_fails_closed_without_promoting_candidate_targets():
+def test_scoped_review_city_exposes_bounded_targets_without_claiming_citywide_release():
     resolve_scenario_evidence.cache_clear()
     context = resolve_scenario_evidence(str(ROOT), "tokyo")
 
-    assert context.available is False
-    assert context.status == "review_only"
-    assert context.targets == ()
+    assert context.available is True
+    assert context.status == "ready"
+    assert context.evidence_scope == "coverage_constrained_review"
+    assert context.truth_status == "coverage_constrained_review"
+    assert context.targets
+    assert context.eligible_target_count <= 256
 
 
 def test_deploy_safe_catalog_preserves_bounded_target_lineage():
@@ -62,7 +65,7 @@ def test_deploy_safe_catalog_preserves_bounded_target_lineage():
     assert context.diagnostics
 
 
-def test_bundled_legacy_city_uses_catalog_without_unlocking_review_only_city():
+def test_bundled_legacy_city_uses_catalog_and_review_city_uses_scoped_targets():
     resolve_scenario_evidence.cache_clear()
     legacy = resolve_scenario_evidence(str(ROOT), "chicago")
     review = resolve_scenario_evidence(str(ROOT), "tokyo")
@@ -70,7 +73,8 @@ def test_bundled_legacy_city_uses_catalog_without_unlocking_review_only_city():
     assert legacy.available is True
     assert legacy.status == "ready_catalog_fallback"
     assert legacy.evidence_scope == "coverage_constrained_review"
-    assert review.available is False
+    assert review.available is True
+    assert review.evidence_scope == "coverage_constrained_review"
 
 
 def test_catalog_default_preview_matches_spatial_target_contract_for_bundled_cities():

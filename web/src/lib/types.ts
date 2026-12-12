@@ -81,6 +81,7 @@ export type ScenarioAuditStatus = {
   cityId: string;
   label: string;
   schemaVersion: number | null;
+  contractVersion?: string | null;
   valid: boolean;
   errors: string[];
   downloadUrl: string;
@@ -259,6 +260,7 @@ export type PlanningReadiness = {
   readinessLabel: string;
   narrative: string;
   checks: PlanningReadinessCheck[];
+  scenarioAuditContractVersion?: string;
 };
 
 export type PlannerValidation = {

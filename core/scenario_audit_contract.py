@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 SCENARIO_AUDIT_SCHEMA_VERSION = 1
+SCENARIO_AUDIT_CONTRACT_VERSION = "scenario-audit/1"
 REQUIRED_LINEAGE_FIELDS = frozenset({
     "interventionId",
     "evidenceMode",
@@ -20,6 +21,8 @@ def validate_scenario_audit_export(payload: object) -> dict[str, object]:
         errors.append(f"Audit export schemaVersion must be {SCENARIO_AUDIT_SCHEMA_VERSION}.")
     if payload.get("exportType") != "scenario-audit":
         errors.append("Audit export must declare exportType=scenario-audit.")
+    if payload.get("contractVersion") != SCENARIO_AUDIT_CONTRACT_VERSION:
+        errors.append(f"Audit export contractVersion must be {SCENARIO_AUDIT_CONTRACT_VERSION}.")
     for key in ("exportedAt", "scenarioId", "cityId", "planningMode", "scenarioEvidence", "evidenceSummary", "decisionInfluence", "scenario"):
         if key not in payload:
             errors.append(f"Audit export is missing {key}.")

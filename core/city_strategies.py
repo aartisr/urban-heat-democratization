@@ -591,18 +591,6 @@ def attach_spatial_evidence(
     used_target_ids: set[str] = set()
     used_component_ids: set[str] = set()
     selected_target_id = evidence_context.get("selectedTargetId")
-    component_targets: dict[str, dict[str, object]] = {}
-    for candidate in sorted(
-        targets,
-        key=lambda target: (
-            -float(target.get("cheegerPriority", target.get("cheeger_priority", 0)) or 0),
-            -float(target.get("actionReadinessScore", target.get("action_readiness_score", 0)) or 0),
-            str(target.get("targetId", target.get("target_id"))),
-        ),
-    ):
-        component_id = str(candidate.get("componentId", candidate.get("component_id", "unscoped")))
-        component_targets.setdefault(component_id, candidate)
-
     def target_signal(target: dict[str, object], action: dict[str, object]) -> tuple[float, list[str]]:
         applicability = action.get("spatialEvidence")
         applicability = applicability if isinstance(applicability, dict) else {}
@@ -654,15 +642,6 @@ def attach_spatial_evidence(
             ),
             None,
         ) if index == 0 else None
-        coverage_candidate = next(
-            (
-                candidate for component_id, candidate in sorted(component_targets.items())
-                if index < len(component_targets)
-                and component_id not in used_component_ids
-                and str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids
-            ),
-            None,
-        ) if index < len(component_targets) else None
         # A spatial scenario is presented as a response to the governed
         # bottleneck/cooling evidence, not as an arbitrary citywide centroid.
         # When Cheeger-supported targets exist, keep placement on that primary
@@ -673,7 +652,20 @@ def attach_spatial_evidence(
             if float(candidate.get("cheegerPriority", candidate.get("cheeger_priority", 0)) or 0) > 0
         ]
         placement_pool = cheeger_targets or ranked_targets
-        target = selected_candidate or coverage_candidate or next(
+        # Cheeger-supported cells are the governed bottleneck anchors. The
+        # previous component-coverage fallback ran before this preference and
+        # could place an action on a high-readiness cell with zero Cheeger
+        # priority. Prefer one unused Cheeger cell per component first, then
+        # fall back to any unused scored target only when no Cheeger target is
+        # available for that component/package.
+        target = selected_candidate or next(
+            (
+                candidate for candidate in placement_pool
+                if str(candidate.get("componentId", candidate.get("component_id", "unscoped"))) not in used_component_ids
+                and str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids
+            ),
+            None,
+        ) or next(
             (candidate for candidate in placement_pool if str(candidate.get("targetId", candidate.get("target_id"))) not in used_target_ids),
             placement_pool[0],
         )

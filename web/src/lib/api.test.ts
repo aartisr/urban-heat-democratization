@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { API_TIMEOUT_MS, CITY_MAP_TIMEOUT_MS, HEAT_SINK_TIMEOUT_MS, ApiError, createWhatIfScenarios, getCity, getCityExperience, getCityMap, getCityReadiness, getHeatSinkAnalysis, getMitigationLabGraphDelta, heatSinkAnalysisQueryKey, listCities, previewWhatIfScenario, runRobustnessExperiment } from "./api";
+import { API_TIMEOUT_MS, CITY_MAP_TIMEOUT_MS, HEAT_SINK_TIMEOUT_MS, ApiError, createWhatIfScenarios, getCity, getCityComparisonMap, getCityExperience, getCityMap, getCityOnboardingContract, getCityReadiness, getHeatSinkAnalysis, getMitigationLabGraphDelta, heatSinkAnalysisQueryKey, listCities, listScenarios, previewWhatIfScenario, runRobustnessExperiment } from "./api";
 import { CITY_CATALOG } from "./city-catalog";
 import { defaultStudyCityId } from "./study-city";
 
@@ -10,9 +10,74 @@ afterEach(() => {
 });
 
 describe("api client", () => {
+  it("normalizes legacy onboarding responses before the city page renders", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({
+      cityId: "tokyo",
+      cityName: "Tokyo",
+      status: "upload_first",
+      ready: false,
+      bundled: false,
+      contractVersion: 1,
+      releaseStage: "validated_review",
+      readinessLabel: "Validated review",
+      evidenceScope: "coverage_constrained_review",
+      capabilities: { catalog: true, boundary: true, actionReadiness: true },
+    }), { status: 200, headers: { "Content-Type": "application/json" } })));
+
+    const result = await getCityOnboardingContract("tokyo");
+
+    expect(result.candidateEvidence).toEqual([]);
+    expect(result.checks).toEqual([]);
+    expect(result.errors).toEqual([]);
+    expect(result.nextSteps).toEqual([]);
+    expect(result.capabilities).toEqual({ catalog: true, boundary: true, spectral: false, actionReadiness: true, thermal: false });
+  });
+
+  it("normalizes the legacy scenario envelope before city rendering", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockImplementation(() => Promise.resolve(new Response(JSON.stringify({ scenarios: [] }), { status: 200, headers: { "Content-Type": "application/json" } }))));
+
+    await expect(listScenarios("tokyo")).resolves.toEqual([]);
+  });
   it("gives map payloads a bounded timeout larger than metadata requests", () => {
     expect(CITY_MAP_TIMEOUT_MS).toBeGreaterThan(API_TIMEOUT_MS);
     expect(CITY_MAP_TIMEOUT_MS).toBe(45_000);
+  });
+
+  it("reconciles a stale empty comparison response with the canonical full-map response", async () => {
+    const emptyComparison = {
+      cityId: "tokyo",
+      cityName: "Tokyo",
+      boundary: [],
+      heatZones: [],
+      accessZones: [],
+      bounds: null,
+      actionReadinessGeojson: null,
+    };
+    const fullMap = {
+      ...emptyComparison,
+      boundary: [[139.6, 35.5], [139.8, 35.5], [139.8, 35.8]] as Array<[number, number]>,
+      heatZones: [{ id: "tokyo-heat-1", score: 0.8 }],
+      bounds: { minLng: 139.6, minLat: 35.5, maxLng: 139.8, maxLat: 35.8 },
+    };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(emptyComparison), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(fullMap), { status: 200, headers: { "Content-Type": "application/json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await getCityComparisonMap("tokyo");
+
+    expect(result.cityId).toBe("tokyo");
+    expect(result.heatZones).toHaveLength(1);
+    expect(result.bounds?.minLng).toBe(139.6);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects a comparison response for a different city instead of rendering stale geometry", async () => {
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>().mockResolvedValue(new Response(JSON.stringify({
+      cityId: "boston", cityName: "Boston", boundary: [], heatZones: [], accessZones: [], bounds: null,
+    }), { status: 200, headers: { "Content-Type": "application/json" } })));
+
+    await expect(getCityComparisonMap("tokyo")).rejects.toThrow("Comparison map identity mismatch");
   });
 
   it("uses one canonical identity and bounded cold-start timeout for heat-sink requests", () => {
@@ -156,7 +221,10 @@ describe("api client", () => {
 
     const map = await getCityMap("boston");
 
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    // Static package, full-map, bounded-comparison, and the bounded-map
+    // reconciliation request are all deliberate parts of the resilient
+    // fallback chain.
+    expect(fetchMock).toHaveBeenCalledTimes(5);
     expect(map.cityId).toBe("boston");
     expect(map.truthMode.headline).toBe("Bounded comparison fallback");
     expect(map.liveThermalAdapter.status).toBe("unavailable");

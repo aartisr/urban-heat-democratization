@@ -474,7 +474,7 @@ export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMo
   }, [comparison]);
 
   if (!cityMap.bounds || overlays.length === 0) {
-    return <ComparisonNotice title="This city does not yet have comparison-ready map polygons" detail="The city needs geographic bounds and heat-priority polygons before the before/after comparison can be drawn. The scenario itself remains available below while map evidence is prepared." />;
+    return <ComparisonNotice title={`${cityMap.cityName} has no released comparison geometry for this scope`} detail="The before/after comparison only draws verified boundary and heat-priority geometry from this city’s canonical map contract. The scenario remains available below; no intervention locations are being invented or borrowed from another city." />;
   }
 
   const drawableBounds = comparisonBounds ?? cityMap.bounds;
@@ -489,7 +489,12 @@ export function ScenarioMapComparison({ cityMap, scenario, budgetUsd, planningMo
     setCamera(normaliseCamera({ zoom, x: projected.x - (50 / zoom), y: projected.y - (50 / zoom) }));
   };
   const mapProps = { cityName: cityMap.cityName, boundary: cityMap.boundary, overlays, contextOverlays: showCoolingContext ? cityMap.accessZones : [], selectedId, onSelect: setSelectedId, bounds: drawableBounds, camera, onCameraChange: setCamera, showStreetContext, selectedTargetBounds, targetZones: showInterventionLayer ? targetZones : [], selectedZoneId, onZoneSelect: setSelectedZoneId };
-  const baselineMap = <MiniMap label="Before · baseline evidence and priority" values={baselineById} maxValue={maxPriority} kind="priority" {...mapProps} />;
+  // The baseline answers "where is the existing priority?" It must never
+  // display an intervention marker as if the intervention already existed.
+  // Intervention investigation zones belong exclusively to the modeled-after
+  // view, where the user can compare the resulting priority change.
+  const baselineMapProps = { ...mapProps, selectedTargetBounds: null, targetZones: [] };
+  const baselineMap = <MiniMap label="Before · baseline evidence and priority" values={baselineById} maxValue={maxPriority} kind="priority" {...baselineMapProps} />;
   const scenarioMap = <MiniMap label={`After · ${comparisonScenarioTitle("planning", "priority")}`} values={scenarioById} maxValue={maxPriority} kind="priority" {...mapProps} />;
   const differenceMap = <MiniMap label="Difference · modeled priority reduction" values={deltaById} maxValue={maxReduction} kind="difference" {...mapProps} />;
   const requiredMap = <ComparisonPendingMap budgetUsd={budgetUsd} onRetry={onRetryComparison} loading={loadingComparison} error={comparisonError} />;

@@ -1,7 +1,7 @@
 # Spectral-to-Scenario Action Integration Plan
 
-**Status:** In progress — contract, evidence resolver, bounded target index, API lineage, and UI disclosure implemented  
-**Date:** 2026-12-10  
+**Status:** Complete for the implemented city-package scope; review-only release gates remain explicit by design
+**Date:** 2026-12-11
 **Owner:** `aartisr <aartisr@users.noreply.github.com>`  
 **Scope:** Connect promoted spectral and Action Readiness evidence to what-if action generation for every city, without turning graph proxies into unsupported intervention or outcome claims.
 
@@ -27,7 +27,10 @@
 - **Completed:** the budget ledger now gives every intervention an accessible information control with hover/focus guidance and tap-to-open calculation and influence details, including honest quantity and remainder math.
 - **Completed:** scenario-backed intervention investigation zones now render on the synchronized maps from the same governed action target bounds, with numbered action legend entries and an explicit non-project-site disclosure; actions without valid spatial evidence remain unmapped rather than being given invented locations.
 - **Completed:** focused regression tests and frontend type/build validation.
-- **Next:** include audit-schema health in the release readiness summary and add an explicit export contract version to package manifests.
+- **Completed:** release-readiness summaries now expose the versioned scenario-audit contract, audit-status responses report contract health, and registered package manifests declare both scenario-audit and scenario-spatial contract versions.
+- **Completed:** the shared spatial target contract is enforced at catalog build time, API fallback time, package-test time, and static deployment validation time; browser and canonical catalogs must be identical.
+- **Completed:** cross-city regression coverage verifies city-scoped target IDs, bounded geometry, deterministic target counts, Cheeger-target retention, exact/overlap spectral joins, versioned audit exports, and package-manifest declarations.
+- **Completed:** deployment validation rejects catalog drift, missing target bounds, duplicate/cross-city IDs, unsupported contract versions, or a city whose governed spectral targets disappeared during packaging.
 
 ## 1. Executive decision
 
@@ -502,6 +505,10 @@ The work is complete only when all of the following are true:
 - Preview, durable generation, exports, and UI use the same domain service.
 - New city onboarding requires package registration and contract-valid artifacts, not new city-specific scenario code.
 - The system remains deterministic, bounded, responsive, and honest about coverage and uncertainty.
+
+### Completion record — 2026-12-11
+
+All implementation acceptance criteria are now enforced by executable contracts and tests. Tokyo and London remain explicitly review-only where their release gates require it; that is an intentional evidence status, not a missing integration path. A city is not upgraded by this integration merely because its candidate geometry exists.
 
 ## 13. Explicit non-goals
 

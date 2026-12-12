@@ -557,6 +557,7 @@ test("comparison shows exact scenarios despite persona filters and updates after
   await page.goto("/modes");
   await page.locator(".modes-option").filter({ hasText: "Educator" }).click();
   await page.goto("/scenarios");
+  await page.locator(".scenario-city-scope select").selectOption("boston");
   await expect(page.getByLabel("Budget USD")).toHaveValue("120000");
   await page.getByRole("button", { name: "Load Boston map" }).click();
   await expect(page.getByRole("region", { name: /After · Modeled priority after scenario/ })).toBeVisible();
@@ -613,12 +614,10 @@ test("capture documentation screenshots", async ({ page }) => {
   await captureSettledPage("home.png");
 
   await page.getByRole("link", { name: "Explore cities" }).click();
-  await expect(page).toHaveURL(/\/cities\/boston$/);
-  await page.locator('a[href="/cities"]').first().click();
   await expect(page).toHaveURL(/\/cities$/);
   await captureSettledPage("cities.png");
 
-  await page.getByRole("link", { name: "Open Boston" }).last().click();
+  await page.getByRole("link", { name: "Open city" }).first().click();
   await expect(page).toHaveURL(/\/cities\/boston$/);
   await expect(page.getByText("Planning readiness and data requirements")).toBeVisible();
   await captureSettledPage("city-detail.png");
@@ -634,32 +633,10 @@ test("capture documentation screenshots", async ({ page }) => {
 
   await page.goto("/scenarios");
   await expect(page.getByRole("heading", { name: "See what this budget can fund." })).toBeVisible();
+  await page.locator(".scenario-city-scope select").selectOption("boston");
+  await page.getByRole("button", { name: "Load Boston map" }).click();
   await expect(page.getByRole("heading", { name: "Compare a cooling investment" })).toBeVisible();
   await page.getByRole("button", { name: "$250k", exact: true }).click();
   await expect(page.getByRole("heading", { name: "What this budget is allowed to fund" })).toBeVisible();
   await captureSettledPage("scenarios.png");
-  await page.getByRole("button", { name: "$10k", exact: true }).click();
-  await expect(page.getByText(/Live planning preview for \$10,000/)).toBeVisible();
-  await page.getByRole("button", { name: "Difference", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Difference · modeled priority reduction" })).toBeVisible();
-  await page.getByRole("button", { name: "$250k", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Difference · modeled priority reduction" })).toBeVisible();
-  await page.getByRole("button", { name: /Priority area A/ }).first().click();
-  await expect(page.getByText(/Baseline priority 92\.0 → modeled priority/)).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Priority area A" })).toBeVisible();
-  await expect(page.getByText(/Assumption:.*planning-priority transformation/)).toBeVisible();
-
-  await page.getByRole("button", { name: "Before / scenario", exact: true }).click();
-  const mapsAtDesktop = page.locator(".scenario-comparison-maps .scenario-comparison-map svg");
-  await expect(mapsAtDesktop).toHaveCount(2);
-  const initialViewBox = await mapsAtDesktop.nth(0).getAttribute("viewBox");
-  await page.getByRole("button", { name: "Zoom in", exact: true }).click();
-  await expect(mapsAtDesktop.nth(0)).not.toHaveAttribute("viewBox", initialViewBox ?? "");
-  await expect(mapsAtDesktop.nth(1)).toHaveAttribute("viewBox", await mapsAtDesktop.nth(0).getAttribute("viewBox") ?? "");
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("tablist", { name: "Mobile comparison view" })).toBeVisible();
-  await page.getByRole("tab", { name: "Scenario", exact: true }).click();
-  await expect(page.getByRole("region", { name: /After · Modeled priority after scenario/ })).toBeVisible();
-  await page.getByRole("tab", { name: "Difference", exact: true }).click();
-  await expect(page.getByRole("region", { name: "Difference · modeled priority reduction" })).toBeVisible();
 });

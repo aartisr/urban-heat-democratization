@@ -8,7 +8,7 @@ function money(value: number) {
 
 function stateLabel(state: ReturnType<typeof buildAllocationLedger>["lines"][number]["state"]) {
   if (state === "costed_quantity") return "Costed quantity";
-  if (state === "below_unit_threshold") return "Deferred — below one unit";
+  if (state === "below_unit_threshold") return "Not funded at this budget";
   if (state === "ranked_envelope") return "Ranked envelope";
   if (state === "benchmark_envelope") return "Benchmark envelope";
   return "Unallocated";
@@ -33,10 +33,11 @@ export function AllocationLedger({ scenario, preview = false }: { scenario: Scen
       <div className="allocation-ledger-head"><div><span className="eyebrow">Stage 2 · budget ledger</span><h2 id="allocation-ledger-title">What this budget is allowed to fund</h2><p>Every dollar is separated into a costed quantity, a provisional planning envelope, or an unallocated balance. No installation quantity is inferred from ranking alone.</p></div><div className="allocation-ledger-actions"><span className="truth-badge derived">Auditable allocation</span><button type="button" onClick={() => downloadLedger(scenario)}>Export ledger</button></div></div>
       <dl className="allocation-ledger-summary">
         <div><dt>Scenario budget</dt><dd>{money(ledger.budgetUsd)}</dd></div>
-        <div><dt>Costed quantities</dt><dd>{money(ledger.committedUsd)}</dd></div>
+        <div><dt>Funded quantities</dt><dd>{money(ledger.committedUsd)}</dd></div>
         <div><dt>Provisional envelopes</dt><dd>{money(ledger.provisionalUsd)}</dd></div>
         <div><dt>Unallocated / remainder</dt><dd>{money(ledger.unallocatedUsd)}</dd></div>
       </dl>
+      {ledger.lines.some((line) => line.state === "below_unit_threshold") ? <p className="allocation-ledger-reconciliation">Some actions were considered by the ranking but did not receive enough budget for one complete unit. They are not funded and are not mapped as active interventions.</p> : null}
       {ledger.lines.length ? <div className="allocation-ledger-lines" role="table" aria-label="Scenario budget ledger">
         <div className="allocation-ledger-row allocation-ledger-row-head" role="row"><span role="columnheader">Action</span><span role="columnheader">Evidence state</span><span role="columnheader">Budget treatment</span><span role="columnheader">Supported quantity</span></div>
         {ledger.lines.map((line) => <div className="allocation-ledger-row" role="row" key={line.id}><div role="cell" className="allocation-ledger-action-cell"><div className="allocation-ledger-action-title"><strong>{line.label}</strong><span className="allocation-info"><button type="button" className="allocation-info-button" aria-label={`How ${line.label} was calculated`} aria-expanded={openInfoId === line.id} onClick={() => setOpenInfoId(openInfoId === line.id ? null : line.id)}>i</button><span className="allocation-info-tooltip" role="tooltip">Calculation and influence</span></span></div><small>{line.explanation}</small>{openInfoId === line.id ? <div className="allocation-info-panel" role="note"><strong>How this line was calculated</strong><p>{line.calculation}</p><strong>What influenced it</strong><p>{line.influence}</p></div> : null}</div><div role="cell"><span className={`allocation-ledger-state is-${line.state}`}>{stateLabel(line.state)}</span><small>{line.evidenceLabel}</small></div><div role="cell"><strong>{money(line.allocatedUsd)}</strong>{line.residualUsd > 0 ? <small>{money(line.residualUsd)} retained as remainder</small> : null}</div><div role="cell">{line.state === "below_unit_threshold" ? <><strong>Not funded</strong><small>No complete unit is funded or mapped</small></> : line.quantity == null ? <><strong>Not stated</strong><small>Evidence does not support a quantity</small></> : <><strong>{line.quantity.toLocaleString()} {line.measurementUnit ?? "units"}</strong><small>{money(line.committedUsd)} costed</small></>}</div></div>)}

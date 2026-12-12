@@ -373,12 +373,15 @@ def validate_city_onboarding(repo_root: Path, city_id: str | None, runtime_city:
         manifest_payload = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         manifest_payload = {}
-    # Review-only layers are visible and testable, but are not promoted
-    # capabilities. This keeps the map useful without allowing a candidate
-    # artifact to silently become a citywide production conclusion.
+    # Review-only layers are visible and testable capabilities with a narrower
+    # truth boundary. Keep the capability true when the canonical release
+    # contract validates the artifact; ``review_required`` and the scoped
+    # release stage communicate that it is not a citywide production claim.
     if isinstance(manifest_payload, dict) and manifest_payload.get("reviewOnly") is True:
-        action_readiness_ready = False
-        action_readiness_detail = "Action-readiness candidate is available for scoped review but is not promoted to a release capability."
+        if action_readiness_ready:
+            action_readiness_detail = "Action-readiness layer is released for coverage-constrained review; it is not a citywide production claim."
+        else:
+            action_readiness_detail = "Action-readiness candidate is available for scoped review but its release contract is incomplete."
     action_readiness_review_only = isinstance(manifest_payload, dict) and manifest_payload.get("reviewOnly") is True
     checks.append(OnboardingCheck(
         "action-readiness",

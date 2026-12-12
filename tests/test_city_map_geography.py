@@ -117,6 +117,20 @@ def test_nyc_uses_the_generic_derived_action_readiness_contract(nyc_payload: dic
     assert action["features"][0]["id"] != heat["features"][0]["id"]
 
 
+@pytest.mark.parametrize("city_id", ("london", "tokyo"))
+def test_scoped_review_cities_use_manifest_registered_intervention_layers(city_id: str) -> None:
+    """Review-only releases must render their registered geometry, not staging emptiness."""
+    payload = city_map_payload(city_id)
+
+    assert payload["truthMode"]["interpretationStatus"] == "derived_candidate"
+    assert payload["heatZones"]
+    assert payload["accessZones"]
+    action = payload["actionReadinessGeojson"]
+    assert action and action["features"]
+    assert payload["truthMode"]["caution"]
+    assert "not yet citywide" in payload["truthMode"]["caution"]
+
+
 @pytest.mark.parametrize("city_id", ("boston", "new-york-city", "chicago", "los-angeles", "houston", "bengaluru"))
 def test_every_bundled_city_map_response_stays_under_serverless_limit(city_id: str) -> None:
     """The API preview must stay small; full layers are lazy-loaded as static assets."""

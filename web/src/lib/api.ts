@@ -71,6 +71,28 @@ function normalizeCityExperience(payload: CityExperience): CityExperience {
   };
 }
 
+function normalizeCityOnboarding(payload: CityOnboardingContract): CityOnboardingContract {
+  // Older local API processes can return a valid onboarding object without
+  // newly-added collection fields. Normalize at the transport boundary so a
+  // stale response cannot crash the city route during render.
+  return {
+    ...payload,
+    capabilities: {
+      catalog: Boolean(payload.capabilities?.catalog),
+      boundary: Boolean(payload.capabilities?.boundary),
+      spectral: Boolean(payload.capabilities?.spectral),
+      actionReadiness: Boolean(payload.capabilities?.actionReadiness),
+      thermal: Boolean(payload.capabilities?.thermal),
+    },
+    candidateEvidence: arrayValue(payload.candidateEvidence),
+    checks: arrayValue(payload.checks),
+    errors: arrayValue(payload.errors),
+    warnings: arrayValue(payload.warnings),
+    nextSteps: arrayValue(payload.nextSteps),
+    onboardingGates: payload.onboardingGates ?? {},
+  };
+}
+
 function normalizeCityMap(payload: CityMapData): CityMapData {
   return {
     ...payload,
@@ -89,6 +111,48 @@ function normalizeCityMap(payload: CityMapData): CityMapData {
       notes: arrayValue(payload.truthMode.notes),
     } : payload.truthMode,
   };
+}
+
+function validMapBounds(value: unknown): value is CityMapData["bounds"] {
+  if (!value || typeof value !== "object") return false;
+  const bounds = value as Record<string, unknown>;
+  const numbers = [bounds.minLng, bounds.minLat, bounds.maxLng, bounds.maxLat];
+  return numbers.every((item) => typeof item === "number" && Number.isFinite(item))
+    && (bounds.minLng as number) < (bounds.maxLng as number)
+    && (bounds.minLat as number) < (bounds.maxLat as number);
+}
+
+function normalizeCityComparisonMap(payload: CityComparisonMapData, requestedCityId: string): CityComparisonMapData {
+  const normalized = normalizeCityKey(requestedCityId);
+  if (!payload || typeof payload !== "object" || normalizeCityKey(String(payload.cityId ?? "")) !== normalized) {
+    throw new Error(`Comparison map identity mismatch: expected ${normalized}.`);
+  }
+  return {
+    ...payload,
+    cityId: normalized,
+    cityName: typeof payload.cityName === "string" && payload.cityName.trim() ? payload.cityName : normalized,
+    boundary: arrayValue(payload.boundary),
+    heatZones: arrayValue(payload.heatZones),
+    accessZones: arrayValue(payload.accessZones),
+    bounds: validMapBounds(payload.bounds) ? payload.bounds : null,
+    actionReadinessGeojson: payload.actionReadinessGeojson ?? null,
+  };
+}
+
+function comparisonFromFullMap(payload: CityMapData, requestedCityId: string): CityComparisonMapData {
+  const normalized = normalizeCityMap(payload);
+  return normalizeCityComparisonMap({
+    cityId: normalized.cityId,
+    cityName: normalized.cityName,
+    boundary: normalized.boundary,
+    heatZones: normalized.heatZones,
+    accessZones: normalized.accessZones,
+    bounds: normalized.bounds,
+    fullHeatZoneCount: normalized.fullHeatZoneCount,
+    fullAccessZoneCount: normalized.fullAccessZoneCount,
+    displayFeatureLimit: normalized.displayFeatureLimit,
+    actionReadinessGeojson: normalized.actionReadinessGeojson,
+  }, requestedCityId);
 }
 
 function staticCityAssetUrl(cityId: string, relativePath: string): string {
@@ -631,7 +695,7 @@ export async function getCity(cityId: string, signal?: AbortSignal): Promise<Cit
 }
 
 export async function getCityOnboardingContract(cityId: string, signal?: AbortSignal): Promise<CityOnboardingContract> {
-  return fetchJson<CityOnboardingContract>(`/v1/cities/${encodeURIComponent(normalizeCityKey(cityId))}/onboarding-contract`, { signal });
+  return normalizeCityOnboarding(await fetchJson<CityOnboardingContract>(`/v1/cities/${encodeURIComponent(normalizeCityKey(cityId))}/onboarding-contract`, { signal }));
 }
 
 export async function getAddressAdviceContext(cityId: string): Promise<AddressAdviceContext> {
@@ -745,13 +809,28 @@ export async function getCityMap(cityId: string, signal?: AbortSignal): Promise<
 }
 
 export async function getCityComparisonMap(cityId: string, signal?: AbortSignal): Promise<CityComparisonMapData> {
-  const payload = await fetchJson<CityComparisonMapData>(`/v1/cities/${encodeURIComponent(normalizeCityKey(cityId))}/map/comparison`, { signal }, CITY_MAP_TIMEOUT_MS);
-  return {
-    ...payload,
-    boundary: arrayValue(payload.boundary),
-    heatZones: arrayValue(payload.heatZones),
-    accessZones: arrayValue(payload.accessZones),
-  };
+  const normalized = normalizeCityKey(cityId);
+  const comparisonPath = `/v1/cities/${encodeURIComponent(normalized)}/map/comparison`;
+  const payload = await fetchJson<CityComparisonMapData>(comparisonPath, { signal }, CITY_MAP_TIMEOUT_MS);
+  const comparison = normalizeCityComparisonMap(payload, normalized);
+
+  // The comparison endpoint is intentionally bounded, but older API workers
+  // and CDN caches can return a valid-shaped empty payload after a city package
+  // has been released. Reconcile once against the canonical full-map contract
+  // before declaring that the city has no comparison geometry. This is city-
+  // agnostic and never synthesizes or relocates evidence.
+  if (comparison.bounds && comparison.heatZones.length > 0) return comparison;
+  try {
+    const fullMap = await fetchJson<CityMapData>(`/v1/cities/${encodeURIComponent(normalized)}/map`, { signal }, CITY_MAP_TIMEOUT_MS);
+    const reconciled = comparisonFromFullMap(fullMap, normalized);
+    if (reconciled.bounds && reconciled.heatZones.length > 0) return reconciled;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    // Keep the original, honest empty comparison response when the optional
+    // reconciliation request is unavailable. The UI can then distinguish a
+    // genuine no-geometry city from a transport failure.
+  }
+  return comparison;
 }
 
 export async function getMitigationLabBaseline(cityId = "custom"): Promise<MitigationLabBaseline> {
@@ -952,7 +1031,11 @@ async function preferSpatialScenario(
 export async function listScenarios(cityId?: string, signal?: AbortSignal): Promise<ScenarioRecord[]> {
   const query = cityId ? `?city_id=${encodeURIComponent(normalizeCityKey(cityId))}` : "";
   try {
-    const records = await fetchJson<ScenarioRecord[]>(`/v1/scenarios${query}`, { signal });
+    const payload = await fetchJson<ScenarioRecord[] | { scenarios?: unknown }>(`/v1/scenarios${query}`, { signal });
+    // Accept both the current list response and the short-lived object
+    // envelope used by older local API processes. Never let a response-shape
+    // difference throw from the city route during render.
+    const records = arrayValue<ScenarioRecord>(Array.isArray(payload) ? payload : payload?.scenarios);
     if (records.length && cityId && !records.some(scenarioHasSpatialLineage)) {
       const spatialFallback = await fetchStaticSpatialScenario(cityId, signal).catch(() => null);
       if (spatialFallback) return [spatialFallback];
