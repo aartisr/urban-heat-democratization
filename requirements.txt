@@ -5,7 +5,7 @@
 # necessary to keep the serverless function below Vercel's 500 MB limit.
 # FastAPI 0.163.2 includes the fix for quadratic request-parameter processing
 # (GHSA-f56c-v883-vx8r) and resolves a patched Starlette line.
-fastapi==0.163.2
+fastapi==0.165.2
 uvicorn==0.54.0
 numpy==1.26.4
 networkx==3.2.1
