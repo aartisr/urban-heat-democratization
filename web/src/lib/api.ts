@@ -155,6 +155,44 @@ function comparisonFromFullMap(payload: CityMapData, requestedCityId: string): C
   }, requestedCityId);
 }
 
+function scoreClassFor(value: number, properties: Record<string, unknown>): string {
+  const explicit = properties.priority_class ?? properties.scoreClass;
+  if (typeof explicit === "string" && explicit.trim()) return explicit;
+  return value >= 70 ? "high" : value >= 40 ? "medium" : "watch";
+}
+
+function comparisonFromStaticMap(payload: CityMapData, requestedCityId: string): CityComparisonMapData {
+  const normalized = normalizeCityMap(payload);
+  const heatZones = (normalized.heatGeojson?.features ?? []).flatMap((feature, index) => {
+    const geometry = feature.geometry as { coordinates?: unknown } | null | undefined;
+    const points = firstCoordinateRing(geometry?.coordinates);
+    const properties = feature.properties ?? {};
+    const rawScore = properties.priority ?? properties.score ?? properties.cheegerPriority;
+    const score = typeof rawScore === "number" && Number.isFinite(rawScore) ? rawScore : Number(rawScore);
+    if (!points.length || !Number.isFinite(score)) return [];
+    return [{
+      id: String(feature.id ?? properties.id ?? `heat-${index}`),
+      label: typeof properties.label === "string" ? properties.label : `Heat-priority cell ${index + 1}`,
+      score,
+      scoreClass: scoreClassFor(score, properties),
+      points: points.map(([x, y]) => ({ x, y })),
+      properties,
+    } satisfies CityMapData["heatZones"][number]];
+  });
+  return normalizeCityComparisonMap({
+    cityId: normalized.cityId,
+    cityName: normalized.cityName,
+    boundary: normalized.boundary,
+    heatZones,
+    accessZones: [],
+    bounds: normalized.bounds,
+    fullHeatZoneCount: normalized.fullHeatZoneCount ?? heatZones.length,
+    fullAccessZoneCount: normalized.fullAccessZoneCount ?? 0,
+    displayFeatureLimit: normalized.displayFeatureLimit,
+    actionReadinessGeojson: normalized.actionReadinessGeojson,
+  }, requestedCityId);
+}
+
 function staticCityAssetUrl(cityId: string, relativePath: string): string {
   const scoped = relativePath.replace(/^data\/cities\/[A-Za-z0-9_-]+\//, "");
   return `/city-data/${encodeURIComponent(cityId)}/${scoped.split("/").map(encodeURIComponent).join("/")}`;
@@ -829,6 +867,18 @@ export async function getCityComparisonMap(cityId: string, signal?: AbortSignal)
     // Keep the original, honest empty comparison response when the optional
     // reconciliation request is unavailable. The UI can then distinguish a
     // genuine no-geometry city from a transport failure.
+  }
+  try {
+    // Vercel deliberately excludes raw overlay GeoJSON from the Python
+    // function bundle to stay below the Lambda limit. Those same immutable,
+    // city-scoped files are shipped under /city-data for the browser. Use
+    // them as the final bounded comparison source, without downloading or
+    // synthesizing geometry from another city.
+    const staticMap = await fetchStaticCityMapFallback(normalized, signal);
+    const reconciled = comparisonFromStaticMap(staticMap, normalized);
+    if (reconciled.bounds && reconciled.heatZones.length > 0) return reconciled;
+  } catch (error) {
+    if (signal?.aborted) throw error;
   }
   return comparison;
 }

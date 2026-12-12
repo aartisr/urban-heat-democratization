@@ -80,6 +80,32 @@ describe("api client", () => {
     await expect(getCityComparisonMap("tokyo")).rejects.toThrow("Comparison map identity mismatch");
   });
 
+  it("uses the city-scoped static Cheeger asset when Vercel omits raw overlays from the API bundle", async () => {
+    const emptyComparison = { cityId: "tokyo", cityName: "Tokyo", boundary: [], heatZones: [], accessZones: [], bounds: null, actionReadinessGeojson: null };
+    const manifest = {
+      cityId: "tokyo",
+      boundary: "data/cities/tokyo/boundary/municipal_boundary.geojson",
+      layers: { cheeger: "data/cities/tokyo/overlays/cheeger_candidate.geojson" },
+    };
+    const boundary = { type: "FeatureCollection", features: [{ type: "Feature", geometry: { type: "Polygon", coordinates: [[[139.6, 35.5], [139.8, 35.5], [139.8, 35.8], [139.6, 35.5]]] }, properties: {} }] };
+    const heat = { type: "FeatureCollection", features: [{ type: "Feature", id: "tokyo-cell-1", geometry: { type: "Polygon", coordinates: [[[139.6, 35.5], [139.7, 35.5], [139.7, 35.6], [139.6, 35.5]]] }, properties: { priority: 82, priority_class: "high" } }] };
+    const empty = { type: "FeatureCollection", features: [] };
+    const fetchMock = vi.fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(JSON.stringify(emptyComparison), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify({ ...emptyComparison, boundary: [], heatZones: [], bounds: null }), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(manifest), { status: 200, headers: { "Content-Type": "application/json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(boundary), { status: 200, headers: { "Content-Type": "application/geo+json" } }))
+      .mockResolvedValueOnce(new Response(JSON.stringify(heat), { status: 200, headers: { "Content-Type": "application/geo+json" } }))
+      .mockResolvedValue(new Response(JSON.stringify(empty), { status: 200, headers: { "Content-Type": "application/geo+json" } }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await getCityComparisonMap("tokyo");
+
+    expect(result.heatZones).toHaveLength(1);
+    expect(result.heatZones[0].score).toBe(82);
+    expect(result.bounds?.minLng).toBe(139.6);
+  });
+
   it("uses one canonical identity and bounded cold-start timeout for heat-sink requests", () => {
     expect(HEAT_SINK_TIMEOUT_MS).toBe(45_000);
     expect(heatSinkAnalysisQueryKey({ cityId: "boston" })).toEqual(
@@ -222,9 +248,9 @@ describe("api client", () => {
     const map = await getCityMap("boston");
 
     // Static package, full-map, bounded-comparison, and the bounded-map
-    // reconciliation request are all deliberate parts of the resilient
+    // reconciliation and static-package requests are all deliberate parts of the resilient
     // fallback chain.
-    expect(fetchMock).toHaveBeenCalledTimes(5);
+    expect(fetchMock).toHaveBeenCalledTimes(6);
     expect(map.cityId).toBe("boston");
     expect(map.truthMode.headline).toBe("Bounded comparison fallback");
     expect(map.liveThermalAdapter.status).toBe("unavailable");
