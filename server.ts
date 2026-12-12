@@ -57,6 +57,25 @@ const HOST = "0.0.0.0";
 const WEB_ROOT = path.resolve(REPO_ROOT, "web");
 const WEB_DIST = path.join(WEB_ROOT, "dist");
 
+function buildCityComparisonMap(cityId: string) {
+  const normalized = normalizeCityKey(cityId);
+  const payload = buildCityMap(normalized);
+  const boundary = Array.isArray(payload.boundary) ? payload.boundary : [];
+  const stride = Math.max(1, Math.ceil(boundary.length / 1800));
+  return {
+    cityId: normalized,
+    cityName: payload.cityName,
+    boundary: boundary.filter((_, index) => index % stride === 0 || index === boundary.length - 1),
+    heatZones: Array.isArray(payload.heatZones) ? payload.heatZones : [],
+    accessZones: [],
+    actionReadinessGeojson: payload.actionReadinessGeojson ?? null,
+    fullHeatZoneCount: payload.fullHeatZoneCount ?? (Array.isArray(payload.heatZones) ? payload.heatZones.length : 0),
+    fullAccessZoneCount: payload.fullAccessZoneCount ?? (Array.isArray(payload.accessZones) ? payload.accessZones.length : 0),
+    displayFeatureLimit: payload.displayFeatureLimit,
+    bounds: payload.bounds ?? null,
+  };
+}
+
 function nodeAuthRequired() {
   const configured = process.env.UHD_ENFORCE_AUTH?.trim().toLowerCase();
   if (["0", "false", "no", "off"].includes(configured ?? "")) return false;
@@ -262,6 +281,20 @@ export function createApp() {
     } catch (error) {
       console.error("Failed to build city map:", error);
       res.status(500).json({ detail: "Error retrieving city map" });
+    }
+  });
+
+  // Keep the legacy Node development server on the same map contract as the
+  // canonical Python API. This endpoint is intentionally bounded because the
+  // scenario comparison only needs boundary, priority cells, and action-ready
+  // evidence—not the full atlas thermal payload.
+  app.get("/api/v1/cities/:cityId/map/comparison", (req, res) => {
+    try {
+      res.setHeader("Cache-Control", "public, max-age=300, stale-while-revalidate=3600");
+      res.json(buildCityComparisonMap(req.params.cityId));
+    } catch (error) {
+      console.error("Failed to build city comparison map:", error);
+      res.status(500).json({ detail: "Error retrieving city comparison map" });
     }
   });
 

@@ -104,6 +104,13 @@ describe("Node HTTP city contract", () => {
       assert.ok(map.body.truthMode);
       assert.ok(Array.isArray(map.body.layerProvenance));
 
+      const comparison = await get(`/api/v1/cities/${city.id}/map/comparison`);
+      assert.equal(comparison.response.statusCode, 200);
+      assert.equal(comparison.body.cityId, city.id);
+      assert.ok(Array.isArray(comparison.body.boundary));
+      assert.ok(Array.isArray(comparison.body.heatZones));
+      assert.ok(Array.isArray(comparison.body.accessZones));
+
       const readiness = await get(`/api/v1/cities/${city.id}/readiness`);
       assert.equal(readiness.response.statusCode, 200);
       assert.equal(readiness.body.cityId, city.id);

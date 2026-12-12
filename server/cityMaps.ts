@@ -83,14 +83,10 @@ type CityMapManifest = {
   boundary: string;
   reviewOnly?: boolean;
   releaseStatus?: string;
-  layers: {
-    cheeger: string;
-    coolingAccess: string;
-    observedHeat?: string;
-    fiedlerPartition?: string;
-    actionReadiness?: string;
-    graphCoolingAccess?: string;
-  };
+  // Upload-first and review-only packages may intentionally publish only a
+  // subset of optional layers. The loader validates required evidence below;
+  // the type must not claim every layer exists for every city.
+  layers: Record<string, string>;
   thermalMetadata?: string;
 };
 
