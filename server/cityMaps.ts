@@ -26,6 +26,7 @@ interface GeoJsonFeature {
 interface GeoJsonFeatureCollection {
   type: "FeatureCollection";
   features: GeoJsonFeature[];
+  properties?: Record<string, unknown>;
 }
 
 interface Bounds {
@@ -211,6 +212,15 @@ function geometryPoints(geometry: { type: string; coordinates: unknown } | null)
   return pts;
 }
 
+function selectAdministrativeBoundaryFeatures(payload: GeoJsonFeatureCollection | null): GeoJsonFeatureCollection | null {
+  // Boundary metadata is not reliable enough to decide which polygon is
+  // authoritative: multipart municipalities may have labeled islands and an
+  // unlabeled mainland polygon. Preserve the registered boundary in full;
+  // clipping is applied to overlay geometries, never by deleting boundary
+  // parts based on property names.
+  return payload;
+}
+
 function featureBounds(features: GeoJsonFeature[]): Bounds {
   const pts: Array<[number, number]> = [];
   for (const feature of features) {
@@ -263,22 +273,58 @@ function boundsFeatureCollection(bounds: Bounds, name: string): GeoJsonFeatureCo
   };
 }
 
-function boundedOverlay(payload: GeoJsonFeatureCollection | null, scoreKey: string): GeoJsonFeatureCollection | null {
-  if (!payload || payload.features.length <= MAX_API_OVERLAY_FEATURES) return payload;
-  const ranked = [...payload.features].sort((a, b) => Number(b.properties?.[scoreKey] ?? 0) - Number(a.properties?.[scoreKey] ?? 0));
+function representativePoint(points: Array<[number, number]>): [number, number] | null {
+  if (!points.length) return null;
+  const sum = points.reduce((acc, [lng, lat]) => [acc[0] + lng, acc[1] + lat], [0, 0]);
+  return [sum[0] / points.length, sum[1] / points.length];
+}
+
+function featureIsInsideBoundary(feature: GeoJsonFeature, boundaryPolygons: Array<Array<Array<[number, number]>>>): boolean {
+  if (!boundaryPolygons.length) return true;
+  const points = geometryPoints(feature.geometry);
+  return points.length > 0 && points.every(([lng, lat]) => pointInBoundary(lng, lat, boundaryPolygons));
+}
+
+function boundedOverlay(payload: GeoJsonFeatureCollection | null, scoreKey: string, boundaryFc: GeoJsonFeatureCollection | null = null): GeoJsonFeatureCollection | null {
+  if (!payload) return null;
+  const boundaryPolygons = extractBoundaryPolygons(boundaryFc);
+  const boundaryFeatures = boundaryPolygons.length
+    ? payload.features.filter((feature) => featureIsInsideBoundary(feature, boundaryPolygons))
+    : payload.features;
+  const sourceFeatureCount = payload.features.length;
+  const clippedPayload = {
+    ...payload,
+    features: boundaryFeatures,
+    properties: {
+      ...(payload.properties ?? {}),
+      sourceFeatureCount,
+      displayFeatureCount: boundaryFeatures.length,
+      outsideBoundaryFeatureCount: Math.max(0, sourceFeatureCount - boundaryFeatures.length),
+      boundaryPolicy: boundaryPolygons.length ? "feature-center-inside-municipal-boundary" : "boundary-unavailable-no-filter",
+    },
+  };
+  if (boundaryFeatures.length <= MAX_API_OVERLAY_FEATURES) return clippedPayload;
+  const ranked = [...boundaryFeatures].sort((a, b) => Number(b.properties?.[scoreKey] ?? 0) - Number(a.properties?.[scoreKey] ?? 0));
   const topCount = Math.min(300, Math.floor(MAX_API_OVERLAY_FEATURES / 4));
   const top = ranked.slice(0, topCount);
   const remainder = ranked.slice(topCount);
   const slots = MAX_API_OVERLAY_FEATURES - top.length;
   const stride = Math.max(1, Math.ceil(remainder.length / slots));
-  return { ...payload, features: [...top, ...remainder.filter((_feature, index) => index % stride === 0).slice(0, slots)] };
+  return { ...clippedPayload, features: [...top, ...remainder.filter((_feature, index) => index % stride === 0).slice(0, slots)] };
 }
 
-function boundedOverlayItems<T extends { score: number }>(items: T[]): T[] {
-  if (items.length <= MAX_API_OVERLAY_FEATURES) return items;
+function boundedOverlayItems<T extends { score: number; points?: Array<{ x: number; y: number }> }>(items: T[], boundaryFc: GeoJsonFeatureCollection | null = null): T[] {
+  const boundaryPolygons = extractBoundaryPolygons(boundaryFc);
+  const boundaryItems = boundaryPolygons.length
+    ? items.filter((item) => {
+      const center = representativePoint((item.points ?? []).map((point) => [point.x, point.y] as [number, number]));
+      return center ? pointInBoundary(center[0], center[1], boundaryPolygons) : false;
+    })
+    : items;
+  if (boundaryItems.length <= MAX_API_OVERLAY_FEATURES) return boundaryItems;
   const topCount = Math.min(300, Math.floor(MAX_API_OVERLAY_FEATURES / 4));
-  const top = items.slice(0, topCount);
-  const remainder = items.slice(topCount);
+  const top = boundaryItems.slice(0, topCount);
+  const remainder = boundaryItems.slice(topCount);
   const slots = MAX_API_OVERLAY_FEATURES - top.length;
   const stride = Math.max(1, Math.ceil(remainder.length / slots));
   return [...top, ...remainder.filter((_item, index) => index % stride === 0).slice(0, slots)];
@@ -874,7 +920,7 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
   const observedHeatRel = manifest?.layers.observedHeat;
 
   const rawBoundary = loadGeoJson(boundaryRel) ?? loadGeoJson(`data/${key}_boundary.geojson`);
-  const boundaryFc = withStableFeatureIds(rawBoundary, "boundary");
+  const boundaryFc = withStableFeatureIds(selectAdministrativeBoundaryFeatures(rawBoundary), "boundary");
   const bottleneckFc = withStableFeatureIds(
     normalizeSpectralProperties(loadGeoJson(bottleneckRel), {
       scoreKey: "cheeger_priority",
@@ -969,8 +1015,8 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
 
   const topHeat = heatZones[0];
   const topAccess = accessZones[0];
-  const displayHeatZones = boundedOverlayItems(heatZones);
-  const displayAccessZones = boundedOverlayItems(accessZones);
+  const displayHeatZones = boundedOverlayItems(heatZones, boundaryFc);
+  const displayAccessZones = boundedOverlayItems(accessZones, boundaryFc);
   const browserOverlayUrl = (relativePath: string) => {
     const resolved = resolveSafeRepoPath(relativePath);
     if (!resolved || !fs.existsSync(resolved)) return null;
@@ -1034,9 +1080,9 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
       ? boundsFeatureCollection(boundaryBounds, `${profile.name} Municipal Study Boundary`)
       : (thermalCoverageBounds ? boundsFeatureCollection(thermalCoverageBounds, `${profile.name} Thermal Coverage`) : boundaryFc),
     boundaryGeojson: boundaryFc,
-    heatGeojson: boundedOverlay(bottleneckFc, "priority"),
-    observedHeatGeojson: boundedOverlay(observedHeatFc, "temperatureC"),
-    accessGeojson: boundedOverlay(coolingFc, "cooling_access"),
+    heatGeojson: boundedOverlay(bottleneckFc, "priority", boundaryFc),
+    observedHeatGeojson: boundedOverlay(observedHeatFc, "temperatureC", boundaryFc),
+    accessGeojson: boundedOverlay(coolingFc, "cooling_access", boundaryFc),
     overlayAssets: {
       coolingAccessUrl: browserOverlayUrl(coolingRel),
       cheegerUrl: browserOverlayUrl(bottleneckRel),
@@ -1048,8 +1094,8 @@ function buildManifestCityMap(cityId: string): Record<string, unknown> {
       fiedlerPartitionUrl: fiedlerPartitionRel ? browserOverlayUrl(fiedlerPartitionRel) : null,
       observedHeatUrl: observedHeatRel ? browserOverlayUrl(observedHeatRel) : null,
     },
-    actionReadinessGeojson: boundedOverlay(derivedActionReadinessFc, "street_intervention_signal"),
-    fiedlerPartitionGeojson: boundedOverlay(fiedlerPartitionFc, "fiedlerSide"),
+    actionReadinessGeojson: boundedOverlay(derivedActionReadinessFc, "street_intervention_signal", boundaryFc),
+    fiedlerPartitionGeojson: boundedOverlay(fiedlerPartitionFc, "fiedlerSide", boundaryFc),
     thermalSources,
     thermalSourceFootprintGeojson: sourceFootprintBounds
       ? boundsFeatureCollection(sourceFootprintBounds, `${profile.name} Source Acquisition Footprint`)
@@ -1185,7 +1231,7 @@ function buildCandidateCityMap(cityId: string): Record<string, unknown> | null {
   try {
     const metadata = JSON.parse(fs.readFileSync(resolveSafeRepoPath(metadataSpec.relativePath)!, "utf-8")) as Record<string, unknown>;
     if (metadata.status !== "componentwise_candidate_not_promoted" || metadata.outputsPromoted !== false) return null;
-    const boundaryFc = withStableFeatureIds(loadGeoJson(boundarySpec.relativePath), "boundary");
+    const boundaryFc = withStableFeatureIds(selectAdministrativeBoundaryFeatures(loadGeoJson(boundarySpec.relativePath)), "boundary");
     const heatFc = withStableFeatureIds(loadGeoJson(heatSpec.relativePath), "candidate-thermal");
     const cheegerFc = withStableFeatureIds(loadGeoJson(cheegerSpec.relativePath), "candidate-cheeger");
     const coolingFc = withStableFeatureIds(loadGeoJson(coolingSpec.relativePath), "candidate-cooling");
@@ -1274,7 +1320,7 @@ function buildBoundaryOnlyCityMap(cityId: string): Record<string, unknown> {
   if (candidateMap) return candidateMap;
   const profile = getCityProfile(cityId);
   const boundarySpec = findCityArtifact(cityId, ["boundary"]);
-  const boundaryFc = boundarySpec ? withStableFeatureIds(loadGeoJson(boundarySpec.relativePath), "boundary") : null;
+  const boundaryFc = boundarySpec ? withStableFeatureIds(selectAdministrativeBoundaryFeatures(loadGeoJson(boundarySpec.relativePath)), "boundary") : null;
   const boundaryFeatures = boundaryFc?.features ?? [];
   const boundaryBounds = featureBounds(boundaryFeatures);
   return {
@@ -1323,7 +1369,7 @@ function buildRegisteredCityMap(cityId: string): Record<string, unknown> {
   const profile = getCityProfile(cityId);
   const boundarySpec = findCityArtifact(cityId, ["boundary"]);
   const actionReadinessSpec = findCityArtifact(cityId, ["action"]);
-  const boundaryFc = boundarySpec ? withStableFeatureIds(loadGeoJson(boundarySpec.relativePath), "boundary") : null;
+  const boundaryFc = boundarySpec ? withStableFeatureIds(selectAdministrativeBoundaryFeatures(loadGeoJson(boundarySpec.relativePath)), "boundary") : null;
   const actionReadinessFc = actionReadinessSpec ? withStableFeatureIds(loadGeoJson(actionReadinessSpec.relativePath), "action-readiness") : null;
   const thermalSources = loadThermalSources(profile.id, boundaryFc);
   const thermalCoverageBounds = mergeBounds(...thermalSources.map((source) => source.coverageBounds as Bounds));

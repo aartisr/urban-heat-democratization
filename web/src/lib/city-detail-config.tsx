@@ -95,7 +95,7 @@ export function buildCityDetailViewConfig(input: CityDetailConfigInput) {
   const studyCards = arrayOrEmpty(cityExperience?.studyCards);
   const readinessChecks = arrayOrEmpty(cityReadiness?.checks);
   const thermalSourceNames = thermalSources.map((source) => source.id.toUpperCase()).join(" and ");
-  // Cooling-access constraint is a separate decision lens, not a comparable Cheeger score.
+  // Cooling gap is a separate decision lens, not a comparable Cheeger score.
   const highPriorityCount = mapStats?.highHeatZones ?? 0;
   const suggestedBudget = recommendedBudget(highPriorityCount);
   const scenarioSearch = buildScenarioSearch(cityId, suggestedBudget);
@@ -279,7 +279,7 @@ export function buildCityDetailViewConfig(input: CityDetailConfigInput) {
           eyebrow: "Overlay dashboard",
           title: "Loaded overlay counts",
           body: mapStats
-            ? `${mapStats.heatZones} bottleneck polygons and ${mapStats.accessZones} cooling-access cells are loaded from the workspace data. ${mapStats.highHeatZones} bottlenecks have high derived priority; cooling-access constraints are independently ranked and never silently combined with Cheeger priority.`
+            ? `${mapStats.heatZones} bottleneck polygons and ${mapStats.accessZones} cooling-gap cells are loaded from the workspace data. ${mapStats.highHeatZones} bottlenecks have high derived priority; cooling gaps are independently ranked and never silently combined with Cheeger priority.`
             : "Loading overlay counts...",
         }]
       : []),

@@ -2577,6 +2577,95 @@ def _geometry_points(geometry: dict[str, object]) -> list[tuple[float, float]]:
     return points
 
 
+def _ring_contains_point(lon: float, lat: float, ring: list[tuple[float, float]]) -> bool:
+    inside = False
+    if len(ring) < 3:
+        return False
+    previous = len(ring) - 1
+    for index, (x, y) in enumerate(ring):
+        px, py = ring[previous]
+        if (y > lat) != (py > lat) and lon < ((px - x) * (lat - y)) / (py - y or 1e-18) + x:
+            inside = not inside
+        previous = index
+    return inside
+
+
+def _municipal_boundary_polygons(city_key: str) -> list[list[list[tuple[float, float]]]]:
+    boundary_path = resolve_boundary_path(city_key, repo_root=_repo_root())
+    if not boundary_path:
+        return []
+    try:
+        payload = json.loads(boundary_path.read_text())
+    except (OSError, ValueError, TypeError, json.JSONDecodeError):
+        return []
+    raw_features = payload.get("features", []) if isinstance(payload, dict) else []
+    if not isinstance(raw_features, list):
+        return []
+    # Multipart municipal boundaries can contain labeled islands and an
+    # unlabeled mainland polygon. Preserve every registered boundary part;
+    # only overlay geometries are clipped below.
+    boundary_features = raw_features
+    polygons: list[list[list[tuple[float, float]]]] = []
+    for feature in boundary_features:
+        geometry = feature.get("geometry") if isinstance(feature, dict) else None
+        if not isinstance(geometry, dict):
+            continue
+        if geometry.get("type") == "Polygon":
+            coordinates = geometry.get("coordinates")
+            if isinstance(coordinates, list) and coordinates and isinstance(coordinates[0], list):
+                rings = [[(float(x), float(y)) for x, y in ring if isinstance(x, (int, float)) and isinstance(y, (int, float))] for ring in coordinates if isinstance(ring, list)]
+                if rings:
+                    polygons.append(rings)
+        elif geometry.get("type") == "MultiPolygon":
+            coordinates = geometry.get("coordinates")
+            if isinstance(coordinates, list):
+                for polygon in coordinates:
+                    if isinstance(polygon, list) and polygon and isinstance(polygon[0], list):
+                        rings = [[(float(x), float(y)) for x, y in ring if isinstance(x, (int, float)) and isinstance(y, (int, float))] for ring in polygon if isinstance(ring, list)]
+                        if rings:
+                            polygons.append(rings)
+    return [polygon for polygon in polygons if polygon and len(polygon[0]) >= 3]
+
+
+def _clip_overlay_to_municipal_boundary(city_key: str, payload: object) -> dict[str, object]:
+    if not isinstance(payload, dict) or payload.get("type") != "FeatureCollection":
+        return payload if isinstance(payload, dict) else {"type": "FeatureCollection", "features": []}
+    features = payload.get("features")
+    if not isinstance(features, list):
+        return payload
+    polygons = _municipal_boundary_polygons(city_key)
+    if not polygons:
+        return payload
+    kept: list[object] = []
+    for feature in features:
+        geometry = feature.get("geometry") if isinstance(feature, dict) else None
+        if not isinstance(geometry, dict):
+            continue
+        points = _geometry_points(geometry)
+        if not points:
+            continue
+        inside = False
+        for polygon in polygons:
+            if not all(_ring_contains_point(point[0], point[1], polygon[0]) and not any(_ring_contains_point(point[0], point[1], hole) for hole in polygon[1:]) for point in points):
+                continue
+            inside = True
+            break
+        if inside:
+            kept.append(feature)
+    return {
+        **payload,
+        "features": kept,
+        "properties": {
+            **(payload.get("properties") if isinstance(payload.get("properties"), dict) else {}),
+            "sourceFeatureCount": len(features),
+            "displayFeatureCount": len(kept),
+            "outsideBoundaryFeatureCount": max(0, len(features) - len(kept)),
+            "boundaryPolicy": "feature-center-inside-municipal-boundary",
+            "municipalBoundaryClipped": True,
+        },
+    }
+
+
 def _normalize_points(points: list[tuple[float, float]], bounds: tuple[float, float, float, float]) -> list[CityMapPoint]:
     min_x, min_y, max_x, max_y = bounds
     span_x = max_x - min_x or 1.0
@@ -3951,12 +4040,26 @@ async def city_comparison_map(city_id: str):
 
 @app.get("/city-data/{city_id}/{asset_path:path}")
 async def city_data_asset(city_id: str, asset_path: str):
-    """Serve only city-scoped manifest assets used by lazy-loaded map layers."""
+    """Serve city-scoped assets, clipping GeoJSON overlays to the city boundary.
+
+    Browser lazy-loading must obey the same municipal-boundary contract as the
+    initial map payload. Without this guard, a large source grid could bypass
+    server-side clipping and reintroduce cells outside the city in the map.
+    """
     city_key = normalize_city_key(city_id)
     city_root = (_repo_root() / "data" / "cities" / city_key).resolve()
     requested = (city_root / asset_path).resolve()
     if not asset_path or city_root not in requested.parents or not requested.is_file():
         raise HTTPException(status_code=404, detail="City artifact not found")
+    if requested.suffix.lower() == ".geojson":
+        try:
+            payload = json.loads(requested.read_text())
+            clipped = _clip_overlay_to_municipal_boundary(city_key, payload)
+            return JSONResponse(clipped, headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=3600"})
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            # Preserve the existing asset behavior for malformed/nonstandard
+            # files; the map API fallback remains authoritative.
+            pass
     return FileResponse(requested, headers={"Cache-Control": "public, max-age=300, stale-while-revalidate=3600"})
 
 

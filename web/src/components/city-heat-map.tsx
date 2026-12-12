@@ -29,6 +29,15 @@ type OverlayEntry = {
   overlay: CityMapOverlay;
 };
 
+type ActionEvidenceSelection = {
+  key: string;
+  cellId: string;
+  score: number;
+  band: ReturnType<typeof actionReadinessBand>;
+  method: string;
+  properties: Record<string, unknown>;
+};
+
 type MapDebugState = {
   heatLayerReady: boolean;
   coolingLayerReady: boolean;
@@ -53,8 +62,8 @@ const METHOD_GUIDES = {
   },
   cooling: {
     path: "/methods/low-cooling-access-method",
-    title: "Cooling-access constraint method",
-    summary: "How the network ranks relative access constraints without overstating them.",
+    title: "Cooling-gap method",
+    summary: "How the network turns modeled access constraints into a plain-language cooling-gap score.",
     pdfMeta: "Recommended · 2 pages · 61 KB",
     wordMeta: "Editable for review and annotation · 12 KB",
     markdownMeta: "Plain text with equations and implementation pointers · 2 KB",
@@ -136,7 +145,7 @@ function actionReadinessBand(value: number) {
 function actionReadinessMethod(properties: Record<string, unknown> | undefined) {
   const method = properties?.action_readiness_method ?? properties?.derivationMethod;
   if (typeof method === "string" && method.trim()) return method;
-  return "60% normalized heat need + 40% cooling-access constraint";
+  return "60% normalized heat need + 40% cooling gap";
 }
 
 function escapePopupText(value: unknown) {
@@ -146,6 +155,70 @@ function escapePopupText(value: unknown) {
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#039;");
+}
+
+function geoJsonPoints(geometry: GeoJsonFeature["geometry"]): Array<[number, number]> {
+  const points: Array<[number, number]> = [];
+  const walk = (value: unknown) => {
+    if (!Array.isArray(value)) return;
+    if (value.length >= 2 && typeof value[0] === "number" && typeof value[1] === "number") {
+      points.push([value[0], value[1]]);
+      return;
+    }
+    value.forEach(walk);
+  };
+  walk(geometry?.coordinates);
+  return points;
+}
+
+function geoJsonRingContainsPoint(lng: number, lat: number, ring: Array<[number, number]>) {
+  let inside = false;
+  let previous = ring.length - 1;
+  for (let index = 0; index < ring.length; index += 1) {
+    const [x, y] = ring[index];
+    const [previousX, previousY] = ring[previous];
+    if ((y > lat) !== (previousY > lat) && lng < ((previousX - x) * (lat - y)) / (previousY - y || 1e-18) + x) inside = !inside;
+    previous = index;
+  }
+  return inside;
+}
+
+function geoJsonBoundaryPolygons(boundary: GeoJsonFeatureCollection | null | undefined): Array<Array<Array<[number, number]>>> {
+  const polygons: Array<Array<Array<[number, number]>>> = [];
+  for (const feature of boundary?.features ?? []) {
+    const geometry = feature.geometry;
+    if (!geometry) continue;
+    if (geometry.type === "Polygon") {
+      polygons.push((geometry.coordinates as unknown[][]).map((ring) => ring.filter((point): point is [number, number] => Array.isArray(point) && typeof point[0] === "number" && typeof point[1] === "number")));
+    } else if (geometry.type === "MultiPolygon") {
+      for (const polygon of geometry.coordinates as unknown[][][]) {
+        polygons.push(polygon.map((ring) => ring.filter((point): point is [number, number] => Array.isArray(point) && typeof point[0] === "number" && typeof point[1] === "number")));
+      }
+    }
+  }
+  return polygons.filter((polygon) => polygon[0]?.length >= 3);
+}
+
+function clipGeoJsonToBoundary(payload: GeoJsonFeatureCollection, boundary: GeoJsonFeatureCollection | null | undefined): GeoJsonFeatureCollection {
+  const polygons = geoJsonBoundaryPolygons(boundary);
+  if (!polygons.length) return payload;
+  const features = payload.features.filter((feature) => {
+    const points = geoJsonPoints(feature.geometry);
+    return points.length > 0 && polygons.some((polygon) =>
+      points.every(([lng, lat]) => geoJsonRingContainsPoint(lng, lat, polygon[0]) && !polygon.slice(1).some((hole) => geoJsonRingContainsPoint(lng, lat, hole))),
+    );
+  });
+  return {
+    ...payload,
+    features,
+    properties: {
+      ...(payload as GeoJsonFeatureCollection & { properties?: Record<string, unknown> }).properties,
+      sourceFeatureCount: payload.features.length,
+      displayFeatureCount: features.length,
+      outsideBoundaryFeatureCount: Math.max(0, payload.features.length - features.length),
+      boundaryPolicy: "feature-vertices-inside-municipal-boundary",
+    },
+  } as GeoJsonFeatureCollection;
 }
 
 /**
@@ -169,6 +242,21 @@ function coolingAccessValue(properties: Record<string, unknown> | null | undefin
     return 100 - legacyValue;
   }
   return null;
+}
+
+function coolingGapCalculation(properties: Record<string, unknown> | null | undefined, score: number | null): string {
+  const resistance = Number(properties?.cooling_sink_resistance_proxy);
+  const legacyAccess = Number(properties?.coolingAccessScore);
+  if (Number.isFinite(resistance)) {
+    return `Cooling gap score = the normalized modeled cooling-sink resistance proxy (0–100). This cell’s resistance proxy is ${resistance.toFixed(1)}; higher means a larger modeled gap and a harder route to inferred cooling.`;
+  }
+  if (Number.isFinite(legacyAccess)) {
+    return `Cooling gap score = 100 − the legacy modeled access score (${legacyAccess.toFixed(1)}). This keeps the display direction intuitive: higher means a larger modeled gap.`;
+  }
+  if (score === null) {
+    return "This cell is flagged as a cooling gap, but the loaded evidence does not include enough numeric detail to reconstruct its score.";
+  }
+  return `The city evidence package supplies a normalized cooling-gap score of ${score.toFixed(1)} on a 0–100 scale. Higher means a larger modeled gap; the underlying route inputs are not included in this cell export.`;
 }
 
 function observedTemperatureMarkup(properties: Record<string, unknown> | undefined): string {
@@ -587,11 +675,11 @@ function isPromotedThermalSource(source: CityMapData["thermalSources"][number]) 
 
 function spectralAnalysisNarrative(data: CityMapData, heatVisibleCount: number, coolingVisibleCount: number, severityFilter: SeverityFilter) {
   const filterLabel = severityFilter === "all" ? "all severity bands" : `${severityFilter} severity`;
-  return `The highlighted story is the model output: ${heatVisibleCount} Cheeger bottleneck features and ${coolingVisibleCount} cooling-access cells are currently visible under ${filterLabel}. The Cheeger layer identifies low-conductance structure in the chosen graph; the cooling-access layer independently ranks least-cost access to inferred cooling sinks. Thermal sources provide contextual evidence, not a causal explanation.`;
+  return `The highlighted story is the model output: ${heatVisibleCount} Cheeger bottleneck features and ${coolingVisibleCount} cooling-gap cells are currently visible under ${filterLabel}. The Cheeger layer identifies low-conductance structure in the chosen graph; the cooling-gap layer independently shows where modeled routes to inferred cooling sinks are more constrained. Thermal sources provide contextual evidence, not a causal explanation.`;
 }
 
 function spectralMathNarrative(heatVisibleCount: number, coolingVisibleCount: number) {
-  return `This workflow makes its assumptions inspectable. It uses graph-based spectral structure to identify ${heatVisibleCount} visible low-conductance features and a separate least-cost cooling-access proxy to rank ${coolingVisibleCount} visible constraints. These are distinct analytical lenses; neither is a measurement of heat movement, lived access, or intervention impact.`;
+  return `This workflow makes its assumptions inspectable. It uses graph-based spectral structure to identify ${heatVisibleCount} visible low-conductance features and a separate least-cost cooling-access proxy to show ${coolingVisibleCount} visible cooling gaps. These are distinct analytical lenses; neither is a measurement of heat movement, lived access, or intervention impact.`;
 }
 
 function plainMathExplanation(entry: OverlayEntry, isRanked: boolean) {
@@ -599,8 +687,8 @@ function plainMathExplanation(entry: OverlayEntry, isRanked: boolean) {
     return "In plain English: the math is looking for weakly connected seams in the chosen raster graph. A higher derived priority combines local heat with lower modeled cooling access on the cut boundary; it is a reason to investigate, not a prediction of intervention impact.";
   }
   return isRanked
-    ? "In plain English: the math is looking for cells with lower modeled access to inferred cooling sinks. A higher constraint score means lower least-cost access in this graph; it does not measure people’s exposure or available relief."
-    : "In plain English: this area is flagged for low cooling access. The current bundled export does not contain enough variation to say it ranks above or below another flagged zone, so the interface does not invent a score difference.";
+    ? "In plain English: the math is looking for cells where the modeled route to an inferred cooling sink is more constrained. A higher cooling-gap score means a larger modeled gap—not better access—and it does not measure people’s exposure or available relief."
+    : "In plain English: this area is flagged as a cooling gap. The current bundled export does not contain enough variation to say one gap is larger or smaller than another, so the interface does not invent a score difference.";
 }
 
 function interventionValueBreakdown(entry: OverlayEntry) {
@@ -1378,6 +1466,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
   const [severityFilter, setSeverityFilter] = useState<SeverityFilter>("all");
   const [activeControlTab, setActiveControlTab] = useState<ControlDeckTab>(initialExperience.controlTab);
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [selectedActionEvidence, setSelectedActionEvidence] = useState<ActionEvidenceSelection | null>(null);
   const [selectedThermalSourceId, setSelectedThermalSourceId] = useState<string>(data.thermalSources[0]?.id ?? "none");
   const [thermalOpacity, setThermalOpacity] = useState(initialExperience.thermalOpacity);
   const [heatOpacity, setHeatOpacity] = useState(0.58);
@@ -1429,6 +1518,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     setShowHeatSinkHeatmap(false);
     setShowScenarioInterventions(false);
     setSelectedKey(null);
+    setSelectedActionEvidence(null);
     setSelectedScenarioId(null);
     setSpatialScenario(null);
     setSpatialScenarioStatus("idle");
@@ -1485,7 +1575,8 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         const response = await fetch(url!, { headers: { Accept: "application/geo+json, application/json" }, signal: controller.signal });
         if (!response.ok) return [kind, null] as const;
         const payload = await response.json() as GeoJsonFeatureCollection;
-        return [kind, payload?.type === "FeatureCollection" && Array.isArray(payload.features) ? payload : null] as const;
+        const validPayload = payload?.type === "FeatureCollection" && Array.isArray(payload.features) ? payload : null;
+        return [kind, validPayload ? clipGeoJsonToBoundary(validPayload, data.boundaryGeojson) : null] as const;
       }))
         .then((results) => results.forEach(([kind, payload]) => {
           if (!payload) return;
@@ -1503,7 +1594,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       window.clearTimeout(upgradeTimer);
       controller.abort();
     };
-  }, [data.accessGeojson, data.actionReadinessGeojson, data.fiedlerPartitionGeojson, data.heatGeojson, data.observedHeatGeojson, data.overlayAssets?.actionReadinessUrl, data.overlayAssets?.cheegerUrl, data.overlayAssets?.coolingAccessUrl, data.overlayAssets?.fiedlerPartitionUrl, data.overlayAssets?.observedHeatUrl, mapReady]);
+  }, [data.accessGeojson, data.actionReadinessGeojson, data.boundaryGeojson, data.fiedlerPartitionGeojson, data.heatGeojson, data.observedHeatGeojson, data.overlayAssets?.actionReadinessUrl, data.overlayAssets?.cheegerUrl, data.overlayAssets?.coolingAccessUrl, data.overlayAssets?.fiedlerPartitionUrl, data.overlayAssets?.observedHeatUrl, mapReady]);
 
   useEffect(() => {
     setShowObservedHeat(Boolean(data.observedHeatGeojson?.features.length && !data.thermalSources.some(isPromotedThermalSource)));
@@ -1565,7 +1656,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         key: `cooling:${overlay.id}`,
         layer: "cooling",
         color: "#0ea5e9",
-        layerLabel: "Cooling-access constraint",
+        layerLabel: "Cooling gap",
         overlay,
       })),
     [data.accessZones],
@@ -1907,8 +1998,18 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
               <div className="map-layer-section map-layer-section-spectral-priority">
                 <div className="map-layer-section-title">Spectral analysis first</div>
                 <div className="spectral-priority-card">
-                  <strong>Cheeger bottlenecks and low cooling access are the primary derived outputs; they identify questions for local investigation.</strong>
+                  <strong>Cheeger bottlenecks and cooling gaps are the primary derived outputs; they identify questions for local investigation.</strong>
                   <span>{spectralAnalysisNarrative(data, heatVisibleCount, coolingVisibleCount, severityFilter)}</span>
+                </div>
+                <div className="map-signal-key" aria-label="Difference between cooling gap and action readiness">
+                  <div className="map-signal-key-card cooling-gap">
+                    <span className="map-signal-key-icon" aria-hidden="true">↗</span>
+                    <div><strong>Cooling gap score</strong><span>One question: “How hard is modeled access to cooling here?”</span></div>
+                  </div>
+                  <div className="map-signal-key-card action-readiness">
+                    <span className="map-signal-key-icon" aria-hidden="true">◎</span>
+                    <div><strong>Action Readiness area</strong><span>A combined screen: “Where should we investigate first?”</span></div>
+                  </div>
                 </div>
               </div>
 
@@ -1969,7 +2070,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                   <input type="range" min="0.1" max="0.9" step="0.02" value={heatOpacity} aria-label="Heat opacity" title="Heat opacity" onChange={(event) => setHeatOpacity(Number(event.target.value))} />
                 </div>
                 <div className="map-layer-control-row">
-                  <label className="map-switch"><input type="checkbox" checked={showCooling} onChange={() => setShowCooling((value) => !value)} /><span><span className="layer-swatch layer-swatch-resistance" />Low cooling access</span></label>
+                  <label className="map-switch"><input type="checkbox" checked={showCooling} onChange={() => setShowCooling((value) => !value)} /><span><span className="layer-swatch layer-swatch-resistance" />Cooling gap <small>(higher = harder to reach cooling)</small></span></label>
                   <MethodGuideLink guideKey="cooling" open={openMethodGuide === "cooling"} onToggle={() => setOpenMethodGuide((current) => current === "cooling" ? null : "cooling")} />
                 </div>
                 <div className="map-slider-control">
@@ -2001,7 +2102,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                   ))}
                 </div>
                 <p className="map-layer-summary">
-                  These are the research outputs people act on: where circulation breaks down, where cooling access is weak, and where mitigation should be investigated first for the highest return on effort and budget.
+                  These are the research outputs people act on: where circulation breaks down, where modeled cooling gaps are larger, and where mitigation should be investigated first for the highest return on effort and budget.
                 </p>
               </div>
             </>
@@ -2154,7 +2255,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
             <div className="map-layer-section">
               <div className="map-layer-section-title">Where should we investigate first?</div>
               <p className="map-layer-summary">
-                This layer is a screening signal: it combines greater relative heat need with weaker modeled cooling access. It identifies areas worth a feasibility conversation—not a project site.
+                This layer is a screening signal: it combines greater relative heat need with a larger modeled cooling gap. It identifies areas worth a feasibility conversation—not a project site.
               </p>
               <div className="map-layer-control-row">
                 <label className="map-switch"><input type="checkbox" checked={showActionReadiness} onChange={() => { setMapLens("custom"); setShowActionReadiness((value) => !value); }} /><span>Show action-readiness areas</span></label>
@@ -2169,11 +2270,21 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                 <div className="action-readiness-equation-flow">
                   <div className="action-readiness-factor heat"><strong>60%</strong><span>relative heat need</span></div>
                   <span className="action-readiness-operator" aria-hidden="true">+</span>
-                  <div className="action-readiness-factor cooling"><strong>40%</strong><span>cooling-access constraint</span></div>
+                  <div className="action-readiness-factor cooling"><strong>40%</strong><span>cooling gap</span></div>
                   <span className="action-readiness-operator" aria-hidden="true">→</span>
                   <div className="action-readiness-factor result"><strong>0–100</strong><span>investigation signal</span></div>
                 </div>
-                <p>Heat need and cooling constraint are normalized within the released city study surface. Higher does not mean “guaranteed impact”; it means the evidence supports checking feasibility sooner.</p>
+                <p>Heat need and cooling gap are normalized within the released city study surface. Higher does not mean “guaranteed impact”; it means the evidence supports checking feasibility sooner.</p>
+              </div>
+              <div className="map-signal-key map-signal-key-actions" aria-label="Difference between cooling gap and action readiness">
+                <div className="map-signal-key-card cooling-gap">
+                  <span className="map-signal-key-icon" aria-hidden="true">1</span>
+                  <div><strong>Cooling gap score</strong><span>One ingredient: modeled difficulty reaching cooling.</span></div>
+                </div>
+                <div className="map-signal-key-card action-readiness">
+                  <span className="map-signal-key-icon" aria-hidden="true">2</span>
+                  <div><strong>Action Readiness area</strong><span>The combined result: heat need + cooling gap.</span></div>
+                </div>
               </div>
               <div className="action-readiness-scale" aria-label="Action readiness scale">
                 <div><span className="action-readiness-dot low" /><strong>0–49</strong><small>Lower signal</small></div>
@@ -2219,7 +2330,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                         ))}
                       </div>
                     ) : (
-                      <p className="map-layer-summary">Select a ranked heat or cooling-access polygon to generate the ranked action set.</p>
+                      <p className="map-layer-summary">Select a ranked heat or cooling-gap polygon to generate the ranked action set.</p>
                     )}
                     <div className="scenario-comparison-card">
                       <div className="scenario-comparison-head">
@@ -2230,7 +2341,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                     </div>
                   </>
                 ) : (
-                  <p className="map-layer-summary">Select a ranked heat or cooling-access polygon to receive a zone-level ranked recommendation.</p>
+                  <p className="map-layer-summary">Select a ranked heat or cooling-gap polygon to receive a zone-level ranked recommendation.</p>
                 )}
               </div>
               <div className="map-layer-section-title">Impact evidence</div>
@@ -2464,7 +2575,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
           <div className="map-property-list">
             <div className="map-property-row">
               <span>Primary signal</span>
-              <strong>Low-conductance features + modeled cooling-access constraints</strong>
+              <strong>Low-conductance features + modeled cooling gaps</strong>
             </div>
             <div className="map-property-row">
               <span>Mathematical basis</span>
@@ -2553,7 +2664,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
           <p>
             {thermalOnlyExperience
               ? "The subtle amber outline shows the registered extent used to orient this released thermal observation."
-              : "The subtle amber outline shows the extent of the current study outputs loaded for Cheeger bottlenecks and low cooling access in this city package."}
+              : "The subtle amber outline shows the extent of the current study outputs loaded for Cheeger bottlenecks and modeled cooling gaps in this city package."}
           </p>
           <div className="map-property-list">
             <div className="map-property-row">
@@ -3875,10 +3986,10 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
         .setLngLat(event.lngLat)
         .setHTML(`
           <div style="font-family:var(--body-font); max-width: 220px; padding: 2px;">
-            <strong style="color:#0369a1; font-size:13px;">${accessValue === null ? "Cooling Access" : "Low Cooling Access"} (${access})</strong>
+            <strong style="color:#0369a1; font-size:13px;">${accessValue === null ? "Cooling gap" : "Cooling gap score"} (${access})</strong>
             <div style="font-size:12px; color:#102033; margin-top:3px; font-weight:600;">Class: ${accessClass}</div>
             ${observedTemperatureMarkup(feature.properties as Record<string, unknown> | undefined)}
-            <div style="font-size:11px; color:#405866; margin-top:4px; line-height:1.4;"><strong>Why low:</strong> ${reason}</div>
+            <div style="font-size:11px; color:#405866; margin-top:4px; line-height:1.4;"><strong>How it is calculated:</strong> ${escapePopupText(coolingGapCalculation(feature.properties as Record<string, unknown> | undefined, accessValue))}<br/><br/><strong>How to read it:</strong> ${reason}</div>
           </div>
         `)
         .addTo(map);
@@ -3909,6 +4020,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       if (!feature) return;
       const key = `heat:${String(feature.id ?? feature.properties?.cell_id ?? feature.properties?.id ?? "")}`;
       if (visibleKeys.has(key)) {
+        setSelectedActionEvidence(null);
         setSelectedKey(key);
       }
     };
@@ -3918,6 +4030,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       if (!feature) return;
       const key = `cooling:${String(feature.id ?? feature.properties?.cell_id ?? feature.properties?.id ?? "")}`;
       if (visibleKeys.has(key)) {
+        setSelectedActionEvidence(null);
         setSelectedKey(key);
       }
     };
@@ -3954,7 +4067,7 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
       const method = escapePopupText(actionReadinessMethod(feature.properties as Record<string, unknown> | undefined));
       popup
         .setLngLat(event.lngLat)
-        .setHTML(`<div style="font-family:var(--body-font); max-width:290px; padding:2px;"><strong style="color:#0f766e; font-size:14px;">${band.label}</strong><div style="font-size:12px; color:#102033; margin-top:5px;"><strong>Investigation signal:</strong> ${readiness}/100</div><div style="font-size:11px; color:#405866; margin-top:5px; line-height:1.4;"><strong>Calculated from:</strong> ${method}<br/>Higher means “check feasibility sooner,” not “approved project.”<br/><br/>Click to inspect the linked evidence cell.</div></div>`)
+        .setHTML(`<div style="font-family:var(--body-font); max-width:290px; padding:2px;"><strong style="color:#0f766e; font-size:14px;">${band.label}</strong><div style="font-size:12px; color:#102033; margin-top:5px;"><strong>Investigation signal:</strong> ${readiness}/100</div><div style="font-size:11px; color:#405866; margin-top:5px; line-height:1.4;"><strong>Calculated from:</strong> ${method}<br/>Higher means “check feasibility sooner,” not “approved project.”<br/><br/><strong>Click the colored cell</strong> to open its evidence details below the map.</div></div>`)
         .addTo(map);
       map.getCanvas().style.cursor = "pointer";
     };
@@ -3962,10 +4075,31 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
     const onActionReadinessClick = (event: MapMouseEvent & { features?: MapGeoJSONFeature[] }) => {
       const feature = event.features?.[0];
       if (!feature) return;
+      const properties = (feature.properties ?? {}) as Record<string, unknown>;
+      const cellId = String(feature.id ?? properties.cell_id ?? properties.id ?? "action-cell");
+      const rawScore = Number(properties.street_intervention_signal ?? properties.priority ?? 0);
+      const score = Number.isFinite(rawScore) ? rawScore : 0;
       const entry = actionEntryForFeature(feature);
-      if (entry) {
-        setSelectedKey(entry.key);
-      }
+      // Action Readiness is a separate derived grid. It may share IDs with a
+      // thermal overlay, but it is still the signal the user clicked and must
+      // always be the evidence shown below the map.
+      setSelectedKey(entry?.key ?? null);
+      setSelectedActionEvidence({
+        key: `action:${cellId}`,
+        cellId,
+        score,
+        band: actionReadinessBand(score),
+        method: actionReadinessMethod(properties),
+        properties,
+      });
+      popup?.remove();
+      window.setTimeout(() => {
+        if (fullPageMapRef.current) {
+          setFullPageLayerTrayOpen(true);
+          return;
+        }
+        mapContainerRef.current?.closest(".map-card")?.querySelector<HTMLElement>(".map-selection-panel")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 0);
     };
 
     const onScenarioGridMove = (event: MapMouseEvent & { features?: MapGeoJSONFeature[] }) => {
@@ -4482,7 +4616,18 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
               <label className="map-fullpage-layer-switch"><input type="checkbox" checked={showStudyArea} onChange={() => { setMapLens("custom"); setShowStudyArea((value) => !value); }} /><span><i className="layer-swatch layer-swatch-study-area" />Study edge <small>scope</small></span></label>
             </div>
           </details>
-          {selectedEntry ? (
+          {selectedActionEvidence ? (
+            <section className="map-fullpage-selected-evidence" aria-label="Selected Action Readiness evidence">
+              <span className="eyebrow">Action Readiness evidence</span>
+              <h4>{selectedActionEvidence.band.label}</h4>
+              <p>This cell is a model-derived investigation signal—not an approved project, site recommendation, or impact forecast.</p>
+              <div className="map-fullpage-selected-evidence-metrics">
+                <span><b>{safeToFixed(selectedActionEvidence.score, 1)}</b> / 100 signal</span>
+                <span>Cell {selectedActionEvidence.cellId}</span>
+              </div>
+              <p className="map-fullpage-selected-evidence-why"><strong>How it was calculated:</strong> {selectedActionEvidence.method}. Higher values mean the evidence supports checking feasibility sooner.</p>
+            </section>
+          ) : selectedEntry ? (
             <section className="map-fullpage-selected-evidence" aria-label="Selected evidence">
               <span className="eyebrow">Selected evidence</span>
               <h4>{selectedEntry.overlay.label}</h4>
@@ -4726,11 +4871,13 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
             {mapLens === "action" ? (
               <aside className="map-action-brief" aria-label="How to use action readiness">
                 <span className="eyebrow">Derived planning screen</span>
-                <strong>{selectedEntry ? `Selected: ${selectedEntry.overlay.label}` : "Investigate warm areas first."}</strong>
-                <p>{selectedEntry
+                <strong>{selectedActionEvidence ? `Selected: ${selectedActionEvidence.band.label}` : selectedEntry ? `Selected: ${selectedEntry.overlay.label}` : "Investigate warm areas first."}</strong>
+                <p>{selectedActionEvidence
+                  ? `Action Readiness signal ${safeToFixed(selectedActionEvidence.score, 1)} / 100 · cell ${selectedActionEvidence.cellId}. Review the evidence below, then verify ownership, use, and community priorities before proposing an action.`
+                  : selectedEntry
                   ? `${selectedEntry.layerLabel} · ${selectedEntryIsRanked ? `priority ${safeToFixed(selectedEntry.overlay.score, 1)}` : "flagged evidence area"}. Review the evidence below, then verify ownership, use, and community priorities before proposing an action.`
                   : "They combine the city package’s intervention signal with its heat-and-cooling evidence. Click a cell to inspect it; verify ownership, use, and community priorities before proposing an action."}</p>
-                {selectedEntry ? (
+                {selectedActionEvidence || selectedEntry ? (
                   <button type="button" className="map-action-evidence-button" onClick={revealSelectedEvidence}>
                     {fullPageMap ? "View selected evidence" : "View selected evidence ↓"}
                   </button>
@@ -4743,8 +4890,30 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
 
           {hasReleasedStudyLayers ? <div className="map-analysis-dock">
             <section className="map-legend map-selection-panel">
-              <h3>{thermalOnlyExperience ? "Observed thermal surface" : "Selected polygon"}</h3>
-              {selectedEntry ? (
+              <h3>{selectedActionEvidence ? "Action Readiness evidence" : thermalOnlyExperience ? "Observed thermal surface" : "Selected polygon"}</h3>
+              {selectedActionEvidence ? (
+                <div className="map-focus-card">
+                  <div className="eyebrow">Action Readiness area</div>
+                  <strong>{selectedActionEvidence.band.label}</strong>
+                  <p>This cell is a model-derived investigation signal. It helps decide where to check feasibility first; it is not an approved project, site recommendation, or impact forecast.</p>
+                  <div className="metric-list compact">
+                    <div><span>Investigation signal</span><strong>{selectedActionEvidence.score.toFixed(1)} / 100</strong></div>
+                    <div><span>Evidence cell</span><strong>{selectedActionEvidence.cellId}</strong></div>
+                  </div>
+                  <div className="math-explainer-card">
+                    <strong>How this cell was calculated</strong>
+                    <p>{selectedActionEvidence.method}. Higher values mean a stronger reason to investigate sooner, not a guaranteed benefit.</p>
+                  </div>
+                  <div className="map-property-list">
+                    {Object.entries(selectedActionEvidence.properties)
+                      .filter(([, value]) => ["string", "number", "boolean"].includes(typeof value))
+                      .slice(0, 8)
+                      .map(([key, value]) => (
+                        <div key={key} className="map-property-row"><span>{key}</span><strong>{String(value)}</strong></div>
+                      ))}
+                  </div>
+                </div>
+              ) : selectedEntry ? (
                 <div className="map-focus-card">
                   <div className="eyebrow">{selectedEntry.layerLabel}</div>
                   <strong>{selectedEntry.overlay.label}</strong>
@@ -4771,6 +4940,9 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                   <div className="math-explainer-card">
                     <strong>Why this area matters</strong>
                     <p>{plainMathExplanation(selectedEntry, selectedEntryIsRanked)}</p>
+                    {selectedEntry.layer === "cooling" ? (
+                      <p><strong>Calculation:</strong> {coolingGapCalculation(selectedEntry.overlay.properties, selectedEntry.overlay.score)}</p>
+                    ) : null}
                   </div>
                   <div className="mitigation-strip">
                     {selectedMitigations.map((item) => (
@@ -4842,16 +5014,16 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                   <p>Class: {entry.overlay.scoreClass} | Score: {entry.overlay.score.toFixed(1)}</p>
                 </button>
               )) : (
-                <p className="muted">No ranked bottlenecks match the current layer and severity filters. Low cooling access remains visible as a flagged condition, without a fabricated within-layer rank.</p>
+                <p className="muted">No ranked bottlenecks match the current layer and severity filters. Cooling gaps remain visible as flagged conditions, without a fabricated within-layer rank.</p>
               )}
               {!coolingScoresAreRanked && coolingVisibleCount > 0 ? (
-                <p className="map-layer-summary">{coolingVisibleCount} low-cooling-access zones are flagged, but the bundled values are identical. They are intentionally excluded from this ranked queue.</p>
+                <p className="map-layer-summary">{coolingVisibleCount} cooling-gap zones are flagged, but the bundled values are identical. They are intentionally excluded from this ranked queue.</p>
               ) : null}
             </details>
 
             <details className="map-legend map-insight-disclosure">
-              <summary><span>Explore cooling-access constraints</span><small>{coolingAccessBands.length} constraint bands</small></summary>
-              <p className="map-layer-summary">Higher constraint means lower modeled access to inferred cooling sinks. Equal scores are ties in this graph-based surface, not an invented finer ordering.</p>
+              <summary><span>Explore cooling gaps</span><small>{coolingAccessBands.length} gap bands</small></summary>
+              <p className="map-layer-summary">Higher cooling-gap score means a harder modeled route to inferred cooling sinks. Equal scores are ties in this graph-based surface, not an invented finer ordering.</p>
               {coolingAccessBands.length ? coolingAccessBands.map((band, index) => (
                 <button
                   key={band.score}
@@ -4861,13 +5033,13 @@ export function CityHeatMap({ data, scenarios, onMapRefresh }: CityHeatMapProps)
                 >
                   <div className="map-insight-head">
                     <span className="legend-chip map-chip-inline cooling" />
-                    <strong>{index === 0 ? "Highest constraint band" : `Constraint band ${index + 1}`}</strong>
+                    <strong>{index === 0 ? "Largest cooling-gap band" : `Cooling-gap band ${index + 1}`}</strong>
                   </div>
                   <p>{band.entries.length} {band.entries.length === 1 ? "cell has" : "cells share"} this modeled access band. Select to inspect a representative cell on the map.</p>
-                  <p>Relative constraint score: {band.score.toFixed(1)}</p>
+                  <p>Cooling-gap score: {band.score.toFixed(1)} / 100</p>
                 </button>
               )) : (
-                <p className="muted">No rankable cooling-access cells match the current layer and severity filters.</p>
+                <p className="muted">No rankable cooling-gap cells match the current layer and severity filters.</p>
               )}
             </details>
 

@@ -870,6 +870,11 @@ def _bounded_boundary_geojson(payload: dict[str, Any] | None) -> dict[str, Any] 
     return {"type": "FeatureCollection", "features": bounded_features}
 
 
+def _select_administrative_boundary_features(payload: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Preserve every registered part of a multipart municipal boundary."""
+    return payload
+
+
 def _bounded_boundary_points(points: list[dict[str, float]]) -> list[dict[str, float]]:
     if len(points) <= _MAX_API_BOUNDARY_POINTS:
         return points
@@ -889,6 +894,28 @@ def _bounded_overlay_items(items: list[dict[str, Any]], limit: int = _MAX_API_OV
     stride = max(1, math.ceil(len(remainder) / slots)) if slots else 1
     sampled = remainder[::stride][:slots]
     return [*top, *sampled]
+
+
+def _boundary_filtered_features(payload: dict[str, Any] | None, boundary_payload: dict[str, Any] | None) -> dict[str, Any] | None:
+    """Return a display projection without mutating the registered source."""
+    if not payload:
+        return payload
+    features = _feature_collection(payload)
+    polygons = _boundary_polygons_from_geojson(boundary_payload)
+    if not polygons:
+        return payload
+    bounds = _polygon_bounds(polygons)
+    prepared = _prepare_boundary_rings(polygons)
+    kept = []
+    for feature in features:
+        geometry = feature.get("geometry") if isinstance(feature, dict) else None
+        points = _geometry_points(geometry) if isinstance(geometry, dict) else []
+        if not points:
+            continue
+        if all(_point_in_boundary(point[0], point[1], polygons, bounds, prepared) for point in points):
+            kept.append(feature)
+    properties = payload.get("properties") if isinstance(payload.get("properties"), dict) else {}
+    return {**payload, "features": kept, "properties": {**properties, "sourceFeatureCount": len(features), "displayFeatureCount": len(kept), "outsideBoundaryFeatureCount": max(0, len(features) - len(kept)), "boundaryPolicy": "feature-center-inside-municipal-boundary"}}
 
 
 def _bounded_geojson(payload: dict[str, Any] | None, score_key: str, limit: int = _MAX_API_OVERLAY_FEATURES) -> dict[str, Any] | None:
@@ -1192,7 +1219,7 @@ def _bundled_map_cached(
     raw_boundary_payload = _load_json(boundary_path)
     if raw_boundary_payload:
         validate_boundary_bounds(city_key, raw_boundary_payload)
-    boundary_payload = _with_stable_feature_ids(raw_boundary_payload, "boundary")
+    boundary_payload = _with_stable_feature_ids(_select_administrative_boundary_features(raw_boundary_payload), "boundary")
     display_boundary_payload = _bounded_boundary_geojson(boundary_payload)
     bottleneck_payload = _with_stable_feature_ids(
         _normalize_spectral_properties(
@@ -1215,11 +1242,14 @@ def _bundled_map_cached(
         ),
         "cooling",
     )
+    bottleneck_payload = _boundary_filtered_features(bottleneck_payload, boundary_payload)
+    cooling_payload = _boundary_filtered_features(cooling_payload, boundary_payload)
     explicit_action_readiness_payload = _with_stable_feature_ids(_load_json(action_readiness_path) if action_readiness_path else None, "action-readiness")
+    explicit_action_readiness_payload = _boundary_filtered_features(explicit_action_readiness_payload, boundary_payload)
     action_readiness_path = action_readiness_path if _has_action_readiness_contract(explicit_action_readiness_payload) else None
     action_readiness_payload = explicit_action_readiness_payload if action_readiness_path else None
     if action_readiness_payload is None and cooling_payload:
-        graph_payload = _load_json(graph_cooling_path) if graph_cooling_path and graph_cooling_path.exists() else cooling_payload
+        graph_payload = _boundary_filtered_features(_load_json(graph_cooling_path) if graph_cooling_path and graph_cooling_path.exists() else cooling_payload, boundary_payload)
         graph_features = graph_payload.get("features", []) if isinstance(graph_payload, dict) else []
         cooling_features = cooling_payload.get("features", []) if isinstance(cooling_payload, dict) else []
         # Older city packages keep temperature on the Cheeger export rather
@@ -1244,7 +1274,8 @@ def _bundled_map_cached(
             # surface. Derive the bounded planning preview from that aligned
             # registered export rather than failing the entire atlas.
             action_readiness_payload = _derive_action_readiness(bottleneck_payload, bottleneck_payload)
-    boundary, boundary_bounds = _load_boundary_bundle(boundary_path)
+    boundary, _raw_boundary_bounds = _load_boundary_bundle(boundary_path)
+    boundary_bounds = _feature_bounds(_feature_collection(boundary_payload)) if boundary_payload else _raw_boundary_bounds
     if boundary is None:
         return _generic_map(city_key, city_name)
     boundary = _bounded_boundary_points(boundary)
@@ -1491,11 +1522,12 @@ def _registered_evidence_map_cached(
     boundary_path = resolve_boundary_path(city_key, repo_root=repo_root)
     if boundary_path is None:
         return None
-    boundary_payload = _load_json(boundary_path)
+    boundary_payload = _select_administrative_boundary_features(_load_json(boundary_path))
     if not boundary_payload:
         return None
     validate_boundary_bounds(city_key, boundary_payload)
-    boundary, boundary_bounds = _load_boundary_bundle(boundary_path)
+    boundary, _raw_boundary_bounds = _load_boundary_bundle(boundary_path)
+    boundary_bounds = _feature_bounds(_feature_collection(boundary_payload)) if boundary_payload else _raw_boundary_bounds
     if boundary is None:
         return None
     boundary = _bounded_boundary_points(boundary)

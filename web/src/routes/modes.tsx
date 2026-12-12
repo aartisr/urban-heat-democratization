@@ -56,7 +56,7 @@ const personaModes: PersonaMode[] = [
       { label: "Try scenarios", to: "/scenarios" },
     ],
     focusPoints: [
-      "Look for bottlenecks and low cooling access before touching budgets.",
+      "Look for bottlenecks and larger cooling gaps before touching budgets.",
       "Use scenario readiness labels to learn what the evidence can and cannot support yet.",
       "Compare ranked actions instead of assuming every intervention is equally proven.",
     ],

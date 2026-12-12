@@ -369,11 +369,34 @@ def test_action_readiness_explains_the_signal_and_its_boundaries_in_the_map_ui()
     component = (root / "web/src/components/city-heat-map.tsx").read_text()
     styles = (root / "web/src/styles.css").read_text()
     assert "Where should we investigate first?" in component
-    assert "60% normalized heat need + 40% cooling-access constraint" in component
+    assert "60% normalized heat need + 40% cooling gap" in component
     assert "Higher means “check feasibility sooner,” not “approved project.”" in component
     assert "action-readiness-equation" in styles
     assert "action-readiness-scale" in styles
     assert "function actionReadinessBand" in component
+    assert "Click the colored cell" in component
+    assert "scrollIntoView({ behavior: \"smooth\", block: \"start\" })" in component
+
+
+def test_cooling_gap_language_does_not_make_users_invert_low_access_into_high_priority():
+    root = Path(__file__).parents[1]
+    component = (root / "web/src/components/city-heat-map.tsx").read_text()
+    detail_config = (root / "web/src/lib/city-detail-config.tsx").read_text()
+    assert 'layerLabel: "Cooling gap"' in component
+    assert "higher = harder to reach cooling" in component
+    assert "Higher cooling-gap score means a harder modeled route" in component
+    assert "cooling-gap cells" in detail_config
+
+
+def test_map_distinguishes_cooling_gap_from_action_readiness_as_different_questions():
+    root = Path(__file__).parents[1]
+    component = (root / "web/src/components/city-heat-map.tsx").read_text()
+    styles = (root / "web/src/styles.css").read_text()
+    assert "Cooling gap score" in component
+    assert "Action Readiness area" in component
+    assert "How hard is modeled access to cooling here?" in component
+    assert "Where should we investigate first?" in component
+    assert "map-signal-key-card" in styles
 
 
 def test_atlas_does_not_render_legacy_nonspatial_saved_scenarios():
@@ -528,6 +551,16 @@ def test_action_readiness_map_field_is_declared_in_api_response_contract():
     assert "actionReadinessGeojson: dict[str, object] | None = None" in api
 
 
+def test_action_readiness_cells_have_first_class_evidence_selection():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert "type ActionEvidenceSelection" in component
+    assert "setSelectedActionEvidence({" in component
+    assert "Action Readiness is a separate derived grid" in component
+    assert '<h3>{selectedActionEvidence ? "Action Readiness evidence"' in component
+    assert "How this cell was calculated" in component
+    assert "Higher values mean a stronger reason to investigate sooner" in component
+
+
 def test_map_never_presents_polygon_centroids_as_intervention_sites():
     component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
     assert "The marker is the envelope center of matched evidence cells" in component
@@ -536,7 +569,7 @@ def test_map_never_presents_polygon_centroids_as_intervention_sites():
     assert "Only then can this zone-level hypothesis become a site-level recommendation." in component
     assert "Markers show recommended action types" not in component
     assert 'setActiveControlTab("actions")' in component
-    assert "Select a ranked heat or cooling-access polygon to generate the ranked action set." in component
+    assert "Select a ranked heat or cooling-gap polygon to generate the ranked action set." in component
     assert "Ranked recommendation for this evidence area" in component
     assert "Required before site recommendation" in component
 
@@ -562,4 +595,35 @@ def test_city_map_manifest_is_the_shared_layer_path_contract():
     assert "map_layers.json" in (root / "core/city_maps.py").read_text()
     assert "deriveActionReadinessLayer" in (root / "server/cityMaps.ts").read_text()
     assert "_derive_action_readiness" in (root / "core/city_maps.py").read_text()
+
+
+def test_lazy_loaded_geojson_layers_share_the_municipal_boundary_contract():
+    api = (Path(__file__).parents[1] / "api/main.py").read_text()
+    server = (Path(__file__).parents[1] / "server/cityMaps.ts").read_text()
+    assert "_clip_overlay_to_municipal_boundary" in api
+    assert "municipalBoundaryClipped" in api
+    assert "sourceFeatureCount" in api
+    assert "boundaryPolicy" in api
+    assert "all(_ring_contains_point(point[0], point[1], polygon[0])" in api
+    assert "featureIsInsideBoundary" in server
+    assert "outsideBoundaryFeatureCount" in server
+    core = (Path(__file__).parents[1] / "core/city_maps.py").read_text()
+    assert "_select_administrative_boundary_features" in core
+    assert "Preserve every registered part" in core
+
+
+def test_browser_lazy_loaded_layers_are_clipped_before_maplibre_receives_them():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert "function clipGeoJsonToBoundary" in component
+    assert "feature-vertices-inside-municipal-boundary" in component
+    assert "clipGeoJsonToBoundary(validPayload, data.boundaryGeojson)" in component
+    assert "data.boundaryGeojson" in component.split("}, [data.accessGeojson", 1)[1].split("]);", 1)[0]
+
+
+def test_cooling_gap_score_explains_its_direction_and_source_inputs():
+    component = (Path(__file__).parents[1] / "web/src/components/city-heat-map.tsx").read_text()
+    assert "function coolingGapCalculation" in component
+    assert "cooling_sink_resistance_proxy" in component
+    assert "100 − the legacy modeled access score" in component
+    assert "How it is calculated:" in component
 
