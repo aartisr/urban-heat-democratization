@@ -149,10 +149,18 @@ for (const pkg of experience.packages ?? []) {
   for (const artifactId of pkg.artifactIds ?? []) {
     const path = artifactById.get(artifactId);
     if (!path) throw new Error(`Package ${pkg.id} references unregistered artifact ${artifactId}.`);
-    // Large GeoJSON and thermal arrays are immutable browser assets. They are
-    // staged under web/public/city-data, never copied into the Python Lambda.
-    if (path.includes("/overlays/") || path.includes("/thermal/")) addPath(staticRequired, path);
-    else addPath(required, path);
+    // The artifact catalog is a provenance/experience registry, not a
+    // deployment manifest. A package can intentionally reference source
+    // rasters, historical overlays, or other files that are not shipped by
+    // either Vercel delivery path. Only promote an artifact to the Lambda
+    // contract when the Vercel include rules actually bundle it. Browser
+    // assets are validated separately from the canonical map manifests and
+    // the post-staging static-output validator below.
+    if (matchesGlobList(includePatterns, path)
+      && !matchesGlobList(excludePatterns, path)
+      && isBundledByVercel(path)) {
+      addPath(required, path);
+    }
   }
 }
 
